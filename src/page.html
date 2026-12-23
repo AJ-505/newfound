@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Newfound</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="application-name" content="Newfound">
+<meta name="apple-mobile-web-app-title" content="Newfound">
+<meta name="description" content="Newfound. Find African creators before everyone else does.">
+<meta property="og:title" content="Newfound">
+<meta property="og:site_name" content="Newfound">
+<meta name="theme-color" content="#09090b">
+<style>
+{{style}}</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+{{symbols}}
+</svg>
+<div class="ambient"></div>
+<header class="top glass">
+  <span class="mark" aria-hidden="true"></span><span class="word">Newfound</span>
+  <nav class="tabs" aria-label="Kinds of work"></nav>
+  <label class="search"><svg class="icon" aria-hidden="true"><use href="#i-magnifying-glass"/></svg><span class="hidden-text">Search</span><input type="search" placeholder="Name, city or style" autocomplete="off" spellcheck="false"></label>
+  <button class="member">Membership</button>
+</header>
+<main></main>
+<aside class="player glass" aria-label="Player">
+  <button class="now"></button>
+  <div class="keys">
+    <button class="heart"></button>
+    <button class="key skip" id="back" aria-label="Previous song"><svg class="icon"><use href="#i-skip-back-fill"/></svg></button>
+    <button class="key go"></button>
+    <button class="key skip" id="forward" aria-label="Next song"><svg class="icon"><use href="#i-skip-forward-fill"/></svg></button>
+  </div>
+  <div class="time"><span id="passed"></span><input class="seek" type="range" min="0" step="1" aria-label="Position in the song"><span id="total"></span></div>
+  <span class="hair"></span>
+</aside>
+<dialog id="detail" class="glass" aria-label="Work"><button class="close" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button><div class="sheet"></div></dialog>
+<dialog id="membership" class="glass" aria-label="Membership"><div class="price">₦1,000</div><p>Each month. Listening and looking stay free for everyone.</p><button class="plain" data-close>Close</button></dialog>
+<script src="data.js"></script>
+<script src="rank.browser.js"></script>
+<script>
+{{app}}</script>
+</body>
+</html>

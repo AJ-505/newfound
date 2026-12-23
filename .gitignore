@@ -1,0 +1,4 @@
+captures/
+.vercel/
+.env*
+__pycache__/
