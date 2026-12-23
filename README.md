@@ -4,6 +4,8 @@ Newfound helps people find new African creators: music, drawings, paintings, pho
 
 This is a preview. The creators, titles and numbers are samples. The page tells search engines not to list it.
 
+Live address: https://newfound-app.vercel.app
+
 ## Build
 
 ```bash
