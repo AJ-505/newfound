@@ -1,0 +1,44 @@
+# Decisions
+
+Each file here holds one decision: what we chose, why, when, and if it is final.
+
+- **decided**: the choice is made. Build it this way.
+- **open**: the choice is not made. Do not build on it before the owner decides.
+
+A decided file can have open questions about details.
+
+## Add a decision
+
+1. Copy `0000-template.md`.
+2. Name the copy with the next number and a short title, for example `0020-short-title.md`.
+3. Write the decision, why, the date and the status. Use simple words.
+4. Add a line to the list below.
+5. Push it to `main` together with the work that it belongs to.
+
+Write a decision on the day that you make it. When the owner answers an open decision, change its status and date. When a new decision replaces an old one, keep the old file and add a line at the top with a link to the new one.
+
+This repository is public. Do not write phone numbers, email addresses, passwords or keys here.
+
+## List
+
+| Number | Decision | Status |
+| --- | --- | --- |
+| [0001](0001-sign-in-with-clerk.md) | Sign in with Clerk and Google | decided |
+| [0002](0002-name-newfound.md) | The name is Newfound | decided |
+| [0003](0003-product-idea.md) | A place to discover new African creators | decided |
+| [0004](0004-two-sources-of-income.md) | Two sources of income | decided |
+| [0005](0005-discover-shows-many-creators.md) | Discover shows many creators at once | decided |
+| [0006](0006-black-and-gold-glass-design.md) | Black and gold glass design | decided |
+| [0007](0007-recommend-from-taste.md) | Recommend from what people do | decided |
+| [0008](0008-count-people-not-plays.md) | Count people, not plays | decided |
+| [0009](0009-visibility-steps.md) | The 100, 1,000 and 10,000 steps | open |
+| [0010](0010-first-release-is-a-demo.md) | The first release is a demo | decided |
+| [0011](0011-licences-for-media.md) | A licence for each picture, sound and font | decided |
+| [0012](0012-web-address.md) | The address is newfound-app.vercel.app | decided |
+| [0013](0013-deploy-from-main.md) | Each push to main goes live | decided |
+| [0014](0014-product-stack.md) | The stack for the real product | decided |
+| [0015](0015-real-creators.md) | How we bring in real creators | open |
+| [0016](0016-payments-provider.md) | Who handles the payments | open |
+| [0017](0017-what-a-gift-is.md) | What a gift is | open |
+| [0018](0018-hackmas-and-context-dev.md) | Hackmas and Context.dev | open |
+| [0019](0019-public-repository.md) | The repository is public | decided |

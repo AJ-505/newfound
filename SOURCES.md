@@ -64,6 +64,15 @@ The pictures were changed to WebP and made smaller. Pictures from the paid Unspl
 | `img/crop-sax-blue.webp` | Gracious Adebayo | https://images.unsplash.com/photo-1634509507978-237c1dbc1505 | Crop |
 | `img/crop-sunset-hair.webp` | Albert Luphahla | https://images.unsplash.com/photo-1789028344548-e40b322361e3 | Crop |
 
+### Files in a public repository
+
+This repository is public, so other people can download the picture files from it. The Unsplash License gives permission to "download, copy, modify, distribute, perform, and use" the pictures, so this is allowed. We read these words on 23 December 2026 in a [copy of the licence](http://mirrors.edge.kernel.org/gentoo-portage/licenses/Unsplash), because the Unsplash page did not open for our tool.
+
+The permission is not clear for two files, because we do not know who made the drawings in them:
+
+- `img/1765029582797-087ea940e2ce.webp`
+- `img/1797197525565-e0f576ae943a.webp`
+
 ### Pictures of art
 
 The Unsplash License covers the photograph. For a picture of a painting or a drawing, the artist must also agree. This table shows what the Unsplash profile of each uploader says.
