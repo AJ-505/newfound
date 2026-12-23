@@ -1,0 +1,53 @@
+{
+  "name": "newfound",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.33.0",
+  "engines": {
+    "node": "24.x"
+  },
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "check:media": "node scripts/check-media.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "generate-routes": "tsr generate",
+    "lint": "oxlint --deny-warnings",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p convex/tsconfig.json",
+    "test": "node --test ranking/rank.test.mjs && vitest run",
+    "check": "pnpm check:media && pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
+    "release": "pnpm check && convex deploy --cmd 'pnpm build' --cmd-url-env-var-name VITE_CONVEX_URL"
+  },
+  "dependencies": {
+    "@clerk/tanstack-react-start": "1.4.9",
+    "@tanstack/react-router": "1.170.41",
+    "@tanstack/react-start": "1.168.60",
+    "convex": "1.42.0",
+    "nitro": "3.0.260610-beta",
+    "react": "19.2.7",
+    "react-dom": "19.2.7"
+  },
+  "devDependencies": {
+    "@edge-runtime/vm": "5.0.0",
+    "@tanstack/router-cli": "1.167.40",
+    "@types/node": "22.19.21",
+    "@types/react": "19.2.17",
+    "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "6.1.1",
+    "convex-test": "0.0.54",
+    "oxlint": "1.81.0",
+    "prettier": "3.8.4",
+    "typescript": "7.0.2",
+    "vite": "8.0.16",
+    "vitest": "4.1.8"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}

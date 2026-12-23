@@ -2,61 +2,64 @@
 
 This is the plan from the demo to a public product. The stages are in order, but some can run at the same time. We have not set dates for the stages. The choices behind them are in [docs/decisions/](docs/decisions/README.md).
 
-## Live now: the Discover demo
+## Live now: Stages 1 to 3 in the app
 
 Address: https://newfound-app.vercel.app
 
-- Look through sample creators in music, drawings, paintings, photography, film and fashion
-- Search, open a creator, and play short sample songs
-- Like work, and get recommendations that follow what you do. A reload resets them.
-- See what a membership could look like
+- **Stage 1, Accounts: built.** TanStack Start, Convex and Clerk with Google sign-in only. Likes and interests are saved for each account.
+- **Stage 2, Creator pages and uploads: built.** A signed-in person can make a creator page with one declaration, upload pictures, songs or films to Convex file storage, and make a one-use invite link for another creator. Limits are in [0021](docs/decisions/0021-upload-limits-and-storage.md).
+- **Stage 3, Discover with real data: built.** The server saves shown views and responses with each account, counts signed-in people and only counts finishes and returns for people who were shown the creator. Discover merges real creators with marked sample creators and runs the ranking module. Tests pass: 22 of 22 ranking tests and 17 app and Convex tests.
 
-The creators, titles and numbers are samples. There are no accounts, uploads, payments or saved data on a server.
+Not yet proven:
 
-Before the next stage, somebody must check the last layout changes on a real phone and a real computer. The full browser test did not run on this version.
+- No browser test has run on the signed-in Discover page or the studio yet. The sign-in button and Google setup still need a live person to test them.
+- Real people have not tested the recommendations. The response rates and the weights are estimates.
+- Live Convex speed and cost under many visitors are not measured.
 
 ## Stage 1: Accounts
 
 **Goal:** people sign in with Google, and the real app replaces the static page.
 
-- Start the app with TanStack Start and Convex
-- Add sign-in with Clerk and its Convex integration, with the same setup as [LifeOS](https://github.com/AJ-505/life-os). See [0001](docs/decisions/0001-sign-in-with-clerk.md).
-- Turn on "Sign in with Google" only. Other methods can come later.
-- Move the Discover design into it
-- Save the likes and interests of each person
+- Done: TanStack Start and Convex app
+- Done: Clerk Google sign-in only, with `CLERK_JWT_ISSUER_DOMAIN` on Convex
+- Done: the Discover design lives in the app
+- Done: likes and interests saved for each account
 
-Open questions:
+Still open:
 
 - When do we add a method for people who do not use Google?
-- Do listeners and creators use one type of account or two?
-- Does the app start in this repository or in a new one?
+- Do listeners and creators need separate account types later? One account can do both now.
 
-## Stage 2: Creator profiles and uploads
+## Stage 2: Creator pages and uploads
 
 **Goal:** a real creator makes a profile and adds their own work.
 
-- Profile page, and upload for pictures, songs and films
-- A creator confirms that the work is theirs
-- Invite the first real creators
+- Done: creator page in the studio, with a declaration that the page is theirs and the person is 18 or older
+- Done: upload for pictures, songs and films, with a declaration for each work
+- Done: one-use invite links for the first creators
+- Done: limits and storage recorded in [0021](docs/decisions/0021-upload-limits-and-storage.md)
+- Not done: we have not contacted any real creator and should not without the owner
 
-Open questions:
+Still open:
 
-- Who do we invite first, and what do we show before they agree? See [0015](docs/decisions/0015-real-creators.md).
-- What are the size limits, and what does storage cost?
+- Who do we invite first? See [0015](docs/decisions/0015-real-creators.md).
 - Do we fill in a profile from a link with Context.dev? See [0018](docs/decisions/0018-hackmas-and-context-dev.md).
 
 ## Stage 3: Discover with real data
 
 **Goal:** recommendations use what real people do.
 
-- Save each view and response with its account
-- Run the ranking code on that data
-- Check with real people that new creators get seen
+- Done: each view and response is saved with its account
+- Done: shown events are saved when a card is on the screen
+- Done: the server obeys the counting rules in [0022](docs/decisions/0022-server-rules-and-shown-events.md)
+- Done: the ranking module runs on real totals and response rows
+- Done: tests check that a new real creator gets the first lane and new visitors see it
 
-Open questions:
+Still open:
 
-- Do we accept the 100, 1,000 and 10,000 steps? See [0009](docs/decisions/0009-visibility-steps.md).
-- What does a person see before they sign in?
+- Check with real people that new creators get seen.
+- The 100, 1,000 and 10,000 steps are accepted for the preview in [0009](docs/decisions/0009-visibility-steps.md).
+- What does a person see before they sign in? Everyone signs in first now. See [0020](docs/decisions/0020-discover-app-with-accounts.md).
 
 ## Stage 4: Memberships and gifts
 

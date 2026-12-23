@@ -1,0 +1,4 @@
+{
+  "plugins": ["react", "typescript", "import", "oxc"],
+  "ignorePatterns": ["convex/_generated/**", "**/routeTree.gen.ts", "tools/**"]
+}

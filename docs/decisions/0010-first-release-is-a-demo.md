@@ -1,3 +1,5 @@
+Replaced by [0020](0020-discover-app-with-accounts.md) on 24 December 2026.
+
 # 0010. The first release is a demo
 
 - Status: decided

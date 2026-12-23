@@ -1,0 +1,14 @@
+export const MAX_IMAGE_BYTES = 8 * 1024 * 1024
+export const MAX_AUDIO_BYTES = 15 * 1024 * 1024
+export const MAX_VIDEO_BYTES = 20 * 1024 * 1024
+
+export const LIMITS = {
+  name: 80,
+  place: 60,
+  about: 600,
+  language: 40,
+  title: 120,
+} as const
+
+export const WORK_KINDS = ['picture', 'song', 'film'] as const
+export type WorkKind = (typeof WORK_KINDS)[number]

@@ -4,7 +4,7 @@ This file lists every picture, sound, font and icon in the Discover page prototy
 
 ## Pictures
 
-All 51 pictures come from Unsplash. The licence is the Unsplash License: https://unsplash.com/license
+The 49 pictures come from Unsplash. Two drawings by an unknown artist were removed on 24 December 2026. The licence is the Unsplash License: https://unsplash.com/license
 
 The licence permits free use, also for commercial work. A credit is not required, but the page shows one for each work. The licence does not permit the sale of a picture without significant change, or a collection of pictures that copies the Unsplash service.
 
@@ -44,7 +44,6 @@ The pictures were changed to WebP and made smaller. Pictures from the paid Unspl
 | `img/1786617842677-6291d875b1d6.webp` | Ronny Simon | https://images.unsplash.com/photo-1786617842677-6291d875b1d6 | Resized |
 | `img/1757140448293-fa0de8f449e5.webp` | Divaris Shirichena | https://images.unsplash.com/photo-1757140448293-fa0de8f449e5 | Resized |
 | `img/1760727466488-1ecf8ee7ed98.webp` | mathieu gauzy | https://images.unsplash.com/photo-1760727466488-1ecf8ee7ed98 | Resized |
-| `img/1765029582797-087ea940e2ce.webp` | Rapha Wilde | https://images.unsplash.com/photo-1765029582797-087ea940e2ce | Resized |
 | `img/1770129703548-e1ced0e4f118.webp` | Fons Heijnsbroek | https://images.unsplash.com/photo-1770129703548-e1ced0e4f118 | Resized |
 | `img/1772571125357-a31883e24d3c.webp` | Fons Heijnsbroek | https://images.unsplash.com/photo-1772571125357-a31883e24d3c | Resized |
 | `img/1776073250790-d2e46f516a08.webp` | WolffStudios W! | https://images.unsplash.com/photo-1776073250790-d2e46f516a08 | Resized |
@@ -55,7 +54,6 @@ The pictures were changed to WebP and made smaller. Pictures from the paid Unspl
 | `img/1789028344548-e40b322361e3.webp` | Albert Luphahla | https://images.unsplash.com/photo-1789028344548-e40b322361e3 | Resized |
 | `img/1792825950970-0fc0e02f4547.webp` | Bien'arts | https://images.unsplash.com/photo-1792825950970-0fc0e02f4547 | Crop |
 | `img/1793788149060-221ab0ce6e7e.webp` | Ronny Simon | https://images.unsplash.com/photo-1793788149060-221ab0ce6e7e | Resized |
-| `img/1797197525565-e0f576ae943a.webp` | Rapha Wilde | https://images.unsplash.com/photo-1797197525565-e0f576ae943a | Resized |
 | `img/crop-djembe-top.webp` | Paul Zoetemeijer | https://images.unsplash.com/photo-1530917203633-106d4a1a0967 | Crop |
 | `img/crop-guitar-dark.webp` | Ariyo Aanu | https://images.unsplash.com/photo-1605618692258-6a0bf2dc44cd | Crop |
 | `img/crop-guitar-strings.webp` | Priscilla Du Preez | https://images.unsplash.com/photo-1547357812-4a336d835928 | Crop |
@@ -70,8 +68,6 @@ This repository is public, so other people can download the picture files from i
 
 The permission is not clear for two files, because we do not know who made the drawings in them:
 
-- `img/1765029582797-087ea940e2ce.webp`
-- `img/1797197525565-e0f576ae943a.webp`
 
 ### Pictures of art
 
@@ -83,11 +79,9 @@ The Unsplash License covers the photograph. For a picture of a painting or a dra
 | Jené Stephaniuk | 2 | "Original artwork by Jené Stephaniuk at jenegallery.com" |
 | Steve A Johnson, https://unsplash.com/@steve_j | 1 | Visual artist who specializes in "abstract expressionist painting". |
 | Ronny Simon, https://unsplash.com/@dialogical | 5 | He "started his career as an artist". Two of the paintings have the signature RONNY. |
-| Rapha Wilde, https://unsplash.com/@veloradio | 2 | Film maker. The profile does not say who made the drawings. Not confirmed. |
 
 ### Not confirmed
 
-- It is not confirmed that Rapha Wilde made the two charcoal and pencil drawings.
 - Some pictures show people. It is not confirmed that a model release exists.
 - Most photographer names come from Unsplash search result pages.
 
@@ -118,4 +112,8 @@ Phosphor Icons, package `@phosphor-icons/core` 2.1.1, MIT licence: https://githu
 
 ## Sample data
 
-The creators, titles, places and numbers are invented. They do not describe real people.
+The sample creators, titles, places and numbers are invented. They do not describe real people. Every sample creator and sample work is marked "sample" in the app.
+
+## Uploaded work
+
+Real creators upload their own pictures, songs and films through `/studio`. Each creator confirms that the work is theirs before upload. Uploaded files are stored in Convex file storage, not in `public/img` or `public/audio`. They are not covered by the Unsplash or font licences above and are not listed in the picture table. Limits are 8 MB for pictures and covers, 15 MB for songs and 20 MB for films. See [docs/decisions/0021-upload-limits-and-storage.md](docs/decisions/0021-upload-limits-and-storage.md).

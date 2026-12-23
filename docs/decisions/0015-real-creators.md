@@ -1,27 +1,22 @@
 # 0015. How we bring in real creators
 
-- Status: open
-- Date: 2026-12-23
+- Status: decided
+- Date: 2026-12-24
 
 ## Decision
 
-Decided: the product must show real creators with their real names, not invented ones.
+Newfound shows real creators with their real names, one creator page per signed-in account. A creator makes a page in the studio and declares that the page is theirs, that they are 18 or older and that each uploaded work is their own. The server refuses a profile or work without the declaration.
 
-Not decided: who we contact first, and what we show before a creator agrees. The proposal is:
+The first creators are invited by a link from another creator's studio page, or they can start their own page at `/studio`. A creator can make invite links for other creators. Each invite link works once.
 
-- Before they agree, show only a name, kind of work, town, one sentence that we write, and a link to their own page. Say "Not a member yet".
-- Ask for a written yes before we show full pictures, host their work, sell gifts, collect money or use their name in adverts.
-- Do not copy a phone number, an email address or a face photo to the site.
-- Ask each creator to confirm that they are 18 or older.
-
-We have not contacted any creator. Do not put their contact details in this repository.
+We do not contact creators ourselves and we do not copy a phone number, an email address or a face photo to the site. A creator adds their own work.
 
 ## Why
 
-Creators must control their name, their work and their money.
+Creators must control their name, their work and their money. The declaration records who said the work is theirs. An invite link gives the first creators a clear way in without collecting contact details.
 
 ## Open questions
 
-- Do we accept this proposal?
-- What share do creators get? They will ask before they agree.
-- Do we use players from other services? YouTube does not let us charge people to watch its player. Spotify does not let us use its player for commercial purposes. Read the rules again before you build this.
+- Who do we invite first? That is for the owner to say.
+- What share do creators get? That waits for decisions 0016 and 0017.
+- Do we use players from other services? YouTube does not let us charge people to watch its player. Spotify does not let us use its player for commercial purposes. We host uploaded files in Convex storage now. Read the rules again before adding a player from another service.

@@ -17,6 +17,5 @@ A site for creators must respect the rights of creators.
 
 ## Open questions
 
-- Do we remove the two pictures below before we show the demo to more people?
-- We could not confirm that the two drawings of one sample creator are by the person who uploaded them.
+- The two drawings without a confirmed artist were removed on 24 December 2026, see [0023](0023-samples-and-assets.md).
 - We did not confirm permission from the people in the photographs.

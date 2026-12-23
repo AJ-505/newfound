@@ -1,37 +1,37 @@
 name: agent-command
-run-name: "ci: ${{ inputs.label }}"
+run-name: 'ci: ${{ inputs.label }}'
 
 on:
   workflow_dispatch:
     inputs:
       cmd_b64:
-        description: "Base64 encoded command"
+        description: 'Base64 encoded command'
         required: true
         type: string
       label:
-        description: "Short label used to find the run"
+        description: 'Short label used to find the run'
         required: false
         default: adhoc
         type: string
       deps:
-        description: "Dependency install mode: auto or none"
+        description: 'Dependency install mode: auto or none'
         required: false
         default: auto
         type: string
       timeout:
-        description: "Job timeout in minutes"
+        description: 'Job timeout in minutes'
         required: false
         default: 30
         type: number
       artifact:
-        description: "File or glob on the runner to upload as the run artifact"
+        description: 'File or glob on the runner to upload as the run artifact'
         required: false
-        default: ""
+        default: ''
         type: string
       snapshot:
-        description: "Snapshot tag to check out. Empty means the ref of the run"
+        description: 'Snapshot tag to check out. Empty means the ref of the run'
         required: false
-        default: ""
+        default: ''
         type: string
 
 permissions:

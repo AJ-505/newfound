@@ -1,7 +1,5 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import vm from 'node:vm'
 import { rank } from './rank.mjs'
 
 const NOW = Date.UTC(2026, 11, 23)
@@ -415,6 +413,14 @@ for (const [attack, plan] of Object.entries(ATTACKS)) {
   })
 }
 
+test('the same input and seed give the same page', () => {
+  const first = rank(creators, histories.boldLagos, { now: NOW, seed: 'same' })
+  const second = rank(creators, histories.boldLagos, { now: NOW, seed: 'same' })
+  assert.deepEqual(first, second)
+  const other = rank(creators, histories.boldLagos, { now: NOW, seed: 'other' })
+  assert.notDeepEqual(ids(first), ids(other))
+})
+
 test('500 plays in one day count as one play', () => {
   const once = { events: [event('c3', 'play')] }
   const many = { events: Array.from({ length: 500 }, () => event('c3', 'play')) }
@@ -428,17 +434,6 @@ test('a tab shows one kind of work, and small or empty input is safe', () => {
   assert.deepEqual(rank([], newListener, {}), [])
   assert.deepEqual(rank([]), [])
   assert.equal(rank([{ id: 'only', name: 'Only', medium: 'music' }]).length, 1)
-})
-
-test('the browser script gives the same answer as the module', () => {
-  const page = vm.createContext({})
-  vm.runInContext(readFileSync(new URL('./rank.browser.js', import.meta.url), 'utf8'), page)
-  const options = { now: NOW, seed: 'same' }
-  assert.deepEqual(Object.keys(page), ['rank'])
-  assert.equal(
-    JSON.stringify(page.rank(creators, histories.kanoPictures, options)),
-    JSON.stringify(rank(creators, histories.kanoPictures, options)),
-  )
 })
 
 test('5,000 creators are ranked quickly', (context) => {

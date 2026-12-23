@@ -1,0 +1,113 @@
+import { defineSchema, defineTable } from 'convex/server'
+import { v } from 'convex/values'
+
+const eventType = v.union(
+  v.literal('open'),
+  v.literal('play'),
+  v.literal('finish'),
+  v.literal('repeat'),
+  v.literal('skip'),
+  v.literal('like'),
+  v.literal('gift'),
+)
+
+const storageId = v.id('_storage')
+
+export default defineSchema({
+  people: defineTable({
+    userId: v.string(),
+    accountKey: v.string(),
+    createdAt: v.number(),
+  })
+    .index('by_user', ['userId'])
+    .index('by_account', ['accountKey']),
+
+  interests: defineTable({
+    userId: v.string(),
+    medium: v.array(v.string()),
+    genre: v.array(v.string()),
+    mood: v.array(v.string()),
+    updatedAt: v.number(),
+  }).index('by_user', ['userId']),
+
+  likes: defineTable({
+    userId: v.string(),
+    workId: v.string(),
+    creatorId: v.string(),
+    createdAt: v.number(),
+  })
+    .index('by_user_work', ['userId', 'workId'])
+    .index('by_user', ['userId']),
+
+  views: defineTable({
+    userId: v.string(),
+    accountKey: v.string(),
+    creatorId: v.string(),
+    workId: v.string(),
+    at: v.number(),
+  })
+    .index('by_user_creator', ['userId', 'creatorId'])
+    .index('by_creator', ['creatorId']),
+
+  events: defineTable({
+    userId: v.string(),
+    accountKey: v.string(),
+    creatorId: v.string(),
+    workId: v.optional(v.string()),
+    type: eventType,
+    at: v.number(),
+  })
+    .index('by_user', ['userId'])
+    .index('by_creator', ['creatorId'])
+    .index('by_user_creator', ['userId', 'creatorId']),
+
+  creators: defineTable({
+    id: v.string(),
+    ownerId: v.string(),
+    name: v.string(),
+    place: v.string(),
+    medium: v.string(),
+    genre: v.string(),
+    mood: v.string(),
+    language: v.optional(v.string()),
+    about: v.string(),
+    declaredOwner: v.boolean(),
+    invitedBy: v.optional(v.string()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index('by_owner', ['ownerId'])
+    .index('by_app_id', ['id']),
+
+  works: defineTable({
+    id: v.string(),
+    creatorId: v.string(),
+    ownerId: v.string(),
+    title: v.string(),
+    kind: v.union(v.literal('picture'), v.literal('song'), v.literal('film')),
+    imageStorageId: v.optional(storageId),
+    audioStorageId: v.optional(storageId),
+    videoStorageId: v.optional(storageId),
+    width: v.optional(v.number()),
+    height: v.optional(v.number()),
+    seconds: v.optional(v.number()),
+    imageSize: v.optional(v.number()),
+    mediaSize: v.optional(v.number()),
+    declaredOwner: v.boolean(),
+    createdAt: v.number(),
+  })
+    .index('by_creator', ['creatorId'])
+    .index('by_owner', ['ownerId'])
+    .index('by_app_id', ['id']),
+
+  invites: defineTable({
+    code: v.string(),
+    createdBy: v.string(),
+    creatorId: v.optional(v.string()),
+    usedBy: v.optional(v.string()),
+    usedAt: v.optional(v.number()),
+    createdAt: v.number(),
+  })
+    .index('by_code', ['code'])
+    .index('by_creator', ['createdBy']),
+})

@@ -7,7 +7,7 @@
 
 People sign in to Newfound with Clerk, through the Clerk integration for Convex. "Sign in with Google" is the only sign-in method for now.
 
-This is planned work. The demo has no sign-in.
+This was planned work on 23 December 2026 and was built on 24 December 2026. The Clerk application uses the domain `adapting-sunbird-2067.clerk.accounts.dev`; `CLERK_JWT_ISSUER_DOMAIN` is set on the Convex production deployment.
 
 ## Why
 

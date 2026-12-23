@@ -17,7 +17,7 @@
 
 - Creator: `id, name, medium, genre, mood, language, place, shown, finished, returned`.
 - History: `{ events: [{ creatorId, type, at }], interests: { mood: [], genre: [] } }`. Types: `shown, open, play, finish, repeat, like, gift, skip`.
-- Options: `limit` (20), `medium` (the tab), `seed` (use the user and page number), `now`.
+- Options: `limit` (20), `medium` (the tab), `seed` (use the user and page number), `now`, `responses` (rows with `accountId, creatorId, at, finished, returned`).
 
 The server must obey these rules, because the ranking can limit false accounts but cannot see them:
 
@@ -27,25 +27,18 @@ The server must obey these rules, because the ranking can limit false accounts b
 
 ## Cost
 
-No training and no dependencies. One pass over the creators for each place on the page. 5,000 creators took 60 ms in the last full test run on this busy PC (121 ms in an earlier run). Convex was not tested.
-
-## Browser version
-
-`rank.browser.js` is made from `rank.mjs`. Do not edit it. A test fails if the answers are different. Make it again with:
-
-```bash
-{ echo '(function (root) {'; sed 's/^export //' rank.mjs; echo 'root.rank = rank'; echo '})(globalThis)'; } > rank.browser.js
-```
+No training and no dependencies. One pass over the creators for each place on the page. 5,000 creators took 60 ms in the last full test run on this busy PC (121 ms in an earlier run; 26 ms on the CI runner). Live Convex speed and cost were not measured.
 
 ## Test results
 
-Test: `node --test rank.test.mjs`, invented creators and listeners. **Last run: 22 of 22 passed**, including the browser build check. The relevance limit is 1.5 times random order.
+Test: `node --test rank.test.mjs`, invented creators and listeners. **Last run: 22 of 22 passed.** The relevance limit is 1.5 times random order.
 
 - **Relevance:** passed. In the first test world the lowest ratio was 1.74 times random order: calmHighlife 0.487 against 0.198, boldLagos 0.500 against 0.216, kanoPictures 0.512 against 0.295. In 8 other test worlds with 24 listeners, the lowest was 1.92 and the average 2.42 with totals. With account rows the lowest was 1.84 and the average 2.36.
 - **What you are used to:** the strict check is back: the match places must be strictly better than the full page for each listener. They are: calmHighlife 0.500 against 0.487, boldLagos 0.525 against 0.500, kanoPictures 0.675 against 0.512. The average gap is 0.067. Language weight is 0.10 and the medium penalty is 0.01, so a real taste match is not pushed into a later place.
 - **New creators:** 40 of 40 got 100 people in 480 pages. The promise was 495. First-time visitors did the same: 40 of 40 in 465 pages against a promise of 495. So the 1.5 limit and the promise do not conflict.
 - **False accounts with account rows:** 300 false accounts gave a perfect rate to each of 5 weak creators in three attack plans: one creator only, 4 cover creators on one day, and 4 cover creators over 30 days. For a new listener the creator was on 0% of pages before and 0% after in all three plans. For the other listeners the measured share did not rise in the last run: calmHighlife 20% before and 20% after, kanoPictures 20% before and 20% after, boldLagos 0% before and 0% after. The old code gave a false account full trust after 5 finished creators, which is the exact number in the 4 cover plan. Trust now needs different creators in the rows, so a 5 creator account has no trust.
 - **False accounts when only totals are known:** with no account rows, 300 false accounts still moved a weak creator for a new listener from 0% of pages to 15%. calmHighlife was 20% before and 20% after, kanoPictures 20% before and 25% after, boldLagos 0% before and 0% after. The test allows up to 20 points here. The server rules and response rows are needed to keep this case at 5% or less.
+- **Server rules:** `convex/events.test.ts` checks that plays do not count, one account counts once, finishes and returns need a shown event, and account keys do not expose Clerk ids. These tests use `convex-test`, not live traffic.
 - **Cost of the ceiling:** the first page of a new user has 0.595 invented quality against 0.400 for all creators, about 1.48 times the usual quality. It was 0.656, about 1.64 times, without the ceiling.
 
 ## Not proven

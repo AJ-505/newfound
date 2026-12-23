@@ -1,0 +1,12 @@
+pnpm-lock.yaml
+convex/_generated
+src/routeTree.gen.ts
+src/styles/app.css
+public
+ranking
+tools
+docs
+*.md
+.vercel
+.output
+.github
