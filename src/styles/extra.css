@@ -15,6 +15,12 @@
 .piece .view {
   position: relative;
 }
+.near .view {
+  position: relative;
+}
+.now .disc {
+  position: relative;
+}
 .piece .view .fallback,
 .cover .fallback,
 .disc .fallback,
@@ -69,7 +75,10 @@
 .login-brand {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
+}
+.login-brand .word {
+  margin: 0;
 }
 .login-card h1 {
   font-size: 46px;
@@ -298,6 +307,9 @@
 
 .top .member {
   text-decoration: none;
+}
+.top .member.push {
+  margin-left: auto;
 }
 .top a.member:hover {
   background: rgb(255 255 255 / 0.07);

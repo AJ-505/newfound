@@ -20,7 +20,7 @@ function InvitePage() {
       <header className="top glass">
         <span className="mark" aria-hidden="true" />
         <span className="word">Newfound</span>
-        <a className="member" href="/">
+        <a className="member push" href="/">
           Discover
         </a>
       </header>
