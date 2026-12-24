@@ -60,7 +60,7 @@ function RootComponent() {
   })
   const isPublic = PUBLIC_PATHS.has(pathname.replace(/\/$/, ''))
   return (
-    <ClerkProvider>
+    <ClerkProvider prefetchUI={false}>
       <ConvexProviderWithClerk client={convexClient} useAuth={useAuth}>
         {isPublic ? (
           <Outlet />
