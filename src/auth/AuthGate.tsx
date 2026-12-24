@@ -1,8 +1,29 @@
 import type { ReactNode } from 'react'
+import { useClerk } from '@clerk/tanstack-react-start'
 import { Authenticated, AuthLoading, Unauthenticated } from 'convex/react'
 import { LoginScreen } from './LoginScreen'
 
+function SignInUnavailable() {
+  return (
+    <div className="login">
+      <div className="login-card glass">
+        <h1>Newfound could not start</h1>
+        <p>Your connection may be slow. Check it, then try again.</p>
+        <button
+          className="main-action"
+          type="button"
+          onClick={() => window.location.reload()}
+        >
+          Try again
+        </button>
+      </div>
+    </div>
+  )
+}
+
 export function AuthGate({ children }: { children: ReactNode }) {
+  const { status } = useClerk()
+  if (status === 'error') return <SignInUnavailable />
   return (
     <>
       <AuthLoading>

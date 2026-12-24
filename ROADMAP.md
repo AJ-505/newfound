@@ -14,7 +14,7 @@ Address: https://newfound-app.vercel.app
 
 Not yet proven:
 
-- The signed-in pages passed a browser test with a test account. Google sign-in still needs a real person to test it.
+- The signed-in pages passed a browser test with a test account. One real Google account has signed in.
 - Real people have not tested the recommendations. The response rates and the weights are estimates.
 - Live Convex speed and cost under many visitors are not measured.
 
