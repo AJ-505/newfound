@@ -13,8 +13,8 @@ export function RulesPage() {
           <li>Make a page only for yourself or for your own group.</li>
           <li>You must be 18 or older to make a creator page.</li>
           <li>
-            Do not add work that sells sex, shows a child in a sexual way, asks
-            for violence, or attacks people for who they are.
+            Do not add pornography, sexual work about a child, or work that asks
+            for violence or attacks people for who they are.
           </li>
           <li>Do not make accounts to raise your own numbers.</li>
         </ul>

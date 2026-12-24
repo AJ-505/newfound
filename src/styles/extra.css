@@ -115,6 +115,7 @@
   gap: 24px;
 }
 .studio-card {
+  margin: 0;
   border-radius: var(--panel);
   padding: 30px;
 }
@@ -440,6 +441,9 @@ footer a {
 .prose li {
   color: #dad9dd;
   line-height: 1.55;
+}
+.prose p {
+  margin-bottom: 14px;
 }
 .prose ul {
   display: flex;
