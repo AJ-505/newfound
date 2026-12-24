@@ -58,7 +58,9 @@ function RootComponent() {
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   })
-  const isPublic = PUBLIC_PATHS.has(pathname.replace(/\/$/, ''))
+  const isPublic =
+    PUBLIC_PATHS.has(pathname.replace(/\/$/, '')) ||
+    pathname.startsWith('/gift/')
   return (
     <ClerkProvider prefetchUI={false}>
       <ConvexProviderWithClerk client={convexClient} useAuth={useAuth}>

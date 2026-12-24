@@ -8,8 +8,8 @@ Address: https://newfound-app.vercel.app
 
 - **Stage 1, Accounts: built.** TanStack Start, Convex and Clerk with Google sign-in only. Likes and interests are saved for each account.
 - **Stage 2, Creator pages and uploads: built.** A signed-in person can make a creator page with one declaration, upload pictures, songs or films to Convex file storage, and make a one-use invite link for another creator. Limits are in [0021](docs/decisions/0021-upload-limits-and-storage.md).
-- **Stage 3, Discover with real data: built.** The server saves shown views and responses with each account, counts signed-in people and only counts finishes and returns for people who were shown the creator. Discover merges real creators with marked sample creators and runs the ranking module. Tests pass: 22 of 22 ranking tests and 27 of 27 app and Convex tests.
-- **Stage 4, Memberships: only a count.** The app counts who wants a membership and takes no payment. See [0028](docs/decisions/0028-count-interest-in-membership.md).
+- **Stage 3, Discover with real data: built.** The server saves shown views and responses with each account, counts signed-in people and only counts finishes and returns for people who were shown the creator. Discover merges real creators with marked sample creators and runs the ranking module. Tests pass: 22 of 22 ranking tests and 39 of 39 app and Convex tests.
+- **Stage 4, Memberships and gifts: built for test mode.** Memberships, tips, personal gifts, a gift record for each creator, failed payments and refunds, with Paystack. No real money moves. See [0030](docs/decisions/0030-how-payments-work.md).
 - **Stage 5, Safety: built.** People can report a work or a creator, ask for a removal without an account, read the rules and the privacy notice, and delete their account. See [0024](docs/decisions/0024-report-hide-and-remove.md), [0026](docs/decisions/0026-report-a-person-and-ask-for-removal.md) and [0027](docs/decisions/0027-rules-privacy-and-account-deletion.md).
 
 Not yet proven:
@@ -70,10 +70,12 @@ Still open:
 **Goal:** fans pay, and creators get their money.
 
 - Done: the app counts who wants a membership
-- Membership of ₦1,000 each month, with Paystack. See [0016](docs/decisions/0016-payments-provider.md)
-- Gifts, with a commission for Newfound. A gift is a tip or a personal gift. See [0017](docs/decisions/0017-what-a-gift-is.md)
-- A clear record for each creator of what they earned
-- Refunds and failed payments
+- Done in test mode: membership of ₦1,000 each month, with Paystack. See [0016](docs/decisions/0016-payments-provider.md)
+- Done in test mode: gifts. A gift is a tip or a personal gift. See [0017](docs/decisions/0017-what-a-gift-is.md)
+- Done in test mode: a record for each creator of the gifts they got
+- Done in test mode: refunds and failed payments
+- Set the share for creators, then open live payments
+- Pay creators
 
 Open questions:
 

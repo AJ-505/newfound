@@ -11,10 +11,12 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AccountRouteImport } from './routes/account'
+import { Route as PaidRouteImport } from './routes/paid'
 import { Route as RemovalRouteImport } from './routes/removal'
 import { Route as RulesRouteImport } from './routes/rules'
 import { Route as SsoCallbackRouteImport } from './routes/sso-callback'
 import { Route as StudioRouteImport } from './routes/studio'
+import { Route as GiftCodeRouteImport } from './routes/gift.$code'
 import { Route as InviteCodeRouteImport } from './routes/invite.$code'
 
 const IndexRoute = IndexRouteImport.update({
@@ -25,6 +27,11 @@ const IndexRoute = IndexRouteImport.update({
 const AccountRoute = AccountRouteImport.update({
   id: '/account',
   path: '/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PaidRoute = PaidRouteImport.update({
+  id: '/paid',
+  path: '/paid',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RemovalRoute = RemovalRouteImport.update({
@@ -47,6 +54,11 @@ const StudioRoute = StudioRouteImport.update({
   path: '/studio',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GiftCodeRoute = GiftCodeRouteImport.update({
+  id: '/gift/$code',
+  path: '/gift/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const InviteCodeRoute = InviteCodeRouteImport.update({
   id: '/invite/$code',
   path: '/invite/$code',
@@ -56,29 +68,35 @@ const InviteCodeRoute = InviteCodeRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
+  '/paid': typeof PaidRoute
   '/removal': typeof RemovalRoute
   '/rules': typeof RulesRoute
   '/sso-callback': typeof SsoCallbackRoute
   '/studio': typeof StudioRoute
+  '/gift/$code': typeof GiftCodeRoute
   '/invite/$code': typeof InviteCodeRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
+  '/paid': typeof PaidRoute
   '/removal': typeof RemovalRoute
   '/rules': typeof RulesRoute
   '/sso-callback': typeof SsoCallbackRoute
   '/studio': typeof StudioRoute
+  '/gift/$code': typeof GiftCodeRoute
   '/invite/$code': typeof InviteCodeRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
+  '/paid': typeof PaidRoute
   '/removal': typeof RemovalRoute
   '/rules': typeof RulesRoute
   '/sso-callback': typeof SsoCallbackRoute
   '/studio': typeof StudioRoute
+  '/gift/$code': typeof GiftCodeRoute
   '/invite/$code': typeof InviteCodeRoute
 }
 export interface FileRouteTypes {
@@ -86,38 +104,46 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/account'
+    | '/paid'
     | '/removal'
     | '/rules'
     | '/sso-callback'
     | '/studio'
+    | '/gift/$code'
     | '/invite/$code'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/account'
+    | '/paid'
     | '/removal'
     | '/rules'
     | '/sso-callback'
     | '/studio'
+    | '/gift/$code'
     | '/invite/$code'
   id:
     | '__root__'
     | '/'
     | '/account'
+    | '/paid'
     | '/removal'
     | '/rules'
     | '/sso-callback'
     | '/studio'
+    | '/gift/$code'
     | '/invite/$code'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AccountRoute: typeof AccountRoute
+  PaidRoute: typeof PaidRoute
   RemovalRoute: typeof RemovalRoute
   RulesRoute: typeof RulesRoute
   SsoCallbackRoute: typeof SsoCallbackRoute
   StudioRoute: typeof StudioRoute
+  GiftCodeRoute: typeof GiftCodeRoute
   InviteCodeRoute: typeof InviteCodeRoute
 }
 
@@ -135,6 +161,13 @@ declare module '@tanstack/react-router' {
       path: '/account'
       fullPath: '/account'
       preLoaderRoute: typeof AccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/paid': {
+      id: '/paid'
+      path: '/paid'
+      fullPath: '/paid'
+      preLoaderRoute: typeof PaidRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/removal': {
@@ -165,6 +198,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StudioRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/gift/$code': {
+      id: '/gift/$code'
+      path: '/gift/$code'
+      fullPath: '/gift/$code'
+      preLoaderRoute: typeof GiftCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/invite/$code': {
       id: '/invite/$code'
       path: '/invite/$code'
@@ -178,10 +218,12 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AccountRoute: AccountRoute,
+  PaidRoute: PaidRoute,
   RemovalRoute: RemovalRoute,
   RulesRoute: RulesRoute,
   SsoCallbackRoute: SsoCallbackRoute,
   StudioRoute: StudioRoute,
+  GiftCodeRoute: GiftCodeRoute,
   InviteCodeRoute: InviteCodeRoute,
 }
 export const routeTree = rootRouteImport

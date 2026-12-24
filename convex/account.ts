@@ -1,3 +1,4 @@
+import { internal } from './_generated/api'
 import { mutation } from './_generated/server'
 import type { MutationCtx } from './_generated/server'
 import { requireUserId } from './lib'
@@ -39,6 +40,34 @@ async function forgetInviteLinks(ctx: MutationCtx, userId: string) {
   for (const guest of guests) {
     await ctx.db.patch(guest._id, { invitedBy: undefined })
   }
+}
+
+async function forgetPayer(ctx: MutationCtx, userId: string) {
+  const payments = await ctx.db
+    .query('payments')
+    .withIndex('by_user', (q) => q.eq('userId', userId))
+    .take(ROWS_PER_CALL)
+  for (const payment of payments) {
+    await ctx.db.patch(payment._id, {
+      userId: undefined,
+      forName: undefined,
+      greeting: undefined,
+      giftCode: undefined,
+    })
+  }
+  const memberships = await ctx.db
+    .query('memberships')
+    .withIndex('by_user', (q) => q.eq('userId', userId))
+    .collect()
+  for (const { _id, subscription, status } of memberships) {
+    await ctx.db.patch(_id, { userId: undefined })
+    if (subscription && status !== 'ended') {
+      await ctx.scheduler.runAfter(0, internal.membership.stopSubscription, {
+        subscription,
+      })
+    }
+  }
+  return payments.length
 }
 
 const personalRows = async (ctx: MutationCtx, userId: string) =>
@@ -86,8 +115,9 @@ export const deleteEverything = mutation({
     await deleteWorks(ctx, userId)
     await deleteCreators(ctx, userId)
     await forgetInviteLinks(ctx, userId)
+    const payments = await forgetPayer(ctx, userId)
     const rows = await personalRows(ctx, userId)
     for (const row of rows) await ctx.db.delete(row._id)
-    return { finished: rows.length === 0 }
+    return { finished: rows.length + payments === 0 }
   },
 })

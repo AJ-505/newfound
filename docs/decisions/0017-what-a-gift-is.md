@@ -8,11 +8,11 @@
 A gift can be one of two things. We build both, and we take a commission.
 
 1. A tip. A person gives money to a creator.
-2. A personal gift. A person gives money to a creator in the name of another person, with a greeting.
+2. A personal gift. A person pays for one work of a creator as a gift for somebody else, with a name and a greeting. The person gets a link to send. The link opens the greeting and the work.
 
 ## Why
 
-The owner chose both. A tip is a fast way to thank a creator. A personal gift gives a fan a reason to give on a birthday or another special day.
+The owner chose both. A tip is a fast way to thank a creator. A personal gift is good for a birthday or another special day, and it brings a new person to the creator.
 
 ## Open questions
 

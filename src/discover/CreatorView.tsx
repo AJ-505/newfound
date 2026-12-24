@@ -1,5 +1,6 @@
 import { isSong } from '#/catalogue/catalogue'
 import type { Creator, Song } from '#/catalogue/catalogue'
+import { GiveGift } from '#/payments/GiftForm'
 import { Report } from '#/safety/Report'
 import { kindLine } from './present'
 import { PieceRows, SongCard } from './WorkCards'
@@ -33,6 +34,7 @@ export function CreatorView({
         <p className="tuned">{kindLine(creator)}</p>
       </div>
       <p className="creator-about">{creator.about}</p>
+      {creator.sample ? null : <GiveGift key={creator.id} creator={creator} />}
       {songs.length > 0 ? (
         <div className="wall">
           {songs.map((work) => (

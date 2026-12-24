@@ -4,6 +4,7 @@ export const MAX_VIDEO_BYTES = 20 * 1024 * 1024
 
 export const MAX_WORKS = 40
 export const MAX_OPEN_REMOVALS = 300
+export const MAX_STARTED_PAYMENTS = 20
 
 export const LIMITS = {
   name: 80,
@@ -14,6 +15,8 @@ export const LIMITS = {
   what: 300,
   details: 1000,
   contact: 120,
+  forName: 60,
+  greeting: 300,
 } as const
 
 export const WORK_KINDS = ['picture', 'song', 'film'] as const

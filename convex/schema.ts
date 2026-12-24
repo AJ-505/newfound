@@ -23,6 +23,17 @@ export const removalReason = v.union(
   v.literal('other'),
 )
 
+export const paymentMode = v.union(v.literal('test'), v.literal('live'))
+
+export const giftKind = v.union(v.literal('tip'), v.literal('personal'))
+
+export const paymentStatus = v.union(
+  v.literal('started'),
+  v.literal('paid'),
+  v.literal('failed'),
+  v.literal('refunded'),
+)
+
 const storageId = v.id('_storage')
 
 export default defineSchema({
@@ -141,6 +152,44 @@ export default defineSchema({
     userId: v.string(),
     createdAt: v.number(),
   }).index('by_user', ['userId']),
+
+  payments: defineTable({
+    reference: v.string(),
+    kind: v.union(v.literal('membership'), giftKind),
+    status: paymentStatus,
+    mode: paymentMode,
+    userId: v.optional(v.string()),
+    creatorId: v.optional(v.string()),
+    workId: v.optional(v.string()),
+    forName: v.optional(v.string()),
+    greeting: v.optional(v.string()),
+    giftCode: v.optional(v.string()),
+    amount: v.int64(),
+    fee: v.optional(v.int64()),
+    refunded: v.optional(v.int64()),
+    createdAt: v.number(),
+    paidAt: v.optional(v.number()),
+  })
+    .index('by_reference', ['reference'])
+    .index('by_user', ['userId'])
+    .index('by_creator', ['creatorId'])
+    .index('by_gift_code', ['giftCode']),
+
+  memberships: defineTable({
+    customer: v.string(),
+    mode: paymentMode,
+    userId: v.optional(v.string()),
+    subscription: v.optional(v.string()),
+    status: v.union(
+      v.literal('active'),
+      v.literal('failing'),
+      v.literal('stopping'),
+      v.literal('ended'),
+    ),
+    paidUntil: v.number(),
+  })
+    .index('by_user', ['userId'])
+    .index('by_customer', ['customer']),
 
   invites: defineTable({
     code: v.string(),

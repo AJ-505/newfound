@@ -1,0 +1,317 @@
+import { convexTest } from 'convex-test'
+import type { TestConvex } from 'convex-test'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { api, internal } from './_generated/api'
+import { parseKobo, parseNaira, showNaira } from './money'
+import schema from './schema'
+
+const modules = import.meta.glob(['./**/*.ts', '!./**/*.test.ts'])
+const SECRET = 'sk_test_only_for_this_test'
+const PLAN = 'PLN_test'
+
+type Tester = TestConvex<typeof schema>
+
+const giver = { subject: 'giver', email: 'giver@example.com' }
+
+async function sign(body: string, secret = SECRET) {
+  const encoder = new TextEncoder()
+  const key = await crypto.subtle.importKey(
+    'raw',
+    encoder.encode(secret),
+    { name: 'HMAC', hash: 'SHA-512' },
+    false,
+    ['sign'],
+  )
+  const bytes = await crypto.subtle.sign('HMAC', key, encoder.encode(body))
+  return Array.from(new Uint8Array(bytes), (byte) =>
+    byte.toString(16).padStart(2, '0'),
+  ).join('')
+}
+
+async function hook(t: Tester, event: string, data: object, secret = SECRET) {
+  const body = JSON.stringify({ event, data: { domain: 'test', ...data } })
+  const signature = await sign(body, secret)
+  const response = await t.fetch('/paystack', {
+    method: 'POST',
+    headers: { 'x-paystack-signature': signature },
+    body,
+  })
+  return response.status
+}
+
+const charge = (reference: string, amount: string, more: object = {}) => ({
+  reference,
+  amount: JSON.parse(amount),
+  fees: 1500,
+  currency: 'NGN',
+  paid_at: new Date().toISOString(),
+  customer: { customer_code: 'CUS_one' },
+  ...more,
+})
+
+async function creatorPage(t: Tester) {
+  const { id } = await t
+    .withIdentity({ subject: 'maker' })
+    .mutation(api.studio.createCreator, {
+      name: 'Test maker',
+      place: 'Enugu',
+      medium: 'drawings',
+      genre: 'ink',
+      mood: 'warm',
+      about: 'Test profile only.',
+      declare: true,
+    })
+  await t.run((ctx) =>
+    ctx.db.insert('works', {
+      id: 'work-one',
+      creatorId: id,
+      ownerId: 'maker',
+      title: 'First drawing',
+      kind: 'picture',
+      declaredOwner: true,
+      createdAt: 1,
+    }),
+  )
+  return id
+}
+
+const openTip = (t: Tester, creatorId: string, userId = 'giver') =>
+  t.mutation(internal.payments.openGift, {
+    userId,
+    creatorId,
+    kind: 'tip',
+    amount: '1,000',
+  })
+
+const payments = (t: Tester) =>
+  t.run((ctx) => ctx.db.query('payments').collect())
+const memberships = (t: Tester) =>
+  t.run((ctx) => ctx.db.query('memberships').collect())
+const earnings = (t: Tester) =>
+  t.withIdentity({ subject: 'maker' }).query(api.payments.earnings, {})
+
+beforeEach(() => {
+  vi.stubEnv('PAYSTACK_SECRET_KEY', SECRET)
+  vi.stubEnv('PAYSTACK_PLAN_CODE', PLAN)
+})
+afterEach(() => {
+  vi.unstubAllEnvs()
+  vi.unstubAllGlobals()
+})
+
+test('money has one parser and keeps kobo', () => {
+  expect(parseNaira('₦1,000')).toBe(100_000n)
+  expect(parseNaira('1500.5')).toBe(150_050n)
+  for (const wrong of ['', '-5', '1,00', '1.234', '1e3', 'ten']) {
+    expect(parseNaira(wrong)).toBeNull()
+  }
+  expect(parseKobo('100000')).toBe(100_000n)
+  expect(parseKobo(12.5)).toBeNull()
+  expect(showNaira(150_050n)).toBe('₦1,500.50')
+  expect(showNaira(100_000n)).toBe('₦1,000')
+})
+
+describe('Paystack messages', () => {
+  test('only a message with the right signature changes a payment', async () => {
+    const t = convexTest(schema, modules)
+    const { reference } = await openTip(t, await creatorPage(t))
+    const paid = charge(reference, '100000')
+
+    expect(await hook(t, 'charge.success', paid, 'another secret')).toBe(401)
+    expect((await payments(t))[0]?.status).toBe('started')
+    expect((await earnings(t))?.total).toBe('₦0')
+
+    expect(await hook(t, 'charge.success', paid)).toBe(200)
+    expect(await hook(t, 'charge.success', paid)).toBe(200)
+    expect(await payments(t)).toHaveLength(1)
+    expect(await earnings(t)).toMatchObject({ test: true, total: '₦1,000' })
+  })
+
+  test('a wrong amount is not a payment', async () => {
+    const t = convexTest(schema, modules)
+    const { reference } = await openTip(t, await creatorPage(t))
+    await hook(t, 'charge.success', charge(reference, '100'))
+    expect((await payments(t))[0]?.status).toBe('started')
+  })
+
+  test('a refund lowers what the creator earned', async () => {
+    const t = convexTest(schema, modules)
+    const { reference } = await openTip(t, await creatorPage(t))
+    await hook(t, 'charge.success', charge(reference, '100000'))
+    const back = { transaction_reference: reference, amount: '40000' }
+    await hook(t, 'refund.processed', back)
+    await hook(t, 'refund.processed', back)
+    expect((await earnings(t))?.total).toBe('₦600')
+    await hook(t, 'refund.processed', { ...back, amount: '100000' })
+    expect((await earnings(t))?.total).toBe('₦0')
+    expect((await payments(t))[0]?.status).toBe('refunded')
+  })
+
+  test('a membership starts, renews, fails and ends', async () => {
+    const t = convexTest(schema, modules)
+    const asGiver = t.withIdentity(giver)
+    const state = async () =>
+      (await asGiver.query(api.membership.mine, {}))?.status ?? null
+    const plan = { plan: { plan_code: PLAN } }
+    const subscription = {
+      subscription_code: 'SUB_one',
+      customer: { customer_code: 'CUS_one' },
+    }
+    const { reference } = await t.mutation(internal.payments.openMembership, {
+      userId: 'giver',
+    })
+
+    await hook(t, 'subscription.create', subscription)
+    expect(await state()).toBeNull()
+    await hook(t, 'charge.success', charge(reference, '100000', plan))
+    expect(await state()).toBe('active')
+    await expect(
+      t.mutation(internal.payments.openMembership, { userId: 'giver' }),
+    ).rejects.toThrow('You already have a membership')
+
+    await hook(t, 'invoice.payment_failed', {
+      customer: { customer_code: 'CUS_one' },
+      subscription: { subscription_code: 'SUB_one' },
+    })
+    expect(await state()).toBe('failing')
+    await hook(t, 'charge.success', charge('renewal-one', '100000', plan))
+    expect(await state()).toBe('active')
+    expect(await payments(t)).toHaveLength(2)
+
+    await hook(t, 'subscription.disable', subscription)
+    expect(await state()).toBeNull()
+    expect(await memberships(t)).toHaveLength(1)
+  })
+})
+
+describe('gifts', () => {
+  test('the server refuses a gift to yourself, a wrong amount and a hidden page', async () => {
+    const t = convexTest(schema, modules)
+    const creatorId = await creatorPage(t)
+    await expect(openTip(t, creatorId, 'maker')).rejects.toThrow('yourself')
+    for (const amount of ['499', '100,001', 'free']) {
+      await expect(
+        t.mutation(internal.payments.openGift, {
+          userId: 'giver',
+          creatorId,
+          kind: 'tip',
+          amount,
+        }),
+      ).rejects.toThrow()
+    }
+    await t.mutation(internal.moderation.hideCreator, { creatorId })
+    await expect(openTip(t, creatorId)).rejects.toThrow('not open')
+  })
+
+  test('a personal gift opens only after the payment', async () => {
+    const t = convexTest(schema, modules)
+    const creatorId = await creatorPage(t)
+    const { reference } = await t.mutation(internal.payments.openGift, {
+      userId: 'giver',
+      creatorId,
+      kind: 'personal',
+      amount: '2,000',
+      workId: 'work-one',
+      forName: 'Bola',
+      greeting: 'Happy birthday',
+    })
+    const code = (await payments(t))[0]?.giftCode ?? ''
+    expect(await t.query(api.payments.giftPage, { code })).toBeNull()
+    await hook(t, 'charge.success', charge(reference, '200000'))
+    expect(await t.query(api.payments.giftPage, { code })).toMatchObject({
+      forName: 'Bola',
+      greeting: 'Happy birthday',
+      work: { title: 'First drawing' },
+    })
+  })
+
+  test('a gift does not change what Discover counts', async () => {
+    const t = convexTest(schema, modules)
+    const asGiver = t.withIdentity(giver)
+    const creatorId = await creatorPage(t)
+    const before = await asGiver.query(api.discover.feed, {})
+    const { reference } = await openTip(t, creatorId)
+    await hook(t, 'charge.success', charge(reference, '100000'))
+    expect(await asGiver.query(api.discover.feed, {})).toEqual(before)
+  })
+})
+
+describe('checkout', () => {
+  test('a person gets the Paystack page, and the payment is checked on return', async () => {
+    const t = convexTest(schema, modules)
+    const asGiver = t.withIdentity(giver)
+    const creatorId = await creatorPage(t)
+    const sent: string[] = []
+    let reference = ''
+    vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+      sent.push(url)
+      if (init.method === 'POST') {
+        const body = JSON.parse(String(init.body))
+        reference = body.reference
+        expect(body).toMatchObject({ email: giver.email, amount: '100000' })
+        return Response.json({
+          status: true,
+          data: { authorization_url: 'https://checkout.example/one' },
+        })
+      }
+      return Response.json({
+        status: true,
+        data: {
+          status: 'success',
+          domain: 'test',
+          ...charge(reference, '100000'),
+        },
+      })
+    })
+    const gift = { creatorId, kind: 'tip' as const, amount: '1,000' }
+    expect(await asGiver.action(api.payments.startGift, gift)).toEqual({
+      url: 'https://checkout.example/one',
+    })
+    const stranger = t.withIdentity({ subject: 'stranger' })
+    expect(
+      await stranger.action(api.payments.confirm, { reference }),
+    ).toBeNull()
+    expect(
+      await asGiver.action(api.payments.confirm, { reference }),
+    ).toMatchObject({ status: 'paid', amount: '₦1,000' })
+    expect(sent).toHaveLength(2)
+  })
+
+  test('a refused checkout is saved as failed', async () => {
+    const t = convexTest(schema, modules)
+    const creatorId = await creatorPage(t)
+    vi.stubGlobal('fetch', async () =>
+      Response.json({ status: false }, { status: 400 }),
+    )
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    await expect(
+      t.withIdentity(giver).action(api.payments.startGift, {
+        creatorId,
+        kind: 'tip',
+        amount: '1,000',
+      }),
+    ).rejects.toThrow('Paystack did not accept this')
+    expect((await payments(t))[0]?.status).toBe('failed')
+  })
+
+  test('without a test key, or with a live key only, payments stay closed', async () => {
+    const t = convexTest(schema, modules)
+    const creatorId = await creatorPage(t)
+    for (const key of ['', 'sk_live_key']) {
+      vi.stubEnv('PAYSTACK_SECRET_KEY', key)
+      expect(await t.query(api.payments.openMode, {})).toBeNull()
+      await expect(openTip(t, creatorId)).rejects.toThrow('not open yet')
+    }
+  })
+})
+
+test('deleting an account keeps the amount and removes the person', async () => {
+  const t = convexTest(schema, modules)
+  const { reference } = await openTip(t, await creatorPage(t))
+  await hook(t, 'charge.success', charge(reference, '100000'))
+  const asGiver = t.withIdentity(giver)
+  while (!(await asGiver.mutation(api.account.deleteEverything, {})).finished);
+  const [payment] = await payments(t)
+  expect(payment).toMatchObject({ status: 'paid', amount: 100_000n })
+  expect(payment?.userId).toBeUndefined()
+})

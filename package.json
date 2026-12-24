@@ -13,13 +13,14 @@
     "dev": "vite dev",
     "build": "vite build",
     "check:media": "node scripts/check-media.mjs",
+    "check:money": "node scripts/check-money.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "generate-routes": "tsr generate",
     "lint": "oxlint --deny-warnings",
     "typecheck": "tsc --noEmit && tsc --noEmit -p convex/tsconfig.json",
     "test": "node --test ranking/rank.test.mjs && vitest run",
-    "check": "pnpm check:media && pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
+    "check": "pnpm check:media && pnpm check:money && pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
     "release": "pnpm check && convex deploy --cmd 'pnpm build' --cmd-url-env-var-name VITE_CONVEX_URL"
   },
   "dependencies": {

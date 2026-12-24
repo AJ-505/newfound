@@ -1,0 +1,437 @@
+import { ConvexError, v } from 'convex/values'
+import type { Infer } from 'convex/values'
+import { internal } from './_generated/api'
+import {
+  action,
+  internalAction,
+  internalMutation,
+  internalQuery,
+  query,
+} from './_generated/server'
+import type { ActionCtx, MutationCtx, QueryCtx } from './_generated/server'
+import type { Doc } from './_generated/dataModel'
+import { currentUserId, optionalText, requireText } from './lib'
+import { LIMITS, MAX_STARTED_PAYMENTS } from './limits'
+import { presentWork } from './media'
+import { extendMembership, renewalOwner } from './membership'
+import {
+  LARGEST_GIFT,
+  MEMBERSHIP_PRICE,
+  SMALLEST_GIFT,
+  parseNaira,
+  showNaira,
+} from './money'
+import {
+  callPaystack,
+  paymentMode,
+  readCharge,
+  requirePaymentMode,
+  textField,
+} from './paystack'
+import { giftKind, paymentMode as modeField } from './schema'
+import type { paymentStatus } from './schema'
+
+type PaymentStatus = Infer<typeof paymentStatus>
+type Checkout = { url: string }
+
+const HOUR = 60 * 60 * 1000
+const RETURN_URL = 'https://newfound-app.vercel.app/paid'
+
+const paymentOf = (ctx: QueryCtx | MutationCtx, reference: string) =>
+  ctx.db
+    .query('payments')
+    .withIndex('by_reference', (q) => q.eq('reference', reference))
+    .unique()
+
+export const openMode = query({ args: {}, handler: () => paymentMode() })
+
+async function refuseManyStarts(ctx: MutationCtx, userId: string) {
+  const latest = await ctx.db
+    .query('payments')
+    .withIndex('by_user', (q) => q.eq('userId', userId))
+    .order('desc')
+    .take(MAX_STARTED_PAYMENTS)
+  const recent = latest.filter(
+    (payment) =>
+      payment.status === 'started' && payment.createdAt > Date.now() - HOUR,
+  )
+  if (recent.length === MAX_STARTED_PAYMENTS) {
+    throw new ConvexError('You started many payments. Try again in an hour.')
+  }
+}
+
+function giftAmount(text: string) {
+  const amount = parseNaira(text)
+  if (amount === null) throw new ConvexError('Write the amount as a number')
+  if (amount < SMALLEST_GIFT || amount > LARGEST_GIFT) {
+    throw new ConvexError(
+      `Give between ${showNaira(SMALLEST_GIFT)} and ${showNaira(LARGEST_GIFT)}`,
+    )
+  }
+  return amount
+}
+
+async function visibleCreator(ctx: QueryCtx | MutationCtx, id: string) {
+  const creator = await ctx.db
+    .query('creators')
+    .withIndex('by_app_id', (q) => q.eq('id', id))
+    .unique()
+  return creator && creator.hiddenAt === undefined ? creator : null
+}
+
+async function visibleWork(ctx: QueryCtx | MutationCtx, id: string) {
+  const work = await ctx.db
+    .query('works')
+    .withIndex('by_app_id', (q) => q.eq('id', id))
+    .unique()
+  return work && work.hiddenAt === undefined ? work : null
+}
+
+export const openGift = internalMutation({
+  args: {
+    userId: v.string(),
+    creatorId: v.string(),
+    kind: giftKind,
+    amount: v.string(),
+    workId: v.optional(v.string()),
+    forName: v.optional(v.string()),
+    greeting: v.optional(v.string()),
+  },
+  handler: async (ctx, gift) => {
+    const mode = requirePaymentMode()
+    const amount = giftAmount(gift.amount)
+    const creator = await visibleCreator(ctx, gift.creatorId)
+    if (!creator) throw new ConvexError('This creator page is not open')
+    if (creator.ownerId === gift.userId) {
+      throw new ConvexError('You cannot give a gift to yourself')
+    }
+    await refuseManyStarts(ctx, gift.userId)
+
+    const row = {
+      reference: `gift-${crypto.randomUUID()}`,
+      kind: gift.kind,
+      status: 'started' as const,
+      mode,
+      userId: gift.userId,
+      creatorId: creator.id,
+      amount,
+      createdAt: Date.now(),
+    }
+    if (gift.kind === 'tip') {
+      await ctx.db.insert('payments', row)
+      return { reference: row.reference, amount }
+    }
+    const work = await visibleWork(ctx, gift.workId ?? '')
+    if (!work || work.creatorId !== creator.id) {
+      throw new ConvexError('Choose a work for the gift')
+    }
+    await ctx.db.insert('payments', {
+      ...row,
+      workId: work.id,
+      forName: requireText(gift.forName ?? '', 'name', LIMITS.forName),
+      greeting: optionalText(gift.greeting, LIMITS.greeting),
+      giftCode: crypto.randomUUID(),
+    })
+    return { reference: row.reference, amount }
+  },
+})
+
+export const openMembership = internalMutation({
+  args: { userId: v.string() },
+  handler: async (ctx, { userId }) => {
+    const mode = requirePaymentMode()
+    const memberships = await ctx.db
+      .query('memberships')
+      .withIndex('by_user', (q) => q.eq('userId', userId))
+      .collect()
+    const running = memberships.some(
+      (membership) => membership.mode === mode && membership.status !== 'ended',
+    )
+    if (running) throw new ConvexError('You already have a membership')
+    await refuseManyStarts(ctx, userId)
+    const reference = `member-${crypto.randomUUID()}`
+    await ctx.db.insert('payments', {
+      reference,
+      kind: 'membership',
+      status: 'started',
+      mode,
+      userId,
+      amount: MEMBERSHIP_PRICE,
+      createdAt: Date.now(),
+    })
+    return { reference, amount: MEMBERSHIP_PRICE }
+  },
+})
+
+export const fail = internalMutation({
+  args: { reference: v.string() },
+  handler: async (ctx, { reference }) => {
+    const payment = await paymentOf(ctx, reference)
+    if (payment?.status === 'started') {
+      await ctx.db.patch(payment._id, { status: 'failed' })
+    }
+  },
+})
+
+async function requirePayer(ctx: ActionCtx) {
+  const identity = await ctx.auth.getUserIdentity()
+  if (!identity) throw new ConvexError('Sign in required')
+  if (!identity.email) {
+    throw new ConvexError('Sign out, then sign in again before you pay')
+  }
+  return { userId: identity.subject, email: identity.email }
+}
+
+async function checkout(
+  ctx: ActionCtx,
+  email: string,
+  payment: { reference: string; amount: bigint },
+  plan?: string,
+): Promise<Checkout> {
+  try {
+    const data = await callPaystack('/transaction/initialize', {
+      email,
+      amount: String(payment.amount),
+      currency: 'NGN',
+      reference: payment.reference,
+      callback_url: RETURN_URL,
+      ...(plan ? { plan, channels: ['card'] } : {}),
+    })
+    const url = textField(data, 'authorization_url')
+    if (!url) throw new ConvexError('Paystack did not open. Try again.')
+    return { url }
+  } catch (caught) {
+    await ctx.runMutation(internal.payments.fail, {
+      reference: payment.reference,
+    })
+    throw caught
+  }
+}
+
+export const startGift = action({
+  args: {
+    creatorId: v.string(),
+    kind: giftKind,
+    amount: v.string(),
+    workId: v.optional(v.string()),
+    forName: v.optional(v.string()),
+    greeting: v.optional(v.string()),
+  },
+  handler: async (ctx, gift): Promise<Checkout> => {
+    const { userId, email } = await requirePayer(ctx)
+    const payment = await ctx.runMutation(internal.payments.openGift, {
+      ...gift,
+      userId,
+    })
+    return checkout(ctx, email, payment)
+  },
+})
+
+export const startMembership = action({
+  args: {},
+  handler: async (ctx): Promise<Checkout> => {
+    const { userId, email } = await requirePayer(ctx)
+    const plan = process.env.PAYSTACK_PLAN_CODE
+    if (!plan) throw new ConvexError('Memberships are not open yet')
+    const payment = await ctx.runMutation(internal.payments.openMembership, {
+      userId,
+    })
+    return checkout(ctx, email, payment, plan)
+  },
+})
+
+const chargeFields = {
+  reference: v.string(),
+  amount: v.int64(),
+  fee: v.int64(),
+  currency: v.string(),
+  paidAt: v.number(),
+  mode: modeField,
+  customer: v.string(),
+  plan: v.union(v.string(), v.null()),
+}
+
+async function openRenewal(
+  ctx: MutationCtx,
+  charge: { reference: string; customer: string; plan: string | null },
+  chargeMode: Doc<'payments'>['mode'],
+) {
+  if (!charge.plan || charge.plan !== process.env.PAYSTACK_PLAN_CODE)
+    return null
+  const owner = await renewalOwner(ctx, charge.customer)
+  if (!owner) return null
+  const id = await ctx.db.insert('payments', {
+    reference: charge.reference,
+    kind: 'membership',
+    status: 'started',
+    mode: chargeMode,
+    userId: owner.userId,
+    amount: MEMBERSHIP_PRICE,
+    createdAt: Date.now(),
+  })
+  return ctx.db.get(id)
+}
+
+export const settle = internalMutation({
+  args: chargeFields,
+  handler: async (ctx, charge): Promise<PaymentStatus | null> => {
+    const payment =
+      (await paymentOf(ctx, charge.reference)) ??
+      (await openRenewal(ctx, charge, charge.mode))
+    if (!payment) return null
+    if (payment.status === 'paid' || payment.status === 'refunded') {
+      return payment.status
+    }
+    const asAgreed =
+      payment.amount === charge.amount &&
+      payment.mode === charge.mode &&
+      charge.currency === 'NGN'
+    if (!asAgreed) {
+      console.error('payment does not match', charge.reference)
+      return payment.status
+    }
+    await ctx.db.patch(payment._id, {
+      status: 'paid',
+      fee: charge.fee,
+      paidAt: charge.paidAt,
+    })
+    if (payment.kind === 'membership') {
+      await extendMembership(ctx, payment.userId, charge)
+    }
+    return 'paid'
+  },
+})
+
+export const recordRefund = internalMutation({
+  args: { reference: v.string(), amount: v.int64() },
+  handler: async (ctx, { reference, amount }) => {
+    const payment = await paymentOf(ctx, reference)
+    if (!payment || payment.status === 'started') return
+    const before = payment.refunded ?? 0n
+    const refunded = amount > before ? amount : before
+    const whole = refunded >= payment.amount
+    await ctx.db.patch(payment._id, {
+      refunded,
+      status: whole ? 'refunded' : payment.status,
+    })
+  },
+})
+
+export const refund = internalAction({
+  args: { reference: v.string() },
+  handler: async (_ctx, { reference }) => {
+    const data = await callPaystack('/refund', { transaction: reference })
+    return textField(data, 'status')
+  },
+})
+
+export const ownPayment = internalQuery({
+  args: { reference: v.string(), userId: v.string() },
+  handler: async (ctx, { reference, userId }) => {
+    const payment = await paymentOf(ctx, reference)
+    if (!payment || payment.userId !== userId) return null
+    const creator = payment.creatorId
+      ? await visibleCreator(ctx, payment.creatorId)
+      : null
+    return {
+      kind: payment.kind,
+      status: payment.status,
+      mode: payment.mode,
+      amount: showNaira(payment.amount),
+      creatorName: creator?.name ?? null,
+      giftCode: payment.status === 'paid' ? (payment.giftCode ?? null) : null,
+    }
+  },
+})
+
+type OwnPayment = {
+  kind: Doc<'payments'>['kind']
+  status: PaymentStatus
+  mode: Doc<'payments'>['mode']
+  amount: string
+  creatorName: string | null
+  giftCode: string | null
+}
+
+export const confirm = action({
+  args: { reference: v.string() },
+  handler: async (ctx, { reference }): Promise<OwnPayment | null> => {
+    const identity = await ctx.auth.getUserIdentity()
+    if (!identity) throw new ConvexError('Sign in required')
+    const mine = { reference, userId: identity.subject }
+    const known = await ctx.runQuery(internal.payments.ownPayment, mine)
+    if (known?.status !== 'started') return known
+    const data = await callPaystack(
+      `/transaction/verify/${encodeURIComponent(reference)}`,
+    )
+    const result = textField(data, 'status')
+    const charge = result === 'success' ? readCharge(data) : null
+    if (charge) await ctx.runMutation(internal.payments.settle, charge)
+    if (result === 'failed') {
+      await ctx.runMutation(internal.payments.fail, { reference })
+    }
+    return ctx.runQuery(internal.payments.ownPayment, mine)
+  },
+})
+
+export const giftPage = query({
+  args: { code: v.string() },
+  handler: async (ctx, { code }) => {
+    const payment = await ctx.db
+      .query('payments')
+      .withIndex('by_gift_code', (q) => q.eq('giftCode', code))
+      .unique()
+    if (payment?.status !== 'paid' || !payment.creatorId || !payment.workId) {
+      return null
+    }
+    const creator = await visibleCreator(ctx, payment.creatorId)
+    const work = await visibleWork(ctx, payment.workId)
+    if (!creator || !work) return null
+    return {
+      forName: payment.forName ?? '',
+      greeting: payment.greeting ?? null,
+      test: payment.mode === 'test',
+      creatorName: creator.name,
+      creatorId: creator.id,
+      work: await presentWork(ctx, work),
+    }
+  },
+})
+
+const LISTED_GIFTS = 20
+
+export const earnings = query({
+  args: {},
+  handler: async (ctx) => {
+    const userId = await currentUserId(ctx)
+    const mode = paymentMode()
+    if (!userId || !mode) return null
+    const creator = await ctx.db
+      .query('creators')
+      .withIndex('by_owner', (q) => q.eq('ownerId', userId))
+      .first()
+    if (!creator) return null
+    const rows = await ctx.db
+      .query('payments')
+      .withIndex('by_creator', (q) => q.eq('creatorId', creator.id))
+      .order('desc')
+      .collect()
+    const gifts = rows.filter(
+      (row) =>
+        row.mode === mode &&
+        (row.status === 'paid' || row.status === 'refunded'),
+    )
+    const kept = (gift: Doc<'payments'>) => gift.amount - (gift.refunded ?? 0n)
+    return {
+      test: mode === 'test',
+      total: showNaira(gifts.reduce((sum, gift) => sum + kept(gift), 0n)),
+      gifts: gifts.slice(0, LISTED_GIFTS).map((gift) => ({
+        id: gift._id,
+        kind: gift.kind,
+        amount: showNaira(gift.amount),
+        returned: gift.refunded ? showNaira(gift.refunded) : null,
+        at: gift.paidAt ?? gift.createdAt,
+      })),
+    }
+  },
+})

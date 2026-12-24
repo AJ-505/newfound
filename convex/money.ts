@@ -1,0 +1,26 @@
+export type Kobo = bigint
+
+export const MEMBERSHIP_PRICE: Kobo = 100_000n
+export const SMALLEST_GIFT: Kobo = 50_000n
+export const LARGEST_GIFT: Kobo = 10_000_000n
+
+export function parseKobo(value: unknown): Kobo | null {
+  const digits = String(value)
+  return /^\d{1,15}$/.test(digits) ? BigInt(digits) : null
+}
+
+export function parseNaira(text: string): Kobo | null {
+  const match = /^₦?(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,2}))?$/.exec(
+    text.replace(/\s/g, ''),
+  )
+  if (!match) return null
+  const naira = (match[1] ?? '').replaceAll(',', '')
+  const kobo = (match[2] ?? '').padEnd(2, '0')
+  return parseKobo(naira + kobo)
+}
+
+export function showNaira(amount: Kobo) {
+  const naira = `₦${(amount / 100n).toLocaleString('en-US')}`
+  const kobo = amount % 100n
+  return kobo === 0n ? naira : `${naira}.${String(kobo).padStart(2, '0')}`
+}

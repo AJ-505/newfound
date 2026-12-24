@@ -1,0 +1,100 @@
+import { useEffect, useState } from 'react'
+import { useAction } from 'convex/react'
+import type { FunctionReturnType } from 'convex/server'
+import { api } from '../../convex/_generated/api'
+import { errorText } from '#/shell/errors'
+import { PageFrame } from '#/shell/PageFrame'
+import { TestNote } from './TestNote'
+
+type Payment = NonNullable<FunctionReturnType<typeof api.payments.confirm>>
+
+const TITLES: Record<Payment['status'], string> = {
+  started: 'The payment is not finished',
+  paid: 'Thank you',
+  failed: 'The payment did not go through',
+  refunded: 'This payment was returned',
+}
+
+function words(payment: Payment) {
+  if (payment.status === 'started') {
+    return 'If you paid, wait a minute and check again. If you closed Paystack, nothing was taken.'
+  }
+  if (payment.status === 'failed') {
+    return 'Nothing was taken. You can go back and try again.'
+  }
+  if (payment.status === 'refunded') {
+    return `Paystack returned ${payment.amount} to you.`
+  }
+  return payment.kind === 'membership'
+    ? `You paid ${payment.amount}. You are a member of Newfound.`
+    : `You gave ${payment.amount} to ${payment.creatorName ?? 'a creator'}.`
+}
+
+function GiftLink({ code }: { code: string }) {
+  const [copied, setCopied] = useState(false)
+  const link = `${window.location.origin}/gift/${code}`
+  const copy = async () => {
+    await navigator.clipboard.writeText(link)
+    setCopied(true)
+  }
+  return (
+    <>
+      <p className="studio-lead">
+        Send this link with your greeting. Each person who has it can open it.
+      </p>
+      <p className="gift-link">{link}</p>
+      <button className="plain" type="button" onClick={() => void copy()}>
+        {copied ? 'Copied' : 'Copy the link'}
+      </button>
+    </>
+  )
+}
+
+export function PaidPage({ reference }: { reference: string }) {
+  const confirm = useAction(api.payments.confirm)
+  const [payment, setPayment] = useState<Payment | null>()
+  const [error, setError] = useState('')
+  const [attempt, setAttempt] = useState(0)
+
+  useEffect(() => {
+    confirm({ reference }).then(setPayment, (caught: unknown) =>
+      setError(errorText(caught)),
+    )
+  }, [confirm, reference, attempt])
+
+  const checkAgain = () => {
+    setError('')
+    setAttempt((count) => count + 1)
+  }
+
+  const again = (
+    <button className="plain" type="button" onClick={checkAgain}>
+      Check again
+    </button>
+  )
+  return (
+    <PageFrame>
+      <section className="studio-card glass">
+        {error ? (
+          <>
+            <h1>We could not check the payment</h1>
+            <p className="form-error">{error}</p>
+            {again}
+          </>
+        ) : payment === undefined ? (
+          <h1>Checking your payment…</h1>
+        ) : payment === null ? (
+          <h1>We cannot find this payment</h1>
+        ) : (
+          <>
+            <h1>{TITLES[payment.status]}</h1>
+            <p className="studio-lead">{words(payment)}</p>
+            {payment.giftCode ? <GiftLink code={payment.giftCode} /> : null}
+            {payment.status === 'started' ? again : null}
+            {payment.mode === 'test' ? <TestNote /> : null}
+          </>
+        )}
+      </section>
+    </PageFrame>
+  )
+}

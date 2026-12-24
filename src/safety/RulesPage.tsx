@@ -27,6 +27,12 @@ export function RulesPage() {
           that decision. A report alone does not hide anything.
         </p>
 
+        <h2>Payments</h2>
+        <p>
+          Payments are in test mode now. No real money moves. We will change
+          this page before real payments open.
+        </p>
+
         <h2>What we save</h2>
         <ul>
           <li>
@@ -39,6 +45,10 @@ export function RulesPage() {
           </li>
           <li>Your creator page and the files that you add.</li>
           <li>The reports that you send, and if you want a membership.</li>
+          <li>
+            Your payments: the amount, the date, who the gift was for, and the
+            name and greeting that you write. We do not see your card number.
+          </li>
         </ul>
         <p>
           We use this to sign you in, to choose what you see, and to count how
@@ -52,6 +62,10 @@ export function RulesPage() {
           <li>Google and Clerk sign you in. Clerk uses cookies for this.</li>
           <li>Convex stores the data and the files.</li>
           <li>Vercel sends the site to your browser.</li>
+          <li>
+            Paystack takes the payments. It gets your email address and your
+            card details.
+          </li>
         </ul>
         <p>These companies can keep data outside your country.</p>
 
@@ -59,7 +73,8 @@ export function RulesPage() {
         <ul>
           <li>
             <a href="/account">Delete your account</a>. This deletes your data,
-            your page and your files.
+            your page and your files, and stops your membership. We keep the
+            amounts and dates of payments, without your name.
           </li>
           <li>
             <a href="/removal">Ask us to remove something</a>. You do not need

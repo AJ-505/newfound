@@ -52,3 +52,4 @@ This repository is public. Do not write phone numbers, email addresses, password
 | [0027](0027-rules-privacy-and-account-deletion.md) | Rules, privacy notice and account deletion | decided |
 | [0028](0028-count-interest-in-membership.md) | Count interest before we sell memberships | decided |
 | [0029](0029-owner-writes-to-creators.md) | We write to the first 100 creators by hand | decided |
+| [0030](0030-how-payments-work.md) | How payments work in test mode | decided |

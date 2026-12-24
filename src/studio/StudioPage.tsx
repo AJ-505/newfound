@@ -4,6 +4,7 @@ import { api } from '../../convex/_generated/api'
 import { PageFrame } from '#/shell/PageFrame'
 import { AddWork } from './AddWork'
 import { CreatorCard } from './CreatorCard'
+import { Earnings } from './Earnings'
 import { InviteCreator } from './InviteCreator'
 import { ProfileForm } from './ProfileForm'
 import type { Studio } from './studio'
@@ -31,6 +32,7 @@ function StudioBody({
     <>
       <CreatorCard creator={creator} works={works} seenBy={seenBy} />
       <AddWork key={creator.medium} creator={creator} />
+      <Earnings />
       <InviteCreator invites={invites} />
     </>
   )

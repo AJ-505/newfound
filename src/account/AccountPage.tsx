@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useClerk, useUser } from '@clerk/tanstack-react-start'
-import { useMutation } from 'convex/react'
+import { useAction, useMutation } from 'convex/react'
 import { api } from '../../convex/_generated/api'
 import { errorText } from '#/shell/errors'
 import { PageFrame } from '#/shell/PageFrame'
@@ -10,6 +10,7 @@ type Step = 'idle' | 'asking' | 'deleting'
 
 function DeleteAccount() {
   const deleteEverything = useMutation(api.account.deleteEverything)
+  const stopMembership = useAction(api.membership.stop)
   const { signOut } = useClerk()
   const [step, setStep] = useState<Step>('idle')
   const [error, setError] = useState('')
@@ -18,6 +19,7 @@ function DeleteAccount() {
     setStep('deleting')
     setError('')
     try {
+      await stopMembership({})
       while (!(await deleteEverything({})).finished);
       await removeSignIn()
     } catch (caught) {
@@ -92,7 +94,8 @@ export function AccountPage() {
         <h2>Delete your account</h2>
         <p className="studio-lead">
           This deletes your likes, your interests, your history, your creator
-          page and every file that you added.
+          page and every file that you added. It also stops your membership. We
+          keep the amounts of payments, without your name.
         </p>
         <DeleteAccount />
       </section>
