@@ -2,6 +2,7 @@
 
 - Status: decided
 - Date: 2026-12-24
+- Changed by: [0029](0029-owner-writes-to-creators.md), which lets the owner write to a creator first
 
 ## Decision
 
@@ -17,6 +18,5 @@ Creators must control their name, their work and their money. The declaration re
 
 ## Open questions
 
-- Who do we invite first? That is for the owner to say.
-- What share do creators get? That waits for decisions 0016 and 0017.
+- What share do creators get? See [0004](0004-two-sources-of-income.md).
 - Do we use players from other services? YouTube does not let us charge people to watch its player. Spotify does not let us use its player for commercial purposes. We host uploaded files in Convex storage now. Read the rules again before adding a player from another service.

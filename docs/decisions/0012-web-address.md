@@ -11,6 +11,4 @@ The site is at https://newfound-app.vercel.app. We did not buy a domain.
 
 The owner asked for a reasonable Vercel address. It is free, and it is enough for a demo.
 
-## Open questions
-
-- Which domain do we buy for the launch? On 23 December 2026, `newfound.com` and `newfound.app` were taken. `newfoundhq.com` had no owner on record. We did not see its price.
+The owner closed the domain question on 24 December 2026. We keep this address.

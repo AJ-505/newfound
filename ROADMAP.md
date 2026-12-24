@@ -43,11 +43,10 @@ Still open:
 - Done: each creator page has a link to share, in [0025](docs/decisions/0025-creator-links-and-returns.md)
 - Done: large pictures become smaller in the browser before upload
 - Done: limits and storage recorded in [0021](docs/decisions/0021-upload-limits-and-storage.md)
-- Not done: we have not contacted any real creator and should not without the owner
+- Next: the owner writes to the first 100 creators by hand. See the [launch plan](docs/launch-plan.md) and [0029](docs/decisions/0029-owner-writes-to-creators.md)
 
 Still open:
 
-- Who do we invite first? See [0015](docs/decisions/0015-real-creators.md).
 - Do we fill in a profile from a link with Context.dev? See [0018](docs/decisions/0018-hackmas-and-context-dev.md).
 
 ## Stage 3: Discover with real data
@@ -71,16 +70,15 @@ Still open:
 **Goal:** fans pay, and creators get their money.
 
 - Done: the app counts who wants a membership
-- Membership of ₦1,000 each month
-- Gifts, with a commission for Newfound
+- Membership of ₦1,000 each month, with Paystack. See [0016](docs/decisions/0016-payments-provider.md)
+- Gifts, with a commission for Newfound. A gift is a tip or a personal gift. See [0017](docs/decisions/0017-what-a-gift-is.md)
 - A clear record for each creator of what they earned
 - Refunds and failed payments
 
 Open questions:
 
 - What does a member get, and how much goes to creators? See [0004](docs/decisions/0004-two-sources-of-income.md).
-- Which payment provider do we use, and do we need a licence? See [0016](docs/decisions/0016-payments-provider.md).
-- Is a gift a tip, a personal gift, or both? See [0017](docs/decisions/0017-what-a-gift-is.md).
+- How and when do we pay creators, and do we need a licence? See [0016](docs/decisions/0016-payments-provider.md).
 
 ## Stage 5: Safety and rights
 
@@ -104,16 +102,11 @@ Open questions:
 
 **Goal:** open Newfound to everyone.
 
-- Buy a domain
+- Open with at least 100 creators. See the [launch plan](docs/launch-plan.md)
 - Check the name in the trademark registers
 - Remove the sample creators and the sample notice
 - Let search engines list the site
 - Test speed on low-cost phones and slow networks
-
-Open questions:
-
-- Which domain do we buy?
-- How many creators do we need on the first day?
 
 ## One date to plan for
 

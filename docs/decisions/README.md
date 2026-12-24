@@ -38,8 +38,8 @@ This repository is public. Do not write phone numbers, email addresses, password
 | [0013](0013-deploy-from-main.md) | Each push to main goes live | decided |
 | [0014](0014-product-stack.md) | The stack for the real product | decided |
 | [0015](0015-real-creators.md) | How we bring in real creators | decided |
-| [0016](0016-payments-provider.md) | Who handles the payments | open |
-| [0017](0017-what-a-gift-is.md) | What a gift is | open |
+| [0016](0016-payments-provider.md) | Paystack handles the payments | decided |
+| [0017](0017-what-a-gift-is.md) | A gift is a tip or a personal gift | decided |
 | [0018](0018-hackmas-and-context-dev.md) | Hackmas and Context.dev | open |
 | [0019](0019-public-repository.md) | The repository is public | decided |
 | [0020](0020-discover-app-with-accounts.md) | Accounts and the real app replace the static demo | decided |
@@ -51,3 +51,4 @@ This repository is public. Do not write phone numbers, email addresses, password
 | [0026](0026-report-a-person-and-ask-for-removal.md) | Report a person, and ask for a removal without an account | decided |
 | [0027](0027-rules-privacy-and-account-deletion.md) | Rules, privacy notice and account deletion | decided |
 | [0028](0028-count-interest-in-membership.md) | Count interest before we sell memberships | decided |
+| [0029](0029-owner-writes-to-creators.md) | We write to the first 100 creators by hand | decided |
