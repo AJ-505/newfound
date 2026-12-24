@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react'
 import type { Creator, PlacedWork } from '#/catalogue/catalogue'
+import { Report } from '#/safety/Report'
 import type { Action } from '#/taste/response'
 import { kindLine } from './present'
-import { ReportWork } from './ReportWork'
 import { HeartButton, Icon, WorkPicture } from './WorkCards'
 import type { CardActions } from './WorkCards'
 
@@ -153,7 +153,7 @@ export function WorkDialog({
                 )}
               </p>
               {work.creator.sample ? null : (
-                <ReportWork key={work.id} workId={work.id} />
+                <Report key={work.id} target={{ workId: work.id }} />
               )}
             </div>
           </>

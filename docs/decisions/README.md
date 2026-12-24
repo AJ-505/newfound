@@ -48,3 +48,6 @@ This repository is public. Do not write phone numbers, email addresses, password
 | [0023](0023-samples-and-assets.md) | Samples stay marked and unknown pictures were removed | decided |
 | [0024](0024-report-hide-and-remove.md) | Report, hide and remove work | decided |
 | [0025](0025-creator-links-and-returns.md) | Creator links, returns and the visit order | decided |
+| [0026](0026-report-a-person-and-ask-for-removal.md) | Report a person, and ask for a removal without an account | decided |
+| [0027](0027-rules-privacy-and-account-deletion.md) | Rules, privacy notice and account deletion | decided |
+| [0028](0028-count-interest-in-membership.md) | Count interest before we sell memberships | decided |

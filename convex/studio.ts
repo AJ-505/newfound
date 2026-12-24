@@ -11,9 +11,9 @@ import {
 } from './limits'
 import { optionalText, requireText, requireUserId, currentUserId } from './lib'
 import { presentWork } from './media'
-import { closeReports } from './moderation'
 import { GENRES, MEDIA, MOODS } from './vocabulary'
 import type { Medium } from './vocabulary'
+import { deleteWork } from './works'
 
 type StorageId = Parameters<MutationCtx['storage']['getMetadata']>[0]
 
@@ -126,6 +126,7 @@ export const studioData = query({
         mood: creator.mood,
         language: creator.language ?? '',
         about: creator.about,
+        hidden: creator.hiddenAt !== undefined,
       },
       works: await Promise.all(
         works.map(async (work) => ({
@@ -392,14 +393,7 @@ export const removeWork = mutation({
     if (!work || work.ownerId !== userId) {
       throw new ConvexError('You can only remove your own work')
     }
-    const files = [
-      work.imageStorageId,
-      work.audioStorageId,
-      work.videoStorageId,
-    ].filter((file) => file !== undefined)
-    for (const file of files) await ctx.storage.delete(file)
-    await closeReports(ctx, workId)
-    await ctx.db.delete(work._id)
+    await deleteWork(ctx, work)
     return { removed: true }
   },
 })

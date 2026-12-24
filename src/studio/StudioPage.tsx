@@ -1,6 +1,7 @@
 import { useClerk } from '@clerk/tanstack-react-start'
 import { useQuery } from 'convex/react'
 import { api } from '../../convex/_generated/api'
+import { PageFrame } from '#/shell/PageFrame'
 import { AddWork } from './AddWork'
 import { CreatorCard } from './CreatorCard'
 import { InviteCreator } from './InviteCreator'
@@ -39,13 +40,8 @@ export function StudioPage({ inviteCode }: { inviteCode: string }) {
   const studio = useQuery(api.studio.studioData)
   const { signOut } = useClerk()
   return (
-    <>
-      <header className="top glass">
-        <span className="mark" aria-hidden="true" />
-        <span className="word">Newfound</span>
-        <a className="member push" href="/">
-          Discover
-        </a>
+    <PageFrame
+      controls={
         <button
           className="member"
           type="button"
@@ -53,16 +49,15 @@ export function StudioPage({ inviteCode }: { inviteCode: string }) {
         >
           Sign out
         </button>
-      </header>
-      <main className="studio">
-        {studio ? (
-          <StudioBody studio={studio} inviteCode={inviteCode} />
-        ) : (
-          <div className="none">
-            <h2>Loading your creator page…</h2>
-          </div>
-        )}
-      </main>
-    </>
+      }
+    >
+      {studio ? (
+        <StudioBody studio={studio} inviteCode={inviteCode} />
+      ) : (
+        <div className="none">
+          <h2>Loading your creator page…</h2>
+        </div>
+      )}
+    </PageFrame>
   )
 }

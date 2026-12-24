@@ -101,7 +101,11 @@ export function CreatorCard({
           .join(' · ')}
       </p>
       <p className="studio-about">{creator.about}</p>
-      <p className="studio-seen">Discover has shown you to {people(seenBy)}.</p>
+      <p className="studio-seen">
+        {creator.hidden
+          ? 'Newfound has hidden your page. Other people cannot see it.'
+          : `Discover has shown you to ${people(seenBy)}.`}
+      </p>
       <div className="actions">
         {works.length > 0 ? (
           <a

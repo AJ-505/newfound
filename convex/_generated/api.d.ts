@@ -8,16 +8,20 @@
  * @module
  */
 
+import type * as account from "../account.js";
 import type * as discover from "../discover.js";
 import type * as events from "../events.js";
 import type * as lib from "../lib.js";
 import type * as likes from "../likes.js";
 import type * as limits from "../limits.js";
 import type * as media from "../media.js";
+import type * as membership from "../membership.js";
 import type * as moderation from "../moderation.js";
 import type * as people from "../people.js";
+import type * as removals from "../removals.js";
 import type * as studio from "../studio.js";
 import type * as vocabulary from "../vocabulary.js";
+import type * as works from "../works.js";
 
 import type {
   ApiFromModules,
@@ -26,16 +30,20 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  account: typeof account;
   discover: typeof discover;
   events: typeof events;
   lib: typeof lib;
   likes: typeof likes;
   limits: typeof limits;
   media: typeof media;
+  membership: typeof membership;
   moderation: typeof moderation;
   people: typeof people;
+  removals: typeof removals;
   studio: typeof studio;
   vocabulary: typeof vocabulary;
+  works: typeof works;
 }>;
 
 /**

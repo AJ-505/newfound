@@ -93,6 +93,9 @@ export function TasteDialog({
           <button className="plain" type="button" onClick={onSignOut}>
             Sign out
           </button>
+          <a className="quiet-link" href="/account">
+            Your account
+          </a>
         </div>
       </div>
     </dialog>

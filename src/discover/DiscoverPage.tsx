@@ -4,6 +4,7 @@ import { useClerk } from '@clerk/tanstack-react-start'
 import { useLocation, useNavigate } from '@tanstack/react-router'
 import { isSong } from '#/catalogue/catalogue'
 import type { PlacedWork } from '#/catalogue/catalogue'
+import { MembershipDialog } from '#/membership/MembershipDialog'
 import { PlayerBar } from '#/player/PlayerBar'
 import { usePlayer } from '#/player/usePlayer'
 import { closeTo, recommend } from '#/taste/recommend'
@@ -72,10 +73,10 @@ function DiscoverScreen({
   const [wideId, setWideId] = useState<string | null>(null)
   const [detailId, setDetailId] = useState<string | null>(null)
   const [tasteOpen, setTasteOpen] = useState(false)
-  const membershipRef = useRef<HTMLDialogElement | null>(null)
+  const [membershipOpen, setMembershipOpen] = useState(false)
   const mainRef = useRef<HTMLElement | null>(null)
   const small = useMediaQuery('(max-width: 980px)')
-  const compact = useMediaQuery('(max-width: 1500px)')
+  const compact = useMediaQuery('(max-width: 1520px)')
 
   const ranked = useMemo(
     () => recommend(catalogue, taste, moment),
@@ -397,7 +398,7 @@ function DiscoverScreen({
         <button
           className="member membership"
           type="button"
-          onClick={() => membershipRef.current?.showModal()}
+          onClick={() => setMembershipOpen(true)}
         >
           Membership
         </button>
@@ -408,7 +409,8 @@ function DiscoverScreen({
         <footer>
           Sample creators are invented examples and are marked sample. Real
           creators confirm that their work is theirs. Listening and looking stay
-          free.
+          free. <a href="/rules">Rules and privacy</a>{' '}
+          <a href="/removal">Ask for a removal</a>
         </footer>
       </main>
 
@@ -437,25 +439,9 @@ function DiscoverScreen({
         onWatch={respond}
       />
 
-      <dialog
-        id="membership"
-        className="glass"
-        aria-label="Membership"
-        ref={membershipRef}
-        onClick={(event) => {
-          if (event.target === event.currentTarget) event.currentTarget.close()
-        }}
-      >
-        <div className="price">₦1,000</div>
-        <p>Each month. Listening and looking stay free for everyone.</p>
-        <button
-          className="plain"
-          type="button"
-          onClick={() => membershipRef.current?.close()}
-        >
-          Close
-        </button>
-      </dialog>
+      {membershipOpen ? (
+        <MembershipDialog onClose={() => setMembershipOpen(false)} />
+      ) : null}
 
       {tasteOpen ? (
         <TasteDialog

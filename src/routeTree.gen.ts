@@ -10,6 +10,9 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AccountRouteImport } from './routes/account'
+import { Route as RemovalRouteImport } from './routes/removal'
+import { Route as RulesRouteImport } from './routes/rules'
 import { Route as SsoCallbackRouteImport } from './routes/sso-callback'
 import { Route as StudioRouteImport } from './routes/studio'
 import { Route as InviteCodeRouteImport } from './routes/invite.$code'
@@ -17,6 +20,21 @@ import { Route as InviteCodeRouteImport } from './routes/invite.$code'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountRoute = AccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RemovalRoute = RemovalRouteImport.update({
+  id: '/removal',
+  path: '/removal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RulesRoute = RulesRouteImport.update({
+  id: '/rules',
+  path: '/rules',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SsoCallbackRoute = SsoCallbackRouteImport.update({
@@ -37,12 +55,18 @@ const InviteCodeRoute = InviteCodeRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
+  '/removal': typeof RemovalRoute
+  '/rules': typeof RulesRoute
   '/sso-callback': typeof SsoCallbackRoute
   '/studio': typeof StudioRoute
   '/invite/$code': typeof InviteCodeRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
+  '/removal': typeof RemovalRoute
+  '/rules': typeof RulesRoute
   '/sso-callback': typeof SsoCallbackRoute
   '/studio': typeof StudioRoute
   '/invite/$code': typeof InviteCodeRoute
@@ -50,20 +74,48 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
+  '/removal': typeof RemovalRoute
+  '/rules': typeof RulesRoute
   '/sso-callback': typeof SsoCallbackRoute
   '/studio': typeof StudioRoute
   '/invite/$code': typeof InviteCodeRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/sso-callback' | '/studio' | '/invite/$code'
+  fullPaths:
+    | '/'
+    | '/account'
+    | '/removal'
+    | '/rules'
+    | '/sso-callback'
+    | '/studio'
+    | '/invite/$code'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/sso-callback' | '/studio' | '/invite/$code'
-  id: '__root__' | '/' | '/sso-callback' | '/studio' | '/invite/$code'
+  to:
+    | '/'
+    | '/account'
+    | '/removal'
+    | '/rules'
+    | '/sso-callback'
+    | '/studio'
+    | '/invite/$code'
+  id:
+    | '__root__'
+    | '/'
+    | '/account'
+    | '/removal'
+    | '/rules'
+    | '/sso-callback'
+    | '/studio'
+    | '/invite/$code'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AccountRoute: typeof AccountRoute
+  RemovalRoute: typeof RemovalRoute
+  RulesRoute: typeof RulesRoute
   SsoCallbackRoute: typeof SsoCallbackRoute
   StudioRoute: typeof StudioRoute
   InviteCodeRoute: typeof InviteCodeRoute
@@ -76,6 +128,27 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account': {
+      id: '/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/removal': {
+      id: '/removal'
+      path: '/removal'
+      fullPath: '/removal'
+      preLoaderRoute: typeof RemovalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rules': {
+      id: '/rules'
+      path: '/rules'
+      fullPath: '/rules'
+      preLoaderRoute: typeof RulesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sso-callback': {
@@ -104,6 +177,9 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AccountRoute: AccountRoute,
+  RemovalRoute: RemovalRoute,
+  RulesRoute: RulesRoute,
   SsoCallbackRoute: SsoCallbackRoute,
   StudioRoute: StudioRoute,
   InviteCodeRoute: InviteCodeRoute,

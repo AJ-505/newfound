@@ -1,5 +1,6 @@
 import { isSong } from '#/catalogue/catalogue'
 import type { Creator, Song } from '#/catalogue/catalogue'
+import { Report } from '#/safety/Report'
 import { kindLine } from './present'
 import { PieceRows, SongCard } from './WorkCards'
 import type { CardActions } from './WorkCards'
@@ -53,6 +54,9 @@ export function CreatorView({
           />
         </div>
       ) : null}
+      {creator.sample ? null : (
+        <Report key={creator.id} target={{ creatorId: creator.id }} />
+      )}
     </>
   )
 }

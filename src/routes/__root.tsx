@@ -13,6 +13,8 @@ import appCss from '#/styles/app.css?url'
 import extraCss from '#/styles/extra.css?url'
 import type { ConvexReactClient } from 'convex/react'
 
+const PUBLIC_PATHS = new Set(['/sso-callback', '/rules', '/removal'])
+
 interface RouterContext {
   convexClient: ConvexReactClient
 }
@@ -56,7 +58,7 @@ function RootComponent() {
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   })
-  const isPublic = pathname === '/sso-callback'
+  const isPublic = PUBLIC_PATHS.has(pathname.replace(/\/$/, ''))
   return (
     <ClerkProvider>
       <ConvexProviderWithClerk client={convexClient} useAuth={useAuth}>

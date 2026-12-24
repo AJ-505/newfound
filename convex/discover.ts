@@ -7,7 +7,8 @@ import { presentWork } from './media'
 type Answer = { finished: boolean; returned: boolean; at: number }
 
 async function realCreators(ctx: QueryCtx) {
-  const creators = await ctx.db.query('creators').collect()
+  const all = await ctx.db.query('creators').collect()
+  const creators = all.filter((creator) => creator.hiddenAt === undefined)
   const listed = await Promise.all(
     creators.map(async (creator) => {
       const works = await ctx.db

@@ -17,6 +17,12 @@ export const reportReason = v.union(
   v.literal('other'),
 )
 
+export const removalReason = v.union(
+  v.literal('my-work'),
+  v.literal('about-me'),
+  v.literal('other'),
+)
+
 const storageId = v.id('_storage')
 
 export default defineSchema({
@@ -79,10 +85,12 @@ export default defineSchema({
     about: v.string(),
     declaredOwner: v.boolean(),
     invitedBy: v.optional(v.string()),
+    hiddenAt: v.optional(v.number()),
     createdAt: v.number(),
     updatedAt: v.number(),
   })
     .index('by_owner', ['ownerId'])
+    .index('by_inviter', ['invitedBy'])
     .index('by_app_id', ['id']),
 
   works: defineTable({
@@ -109,7 +117,7 @@ export default defineSchema({
 
   reports: defineTable({
     reporterId: v.string(),
-    workId: v.string(),
+    workId: v.optional(v.string()),
     creatorId: v.string(),
     reason: reportReason,
     createdAt: v.number(),
@@ -117,7 +125,22 @@ export default defineSchema({
   })
     .index('by_reporter_work', ['reporterId', 'workId'])
     .index('by_work', ['workId'])
+    .index('by_creator_work', ['creatorId', 'workId'])
     .index('by_closed', ['closedAt']),
+
+  removals: defineTable({
+    what: v.string(),
+    reason: removalReason,
+    details: v.string(),
+    contact: v.string(),
+    createdAt: v.number(),
+    closedAt: v.optional(v.number()),
+  }).index('by_closed', ['closedAt']),
+
+  membershipInterest: defineTable({
+    userId: v.string(),
+    createdAt: v.number(),
+  }).index('by_user', ['userId']),
 
   invites: defineTable({
     code: v.string(),
@@ -128,5 +151,6 @@ export default defineSchema({
     createdAt: v.number(),
   })
     .index('by_code', ['code'])
+    .index('by_used', ['usedBy'])
     .index('by_creator', ['createdBy']),
 })

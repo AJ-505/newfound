@@ -317,7 +317,7 @@
 .top a.member:hover {
   background: rgb(255 255 255 / 0.07);
 }
-@media (min-width: 981px) and (max-width: 1500px) {
+@media (min-width: 981px) and (max-width: 1520px) {
   .top {
     gap: 12px;
   }
@@ -327,6 +327,9 @@
   }
   .top .member {
     padding: 0 10px;
+  }
+  .top .word {
+    margin-left: -3px;
   }
 }
 @media (min-width: 981px) and (max-width: 1180px) {
@@ -412,4 +415,43 @@
 }
 .studio-cancel {
   margin-top: 12px;
+}
+
+footer a,
+.login-note a,
+.studio-lead a,
+.prose a,
+.quiet-link {
+  color: var(--gold);
+  text-decoration: underline;
+  text-decoration-color: rgb(226 197 136 / 0.5);
+  text-underline-offset: 4px;
+}
+footer a {
+  margin-left: 12px;
+}
+.quiet-link {
+  padding: 12px 6px;
+}
+.prose h2 {
+  margin-top: 34px;
+}
+.prose p,
+.prose li {
+  color: #dad9dd;
+  line-height: 1.55;
+}
+.prose ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding-left: 20px;
+  list-style: disc;
+}
+.studio-form .actions {
+  display: flex;
+}
+#membership .dialog-actions .plain {
+  margin-top: 0;
 }

@@ -27,4 +27,5 @@ Report and remove must be ready before the first real upload. If reports hid wor
 ## Open questions
 
 - Who reviews the reports when there are many?
-- How does a person who has no account ask for a removal?
+
+A person who has no account can ask for a removal, see [0026](0026-report-a-person-and-ask-for-removal.md).

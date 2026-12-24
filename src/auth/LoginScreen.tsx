@@ -78,7 +78,8 @@ export function LoginScreen() {
         {error ? <p className="login-error">{error}</p> : null}
         <p className="login-note">
           Sample creators are invented examples. Listening and looking stay
-          free.
+          free. When you continue, you agree to the{' '}
+          <a href="/rules">rules and privacy notice</a>.
         </p>
       </div>
     </div>

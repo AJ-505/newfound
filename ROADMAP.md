@@ -2,18 +2,19 @@
 
 This is the plan from the demo to a public product. The stages are in order, but some can run at the same time. We have not set dates for the stages. The choices behind them are in [docs/decisions/](docs/decisions/README.md).
 
-## Live now: Stages 1 to 3 in the app
+## Live now: Stages 1, 2, 3 and 5 in the app
 
 Address: https://newfound-app.vercel.app
 
 - **Stage 1, Accounts: built.** TanStack Start, Convex and Clerk with Google sign-in only. Likes and interests are saved for each account.
 - **Stage 2, Creator pages and uploads: built.** A signed-in person can make a creator page with one declaration, upload pictures, songs or films to Convex file storage, and make a one-use invite link for another creator. Limits are in [0021](docs/decisions/0021-upload-limits-and-storage.md).
-- **Stage 3, Discover with real data: built.** The server saves shown views and responses with each account, counts signed-in people and only counts finishes and returns for people who were shown the creator. Discover merges real creators with marked sample creators and runs the ranking module. Tests pass: 22 of 22 ranking tests and 23 of 23 app and Convex tests.
-- **Stage 5, Safety: started.** A person can report a work, a creator can remove their own work, and the owner can hide a work. See [0024](docs/decisions/0024-report-hide-and-remove.md).
+- **Stage 3, Discover with real data: built.** The server saves shown views and responses with each account, counts signed-in people and only counts finishes and returns for people who were shown the creator. Discover merges real creators with marked sample creators and runs the ranking module. Tests pass: 22 of 22 ranking tests and 27 of 27 app and Convex tests.
+- **Stage 4, Memberships: only a count.** The app counts who wants a membership and takes no payment. See [0028](docs/decisions/0028-count-interest-in-membership.md).
+- **Stage 5, Safety: built.** People can report a work or a creator, ask for a removal without an account, read the rules and the privacy notice, and delete their account. See [0024](docs/decisions/0024-report-hide-and-remove.md), [0026](docs/decisions/0026-report-a-person-and-ask-for-removal.md) and [0027](docs/decisions/0027-rules-privacy-and-account-deletion.md).
 
 Not yet proven:
 
-- No browser test has run on the signed-in Discover page or the studio yet. The sign-in button and Google setup still need a live person to test them.
+- The signed-in pages passed a browser test with a test account. Google sign-in still needs a real person to test it.
 - Real people have not tested the recommendations. The response rates and the weights are estimates.
 - Live Convex speed and cost under many visitors are not measured.
 
@@ -69,6 +70,7 @@ Still open:
 
 **Goal:** fans pay, and creators get their money.
 
+- Done: the app counts who wants a membership
 - Membership of ₦1,000 each month
 - Gifts, with a commission for Newfound
 - A clear record for each creator of what they earned
@@ -86,14 +88,17 @@ Open questions:
 
 - Done: report a work, and review the reports from the command line
 - Done: a creator removes their own work, and the owner of Newfound hides a work
-- Report a person
-- A way to ask for a removal without an account
-- Terms, privacy notice and age rule
+- Done: report a creator, and the owner hides a creator page
+- Done: ask for a removal without an account
+- Done: rules, privacy notice, and the rule that a creator is 18 or older
+- Done: a person deletes their own account and data
+- A lawyer checks the rules and the privacy notice
 - Real work replaces all the sample pictures
 
 Open questions:
 
 - Who reviews the reports when there are many?
+- How does the owner get a message when a report or a removal request comes in?
 
 ## Stage 6: Launch
 
