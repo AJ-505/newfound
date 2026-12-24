@@ -306,6 +306,9 @@
 }
 
 .top .member {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
   text-decoration: none;
 }
 .top .member.push {
@@ -314,9 +317,28 @@
 .top a.member:hover {
   background: rgb(255 255 255 / 0.07);
 }
-@media (max-width: 1180px) {
+@media (min-width: 981px) and (max-width: 1500px) {
+  .top {
+    gap: 12px;
+  }
+  .top .search {
+    flex: 0 1 200px;
+    min-width: 0;
+  }
   .top .member {
+    padding: 0 10px;
+  }
+}
+@media (min-width: 981px) and (max-width: 1180px) {
+  .top {
+    gap: 8px;
+  }
+  .top .tab {
     padding: 0 8px;
+    font-size: 13.5px;
+  }
+  .top .member {
+    padding: 0 7px;
     font-size: 13.5px;
   }
 }

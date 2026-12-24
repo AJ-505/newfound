@@ -2,11 +2,7 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { useMutation } from 'convex/react'
 import { api } from '../../convex/_generated/api'
-import {
-  MAX_AUDIO_BYTES,
-  MAX_IMAGE_BYTES,
-  MAX_VIDEO_BYTES,
-} from '../../convex/limits'
+import { MAX_AUDIO_BYTES, MAX_VIDEO_BYTES } from '../../convex/limits'
 import type { WorkKind } from '../../convex/limits'
 import { errorText } from '#/shell/errors'
 import { checkFile, preparePicture, readAudioSeconds, sendFile } from './files'
@@ -25,7 +21,6 @@ async function prepare(kind: WorkKind, main: File, cover: File | null) {
   if (kind === 'song') checkFile(main, MAX_AUDIO_BYTES, 'audio/', 'song')
   if (kind === 'film') checkFile(main, MAX_VIDEO_BYTES, 'video/', 'film')
   const original = kind === 'picture' ? main : cover
-  if (original) checkFile(original, MAX_IMAGE_BYTES, 'image/', 'picture')
   return {
     picture: original ? await preparePicture(original) : null,
     seconds: kind === 'song' ? await readAudioSeconds(main) : undefined,

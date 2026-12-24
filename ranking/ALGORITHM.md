@@ -23,6 +23,7 @@ The server must obey these rules, because the ranking can limit false accounts b
 
 - Count signed-in people, not plays. One person counts once for each creator.
 - Count `finished` and `returned` only for people to whom Discover showed the creator. Then a shared link or a bot cannot increase the rate.
+- Do not count what a creator does on their own page.
 - A return is a play after a full listen, or a picture opened again on a later day.
 - Save a `shown` event when a card is on the screen, so that a person does not see it again as new.
 

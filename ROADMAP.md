@@ -8,7 +8,7 @@ Address: https://newfound-app.vercel.app
 
 - **Stage 1, Accounts: built.** TanStack Start, Convex and Clerk with Google sign-in only. Likes and interests are saved for each account.
 - **Stage 2, Creator pages and uploads: built.** A signed-in person can make a creator page with one declaration, upload pictures, songs or films to Convex file storage, and make a one-use invite link for another creator. Limits are in [0021](docs/decisions/0021-upload-limits-and-storage.md).
-- **Stage 3, Discover with real data: built.** The server saves shown views and responses with each account, counts signed-in people and only counts finishes and returns for people who were shown the creator. Discover merges real creators with marked sample creators and runs the ranking module. Tests pass: 22 of 22 ranking tests and 22 of 22 app and Convex tests.
+- **Stage 3, Discover with real data: built.** The server saves shown views and responses with each account, counts signed-in people and only counts finishes and returns for people who were shown the creator. Discover merges real creators with marked sample creators and runs the ranking module. Tests pass: 22 of 22 ranking tests and 23 of 23 app and Convex tests.
 - **Stage 5, Safety: started.** A person can report a work, a creator can remove their own work, and the owner can hide a work. See [0024](docs/decisions/0024-report-hide-and-remove.md).
 
 Not yet proven:

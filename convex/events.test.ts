@@ -248,6 +248,29 @@ describe('accounts, likes, interests and creator profiles', () => {
     expect(bola.creator.name).toBe('Bola Test')
   })
 
+  test('a creator does not raise the numbers of their own page', async () => {
+    const t = convexTest(schema, modules)
+    const asAda = t.withIdentity({ subject: 'clerk_user_a' })
+    const asBola = t.withIdentity({ subject: 'clerk_user_b' })
+    const { id: creatorId } = await asAda.mutation(api.studio.createCreator, {
+      name: 'Ada Test',
+      place: 'Enugu',
+      medium: 'drawings',
+      genre: 'ink',
+      mood: 'warm',
+      about: 'Test profile only.',
+      declare: true,
+    })
+    const seen = { creatorId, workId: 'work-one' }
+    for (const person of [asAda, asBola]) {
+      await person.mutation(api.events.markShown, seen)
+      await person.mutation(api.events.record, { ...seen, type: 'finish' })
+    }
+    expect((await asBola.query(api.discover.feed, {})).stats).toEqual([
+      { creatorId, shown: 1, finished: 1, returned: 0 },
+    ])
+  })
+
   test('a creator removes their own work, and a reported work can be hidden', async () => {
     const t = convexTest(schema, modules)
     const asAda = t.withIdentity({ subject: 'clerk_user_a' })

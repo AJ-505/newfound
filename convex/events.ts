@@ -1,8 +1,21 @@
 import { v } from 'convex/values'
 import { mutation } from './_generated/server'
+import type { MutationCtx } from './_generated/server'
 import { ensurePerson, requireText, requireUserId } from './lib'
 
 const DAY = 86_400_000
+
+async function ownsCreator(
+  ctx: MutationCtx,
+  userId: string,
+  creatorId: string,
+) {
+  const own = await ctx.db
+    .query('creators')
+    .withIndex('by_owner', (q) => q.eq('ownerId', userId))
+    .unique()
+  return own?.id === creatorId
+}
 
 export const markShown = mutation({
   args: {
@@ -13,6 +26,7 @@ export const markShown = mutation({
     const userId = await requireUserId(ctx)
     const creatorId = requireText(args.creatorId, 'creator', 100)
     const workId = requireText(args.workId, 'work', 100)
+    if (await ownsCreator(ctx, userId, creatorId)) return { saved: false }
     const existing = await ctx.db
       .query('views')
       .withIndex('by_user_creator', (q) =>
@@ -50,6 +64,7 @@ export const record = mutation({
     const workId = args.workId
       ? requireText(args.workId, 'work', 100)
       : undefined
+    if (await ownsCreator(ctx, userId, creatorId)) return { saved: false }
     const now = Date.now()
     const today = await ctx.db
       .query('events')

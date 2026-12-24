@@ -75,7 +75,7 @@ function DiscoverScreen({
   const membershipRef = useRef<HTMLDialogElement | null>(null)
   const mainRef = useRef<HTMLElement | null>(null)
   const small = useMediaQuery('(max-width: 980px)')
-  const compact = useMediaQuery('(max-width: 1180px)')
+  const compact = useMediaQuery('(max-width: 1500px)')
 
   const ranked = useMemo(
     () => recommend(catalogue, taste, moment),

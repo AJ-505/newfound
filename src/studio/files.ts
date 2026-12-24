@@ -1,10 +1,13 @@
+import { MAX_IMAGE_BYTES } from '../../convex/limits'
 import type { Id } from '../../convex/_generated/dataModel'
 
 const MB = 1024 * 1024
 
 const LONGEST_SIDE = 2000
+const MAX_ORIGINAL_BYTES = 50 * MB
 
 export async function preparePicture(file: File) {
+  checkFile(file, MAX_ORIGINAL_BYTES, 'image/', 'picture')
   const picture = await createImageBitmap(file).catch(() => {
     throw new Error('The picture could not be read')
   })
@@ -14,7 +17,8 @@ export async function preparePicture(file: File) {
   )
   const width = Math.round(picture.width * scale)
   const height = Math.round(picture.height * scale)
-  if (scale === 1) return { file, width, height }
+  if (scale === 1 && file.size <= MAX_IMAGE_BYTES)
+    return { file, width, height }
   const canvas = document.createElement('canvas')
   canvas.width = width
   canvas.height = height
@@ -22,12 +26,10 @@ export async function preparePicture(file: File) {
   const small = await new Promise<Blob | null>((resolve) =>
     canvas.toBlob(resolve, 'image/webp', 0.84),
   )
-  if (!small) return { file, width: picture.width, height: picture.height }
-  return {
-    file: new File([small], 'picture', { type: small.type }),
-    width,
-    height,
-  }
+  if (!small) throw new Error('The picture could not be made smaller')
+  const smaller = new File([small], 'picture', { type: small.type })
+  checkFile(smaller, MAX_IMAGE_BYTES, 'image/', 'picture')
+  return { file: smaller, width, height }
 }
 
 export function readAudioSeconds(file: File) {

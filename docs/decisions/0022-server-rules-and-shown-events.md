@@ -12,6 +12,7 @@ The server obeys the rules in [ALGORITHM.md](../../ranking/ALGORITHM.md):
 - The totals count different signed-in people once for each creator. Plays do not add to the count.
 - A finish or a return counts only when that account also has a `shown` event for the creator.
 - Every response saves the creator, the work when there is one, the type and the time. Duplicate events of the same type for the same work on one day are not saved twice.
+- A creator does not count for their own page. The server does not save their views of it or their responses to it.
 - Likes are saved per account and work. Interests are saved per account and cleaned against the vocabulary in `convex/vocabulary.ts`.
 - The Discover query builds the response rows for the ranking code, so its trust limit works on real accounts.
 
