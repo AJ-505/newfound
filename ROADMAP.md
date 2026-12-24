@@ -74,6 +74,8 @@ Still open:
 - Done in test mode: gifts. A gift is a tip or a personal gift. See [0017](docs/decisions/0017-what-a-gift-is.md)
 - Done in test mode: a record for each creator of the gifts they got
 - Done in test mode: refunds and failed payments
+- Tested on the live site with Paystack test cards on 24 December 2026: a tip, a personal gift with its link, a membership, stopping a membership, and a declined card
+- Still to see on the live site: a finished refund that lowers the creator record, and the second month of a membership
 - Set the share for creators, then open live payments
 - Pay creators
 
