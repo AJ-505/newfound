@@ -1,73 +1,13 @@
+import type { FunctionReturnType } from 'convex/server'
+import type { api } from '../../convex/_generated/api'
 import { SAMPLE_CREATORS } from './catalogue'
-import type { CreatorEntry, Work, WorkKind } from './catalogue'
+import type { CreatorEntry, Work } from './catalogue'
 import type { Medium } from './vocabulary'
 
-export interface FeedWork {
-  id: string
-  title: string
-  kind: WorkKind
-  image: string | null
-  audio: string | null
-  video: string | null
-  width: number | null
-  height: number | null
-  seconds: number | null
-  focus: string
-  tone: string
-}
-
-export interface FeedCreator {
-  id: string
-  name: string
-  place: string
-  medium: string
-  genre: string
-  mood: string
-  language: string | null
-  about: string
-  works: FeedWork[]
-}
-
-export interface FeedStat {
-  creatorId: string
-  shown: number
-  finished: number
-  returned: number
-}
-
-export interface FeedResponse {
-  accountId: string
-  creatorId: string
-  at: number
-  finished: boolean
-  returned: boolean
-}
-
-export interface FeedEvent {
-  creatorId: string
-  workId: string | null
-  type: string
-  at: number
-}
-
-export interface FeedData {
-  realCreators: FeedCreator[]
-  stats: FeedStat[]
-  responses: FeedResponse[]
-  viewer: {
-    accountKey: string | null
-    likes: string[]
-    interests: {
-      medium: string[]
-      genre: string[]
-      mood: string[]
-    }
-    events: FeedEvent[]
-  }
-}
-
-const isKind = (value: string): value is WorkKind =>
-  value === 'picture' || value === 'song' || value === 'film'
+export type FeedData = FunctionReturnType<typeof api.discover.feed>
+type FeedCreator = FeedData['realCreators'][number]
+type FeedWork = FeedCreator['works'][number]
+type FeedStat = FeedData['stats'][number]
 
 function realWork(work: FeedWork): Work {
   const width = work.width ?? (work.kind === 'film' ? 1280 : 800)
@@ -80,8 +20,8 @@ function realWork(work: FeedWork): Work {
     video: work.video ?? undefined,
     width,
     height,
-    focus: work.focus,
-    tone: work.tone,
+    focus: '50% 50%',
+    tone: '#2a2a2e',
     kind: work.kind,
     seconds:
       work.seconds ?? (work.kind === 'song' && work.audio ? 1 : undefined),
@@ -135,10 +75,9 @@ export function mergeCreators(feed?: FeedData | null): CreatorEntry[] {
   const stats = new Map(
     (feed?.stats ?? []).map((stat) => [stat.creatorId, stat]),
   )
-  const real = (feed?.realCreators ?? [])
-    .filter((creator) => creator.works.length > 0)
-    .filter((creator) => isKind(creator.works[0]?.kind ?? ''))
-    .map((creator) => realCreator(creator, stats))
+  const real = (feed?.realCreators ?? []).map((creator) =>
+    realCreator(creator, stats),
+  )
   const samples = SAMPLE_CREATORS.map((entry) => sampleCreator(entry, stats))
   const realIds = new Set(real.map((creator) => creator.id))
   return [...real, ...samples.filter((entry) => !realIds.has(entry.id))]

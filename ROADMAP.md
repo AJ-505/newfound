@@ -8,7 +8,8 @@ Address: https://newfound-app.vercel.app
 
 - **Stage 1, Accounts: built.** TanStack Start, Convex and Clerk with Google sign-in only. Likes and interests are saved for each account.
 - **Stage 2, Creator pages and uploads: built.** A signed-in person can make a creator page with one declaration, upload pictures, songs or films to Convex file storage, and make a one-use invite link for another creator. Limits are in [0021](docs/decisions/0021-upload-limits-and-storage.md).
-- **Stage 3, Discover with real data: built.** The server saves shown views and responses with each account, counts signed-in people and only counts finishes and returns for people who were shown the creator. Discover merges real creators with marked sample creators and runs the ranking module. Tests pass: 22 of 22 ranking tests and 17 app and Convex tests.
+- **Stage 3, Discover with real data: built.** The server saves shown views and responses with each account, counts signed-in people and only counts finishes and returns for people who were shown the creator. Discover merges real creators with marked sample creators and runs the ranking module. Tests pass: 22 of 22 ranking tests and 22 of 22 app and Convex tests.
+- **Stage 5, Safety: started.** A person can report a work, a creator can remove their own work, and the owner can hide a work. See [0024](docs/decisions/0024-report-hide-and-remove.md).
 
 Not yet proven:
 
@@ -37,6 +38,9 @@ Still open:
 - Done: creator page in the studio, with a declaration that the page is theirs and the person is 18 or older
 - Done: upload for pictures, songs and films, with a declaration for each work
 - Done: one-use invite links for the first creators
+- Done: a creator can edit the profile, remove a work, and see how many people saw them
+- Done: each creator page has a link to share, in [0025](docs/decisions/0025-creator-links-and-returns.md)
+- Done: large pictures become smaller in the browser before upload
 - Done: limits and storage recorded in [0021](docs/decisions/0021-upload-limits-and-storage.md)
 - Not done: we have not contacted any real creator and should not without the owner
 
@@ -80,15 +84,16 @@ Open questions:
 
 **Goal:** people can trust what they see, and creators keep control of their work.
 
-- Report a work or a person, and review the reports
-- Remove work quickly when its owner asks
+- Done: report a work, and review the reports from the command line
+- Done: a creator removes their own work, and the owner of Newfound hides a work
+- Report a person
+- A way to ask for a removal without an account
 - Terms, privacy notice and age rule
 - Real work replaces all the sample pictures
 
 Open questions:
 
-- Who reviews the reports?
-- Which parts must be ready before the first real upload? We think that report and remove must be.
+- Who reviews the reports when there are many?
 
 ## Stage 6: Launch
 

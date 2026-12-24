@@ -13,6 +13,8 @@ import type * as events from "../events.js";
 import type * as lib from "../lib.js";
 import type * as likes from "../likes.js";
 import type * as limits from "../limits.js";
+import type * as media from "../media.js";
+import type * as moderation from "../moderation.js";
 import type * as people from "../people.js";
 import type * as studio from "../studio.js";
 import type * as vocabulary from "../vocabulary.js";
@@ -29,6 +31,8 @@ declare const fullApi: ApiFromModules<{
   lib: typeof lib;
   likes: typeof likes;
   limits: typeof limits;
+  media: typeof media;
+  moderation: typeof moderation;
   people: typeof people;
   studio: typeof studio;
   vocabulary: typeof vocabulary;

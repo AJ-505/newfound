@@ -1,15 +1,6 @@
 import { v } from 'convex/values'
 import { mutation } from './_generated/server'
-import { cleanInterests, ensurePerson, requireUserId } from './lib'
-
-export const ensure = mutation({
-  args: {},
-  handler: async (ctx) => {
-    const userId = await requireUserId(ctx)
-    const person = await ensurePerson(ctx, userId)
-    return { accountKey: person.accountKey }
-  },
-})
+import { cleanInterests, requireUserId } from './lib'
 
 export const setInterests = mutation({
   args: {

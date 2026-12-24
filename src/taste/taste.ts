@@ -18,6 +18,12 @@ export interface TasteEvent {
   at: number
 }
 
+const TASTE_TYPES: ReadonlySet<string> = new Set([...RESPONSE_TYPES, 'like'])
+
+export const isTasteEvent = (
+  event: Omit<TasteEvent, 'type'> & { type: string },
+): event is TasteEvent => TASTE_TYPES.has(event.type)
+
 export interface Taste {
   events: TasteEvent[]
   interests: Interests

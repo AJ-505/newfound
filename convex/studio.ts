@@ -1,14 +1,17 @@
-import { v } from 'convex/values'
+import { ConvexError, v } from 'convex/values'
 import { mutation, query } from './_generated/server'
-import type { MutationCtx } from './_generated/server'
+import type { MutationCtx, QueryCtx } from './_generated/server'
 import {
   LIMITS,
   MAX_AUDIO_BYTES,
   MAX_IMAGE_BYTES,
   MAX_VIDEO_BYTES,
+  MAX_WORKS,
   WORK_KINDS,
 } from './limits'
 import { optionalText, requireText, requireUserId, currentUserId } from './lib'
+import { presentWork } from './media'
+import { closeReports } from './moderation'
 import { GENRES, MEDIA, MOODS } from './vocabulary'
 import type { Medium } from './vocabulary'
 
@@ -22,15 +25,15 @@ async function checkUpload(
   label: string,
 ) {
   const meta = await ctx.storage.getMetadata(storageId)
-  if (!meta) throw new Error(`The ${label} file was not found`)
-  if (meta.size <= 0) throw new Error(`The ${label} file is empty`)
+  if (!meta) throw new ConvexError(`The ${label} file was not found`)
+  if (meta.size <= 0) throw new ConvexError(`The ${label} file is empty`)
   if (meta.size > maxBytes) {
-    throw new Error(
+    throw new ConvexError(
       `The ${label} file is over the ${Math.round(maxBytes / 1024 / 1024)} MB limit`,
     )
   }
   if (!meta.contentType?.startsWith(prefix)) {
-    throw new Error(`The ${label} file has the wrong type`)
+    throw new ConvexError(`The ${label} file has the wrong type`)
   }
   return meta.size
 }
@@ -45,14 +48,14 @@ function validateProfile(args: {
   about: string
 }) {
   if (!(MEDIA as readonly string[]).includes(args.medium)) {
-    throw new Error('Choose a kind of work')
+    throw new ConvexError('Choose a kind of work')
   }
   const medium = args.medium as Medium
   if (!GENRES[medium].includes(args.genre)) {
-    throw new Error('Choose a style for that kind of work')
+    throw new ConvexError('Choose a style for that kind of work')
   }
   if (!(MOODS as readonly string[]).includes(args.mood)) {
-    throw new Error('Choose a mood')
+    throw new ConvexError('Choose a mood')
   }
   return {
     name: requireText(args.name, 'name', LIMITS.name),
@@ -76,58 +79,43 @@ function makeCode() {
   return code
 }
 
+const creatorOf = (ctx: MutationCtx | QueryCtx, userId: string) =>
+  ctx.db
+    .query('creators')
+    .withIndex('by_owner', (q) => q.eq('ownerId', userId))
+    .unique()
+
+const worksOf = (ctx: MutationCtx | QueryCtx, creatorId: string) =>
+  ctx.db
+    .query('works')
+    .withIndex('by_creator', (q) => q.eq('creatorId', creatorId))
+    .collect()
+
+async function requireCreator(ctx: MutationCtx) {
+  const userId = await requireUserId(ctx)
+  const creator = await creatorOf(ctx, userId)
+  if (!creator) throw new ConvexError('Create your page first')
+  return creator
+}
+
 export const studioData = query({
   args: {},
   handler: async (ctx) => {
     const userId = await currentUserId(ctx)
     if (!userId) return null
-    const creator = await ctx.db
-      .query('creators')
-      .withIndex('by_owner', (q) => q.eq('ownerId', userId))
-      .unique()
-    if (!creator) {
-      const invites = await ctx.db
+    const creator = await creatorOf(ctx, userId)
+    if (!creator) return { creator: null, works: [], invites: [], seenBy: 0 }
+    const [works, invites, views] = await Promise.all([
+      worksOf(ctx, creator.id),
+      ctx.db
         .query('invites')
         .withIndex('by_creator', (q) => q.eq('createdBy', userId))
-        .collect()
-      return {
-        creator: null,
-        works: [],
-        invites: invites.map((invite) => ({
-          code: invite.code,
-          used: invite.usedBy !== undefined,
-        })),
-      }
-    }
-    const works = await ctx.db
-      .query('works')
-      .withIndex('by_creator', (q) => q.eq('creatorId', creator.id))
-      .collect()
-    const presented = []
-    for (const work of works) {
-      presented.push({
-        id: work.id,
-        title: work.title,
-        kind: work.kind,
-        image: work.imageStorageId
-          ? await ctx.storage.getUrl(work.imageStorageId)
-          : null,
-        audio: work.audioStorageId
-          ? await ctx.storage.getUrl(work.audioStorageId)
-          : null,
-        video: work.videoStorageId
-          ? await ctx.storage.getUrl(work.videoStorageId)
-          : null,
-        width: work.width ?? null,
-        height: work.height ?? null,
-        seconds: work.seconds ?? null,
-        createdAt: work.createdAt,
-      })
-    }
-    const invites = await ctx.db
-      .query('invites')
-      .withIndex('by_creator', (q) => q.eq('createdBy', userId))
-      .collect()
+        .collect(),
+      ctx.db
+        .query('views')
+        .withIndex('by_creator', (q) => q.eq('creatorId', creator.id))
+        .collect(),
+    ])
     return {
       creator: {
         id: creator.id,
@@ -139,11 +127,17 @@ export const studioData = query({
         language: creator.language ?? '',
         about: creator.about,
       },
-      works: presented,
+      works: await Promise.all(
+        works.map(async (work) => ({
+          ...(await presentWork(ctx, work)),
+          hidden: work.hiddenAt !== undefined,
+        })),
+      ),
       invites: invites.map((invite) => ({
         code: invite.code,
         used: invite.usedBy !== undefined,
       })),
+      seenBy: views.length,
     }
   },
 })
@@ -183,14 +177,16 @@ export const createCreator = mutation({
   handler: async (ctx, args) => {
     const userId = await requireUserId(ctx)
     if (!args.declare) {
-      throw new Error('Confirm that the profile is yours before you continue')
+      throw new ConvexError(
+        'Confirm that the profile is yours before you continue',
+      )
     }
     const profile = validateProfile(args)
     const existing = await ctx.db
       .query('creators')
       .withIndex('by_owner', (q) => q.eq('ownerId', userId))
       .unique()
-    if (existing) throw new Error('You already have a creator profile')
+    if (existing) throw new ConvexError('You already have a creator profile')
     let invitedBy: string | undefined
     if (args.inviteCode?.trim()) {
       const code = args.inviteCode.trim().toUpperCase()
@@ -198,8 +194,9 @@ export const createCreator = mutation({
         .query('invites')
         .withIndex('by_code', (q) => q.eq('code', code))
         .unique()
-      if (!invite) throw new Error('That invite link is not valid')
-      if (invite.usedBy) throw new Error('That invite link was already used')
+      if (!invite) throw new ConvexError('That invite link is not valid')
+      if (invite.usedBy)
+        throw new ConvexError('That invite link was already used')
       invitedBy = invite.createdBy
       await ctx.db.patch(invite._id, { usedBy: userId, usedAt: Date.now() })
     }
@@ -229,12 +226,13 @@ export const updateCreator = mutation({
     about: v.string(),
   },
   handler: async (ctx, args) => {
-    const userId = await requireUserId(ctx)
-    const creator = await ctx.db
-      .query('creators')
-      .withIndex('by_owner', (q) => q.eq('ownerId', userId))
-      .unique()
-    if (!creator) throw new Error('Create your profile first')
+    const creator = await requireCreator(ctx)
+    const works = await worksOf(ctx, creator.id)
+    if (args.medium !== creator.medium && works.length > 0) {
+      throw new ConvexError(
+        'Remove your work before you change the kind of work',
+      )
+    }
     const profile = validateProfile(args)
     await ctx.db.patch(creator._id, {
       ...profile,
@@ -247,7 +245,11 @@ export const updateCreator = mutation({
 export const generateUploadUrl = mutation({
   args: {},
   handler: async (ctx) => {
-    await requireUserId(ctx)
+    const creator = await requireCreator(ctx)
+    const works = await worksOf(ctx, creator.id)
+    if (works.length >= MAX_WORKS) {
+      throw new ConvexError(`A page can hold ${MAX_WORKS} works`)
+    }
     return await ctx.storage.generateUploadUrl()
   },
 })
@@ -270,17 +272,19 @@ export const addWork = mutation({
   handler: async (ctx, args) => {
     const userId = await requireUserId(ctx)
     if (!args.declare) {
-      throw new Error('Confirm that this work is yours before you upload it')
+      throw new ConvexError(
+        'Confirm that this work is yours before you upload it',
+      )
     }
     if (!(WORK_KINDS as readonly string[]).includes(args.kind)) {
-      throw new Error('Choose picture, song or film')
+      throw new ConvexError('Choose picture, song or film')
     }
     const creator = await ctx.db
       .query('creators')
       .withIndex('by_app_id', (q) => q.eq('id', args.creatorId))
       .unique()
     if (!creator || creator.ownerId !== userId) {
-      throw new Error('You can only add work to your own profile')
+      throw new ConvexError('You can only add work to your own profile')
     }
     const expectedKind =
       creator.medium === 'music'
@@ -289,20 +293,20 @@ export const addWork = mutation({
           ? 'film'
           : 'picture'
     if (args.kind !== expectedKind) {
-      throw new Error('Choose the kind of work that matches your profile')
+      throw new ConvexError('Choose the kind of work that matches your profile')
     }
     const title = requireText(args.title, 'title', LIMITS.title)
     if (args.width !== undefined && (args.width < 1 || args.width > 30000)) {
-      throw new Error('The picture size is not valid')
+      throw new ConvexError('The picture size is not valid')
     }
     if (args.height !== undefined && (args.height < 1 || args.height > 30000)) {
-      throw new Error('The picture size is not valid')
+      throw new ConvexError('The picture size is not valid')
     }
     if (
       args.seconds !== undefined &&
       (args.seconds < 1 || args.seconds > 14400)
     ) {
-      throw new Error('The duration is not valid')
+      throw new ConvexError('The duration is not valid')
     }
     if (args.imageStorageId) {
       await checkUpload(
@@ -314,10 +318,10 @@ export const addWork = mutation({
       )
     }
     if (args.kind === 'picture' && !args.imageStorageId) {
-      throw new Error('Add a picture file')
+      throw new ConvexError('Add a picture file')
     }
     if (args.kind === 'song') {
-      if (!args.audioStorageId) throw new Error('Add a song file')
+      if (!args.audioStorageId) throw new ConvexError('Add a song file')
       await checkUpload(
         ctx,
         args.audioStorageId,
@@ -327,7 +331,7 @@ export const addWork = mutation({
       )
     }
     if (args.kind === 'film') {
-      if (!args.videoStorageId) throw new Error('Add a film file')
+      if (!args.videoStorageId) throw new ConvexError('Add a film file')
       await checkUpload(
         ctx,
         args.videoStorageId,
@@ -337,10 +341,14 @@ export const addWork = mutation({
       )
     }
     if (args.audioStorageId && args.kind !== 'song') {
-      throw new Error('Only a song has an audio file')
+      throw new ConvexError('Only a song has an audio file')
     }
     if (args.videoStorageId && args.kind !== 'film') {
-      throw new Error('Only a film has a video file')
+      throw new ConvexError('Only a film has a video file')
+    }
+    const works = await worksOf(ctx, creator.id)
+    if (works.length >= MAX_WORKS) {
+      throw new ConvexError(`A page can hold ${MAX_WORKS} works`)
     }
     const id = crypto.randomUUID()
     const imageSize = args.imageStorageId
@@ -373,6 +381,29 @@ export const addWork = mutation({
   },
 })
 
+export const removeWork = mutation({
+  args: { workId: v.string() },
+  handler: async (ctx, { workId }) => {
+    const userId = await requireUserId(ctx)
+    const work = await ctx.db
+      .query('works')
+      .withIndex('by_app_id', (q) => q.eq('id', workId))
+      .unique()
+    if (!work || work.ownerId !== userId) {
+      throw new ConvexError('You can only remove your own work')
+    }
+    const files = [
+      work.imageStorageId,
+      work.audioStorageId,
+      work.videoStorageId,
+    ].filter((file) => file !== undefined)
+    for (const file of files) await ctx.storage.delete(file)
+    await closeReports(ctx, workId)
+    await ctx.db.delete(work._id)
+    return { removed: true }
+  },
+})
+
 export const createInvite = mutation({
   args: {},
   handler: async (ctx) => {
@@ -382,7 +413,7 @@ export const createInvite = mutation({
       .withIndex('by_owner', (q) => q.eq('ownerId', userId))
       .unique()
     if (!creator)
-      throw new Error('Create your profile before you invite others')
+      throw new ConvexError('Create your profile before you invite others')
     let code = makeCode()
     for (let attempt = 0; attempt < 5; attempt += 1) {
       const existing = await ctx.db

@@ -1,3 +1,4 @@
+import { ConvexError } from 'convex/values'
 import type { MutationCtx, QueryCtx } from './_generated/server'
 import { KNOWN_INTERESTS } from './vocabulary'
 
@@ -8,7 +9,7 @@ export async function currentUserId(ctx: MutationCtx | QueryCtx) {
 
 export async function requireUserId(ctx: MutationCtx | QueryCtx) {
   const userId = await currentUserId(ctx)
-  if (!userId) throw new Error('Sign in required')
+  if (!userId) throw new ConvexError('Sign in required')
   return userId
 }
 
@@ -25,14 +26,14 @@ export async function ensurePerson(ctx: MutationCtx, userId: string) {
     createdAt: Date.now(),
   })
   const person = await ctx.db.get(id)
-  if (!person) throw new Error('Could not create account')
+  if (!person) throw new ConvexError('Could not create account')
   return person
 }
 
 export function requireText(value: string, field: string, max: number) {
   const clean = value.trim().replace(/\s+/g, ' ')
-  if (!clean) throw new Error(`Add a ${field}`)
-  if (clean.length > max) throw new Error(`The ${field} is too long`)
+  if (!clean) throw new ConvexError(`Add a ${field}`)
+  if (clean.length > max) throw new ConvexError(`The ${field} is too long`)
   return clean
 }
 
@@ -40,7 +41,7 @@ export function optionalText(value: string | undefined, max: number) {
   if (value === undefined) return undefined
   const clean = value.trim().replace(/\s+/g, ' ')
   if (!clean) return undefined
-  if (clean.length > max) throw new Error('That text is too long')
+  if (clean.length > max) throw new ConvexError('That text is too long')
   return clean
 }
 
@@ -49,6 +50,6 @@ export function cleanInterests(
   values: readonly string[],
 ) {
   const allowed = KNOWN_INTERESTS[field]
-  if (values.length > 40) throw new Error('Too many interests')
+  if (values.length > 40) throw new ConvexError('Too many interests')
   return [...new Set(values.filter((value) => allowed.has(value)))]
 }

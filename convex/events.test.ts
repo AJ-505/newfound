@@ -1,6 +1,6 @@
 import { convexTest } from 'convex-test'
 import { describe, expect, test } from 'vitest'
-import { api } from './_generated/api'
+import { api, internal } from './_generated/api'
 import schema from './schema'
 
 const modules = import.meta.glob(['./**/*.ts', '!./**/*.test.ts'])
@@ -171,15 +171,15 @@ describe('accounts, likes, interests and creator profiles', () => {
       workId: 'work-one',
       creatorId: 'creator-one',
     })
-    const feed = await asAda.query(api.discover.feed, {})
-    expect(feed.viewer.interests).toEqual({
+    const feed = await asAda.query(api.discover.viewer, {})
+    expect(feed?.interests).toEqual({
       medium: ['music'],
       genre: ['highlife'],
       mood: ['calm'],
     })
-    expect(feed.viewer.likes).toEqual(['work-one'])
+    expect(feed?.likes).toEqual(['work-one'])
     expect(
-      feed.viewer.events.some(
+      feed?.events.some(
         (event: { type: string; workId: string | null }) =>
           event.type === 'like' && event.workId === 'work-one',
       ),
@@ -189,8 +189,8 @@ describe('accounts, likes, interests and creator profiles', () => {
       workId: 'work-one',
       creatorId: 'creator-one',
     })
-    const next = await asAda.query(api.discover.feed, {})
-    expect(next.viewer.likes).toEqual([])
+    const next = await asAda.query(api.discover.viewer, {})
+    expect(next?.likes).toEqual([])
   })
 
   test('a creator declares ownership, gets one profile, and invites another creator', async () => {
@@ -246,5 +246,59 @@ describe('accounts, likes, interests and creator profiles', () => {
     const bola = await asBola.query(api.studio.studioData, {})
     if (!bola?.creator) throw new Error('invited creator profile missing')
     expect(bola.creator.name).toBe('Bola Test')
+  })
+
+  test('a creator removes their own work, and a reported work can be hidden', async () => {
+    const t = convexTest(schema, modules)
+    const asAda = t.withIdentity({ subject: 'clerk_user_a' })
+    const asBola = t.withIdentity({ subject: 'clerk_user_b' })
+    const { id: creatorId } = await asAda.mutation(api.studio.createCreator, {
+      name: 'Ada Test',
+      place: 'Enugu',
+      medium: 'drawings',
+      genre: 'ink',
+      mood: 'warm',
+      about: 'Test profile only.',
+      declare: true,
+    })
+    const imageStorageId = await t.run((ctx) =>
+      ctx.storage.store(new Blob(['picture'], { type: 'image/png' })),
+    )
+    await t.run((ctx) =>
+      ctx.db.insert('works', {
+        id: 'work-one',
+        creatorId,
+        ownerId: 'clerk_user_a',
+        title: 'First drawing',
+        kind: 'picture',
+        imageStorageId,
+        declaredOwner: true,
+        createdAt: 1,
+      }),
+    )
+    const listed = async () =>
+      (await asBola.query(api.discover.feed, {})).realCreators.length
+
+    expect(await listed()).toBe(1)
+    const report = { workId: 'work-one', reason: 'not-theirs' as const }
+    await asBola.mutation(api.moderation.report, report)
+    await asBola.mutation(api.moderation.report, report)
+    expect(await t.query(internal.moderation.openReports, {})).toHaveLength(1)
+
+    await t.mutation(internal.moderation.hideWork, { workId: 'work-one' })
+    expect(await listed()).toBe(0)
+    expect(await t.query(internal.moderation.openReports, {})).toEqual([])
+    await t.mutation(internal.moderation.keepWork, { workId: 'work-one' })
+    expect(await listed()).toBe(1)
+
+    await expect(
+      asBola.mutation(api.studio.removeWork, { workId: 'work-one' }),
+    ).rejects.toThrow('only remove your own work')
+    await asAda.mutation(api.moderation.report, report)
+    expect(await t.query(internal.moderation.openReports, {})).toHaveLength(1)
+    await asAda.mutation(api.studio.removeWork, { workId: 'work-one' })
+    expect(await t.query(internal.moderation.openReports, {})).toEqual([])
+    expect(await listed()).toBe(0)
+    expect(await t.run((ctx) => ctx.storage.getUrl(imageStorageId))).toBeNull()
   })
 })

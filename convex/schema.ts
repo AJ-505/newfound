@@ -11,6 +11,12 @@ const eventType = v.union(
   v.literal('gift'),
 )
 
+export const reportReason = v.union(
+  v.literal('not-theirs'),
+  v.literal('harmful'),
+  v.literal('other'),
+)
+
 const storageId = v.id('_storage')
 
 export default defineSchema({
@@ -94,11 +100,24 @@ export default defineSchema({
     imageSize: v.optional(v.number()),
     mediaSize: v.optional(v.number()),
     declaredOwner: v.boolean(),
+    hiddenAt: v.optional(v.number()),
     createdAt: v.number(),
   })
     .index('by_creator', ['creatorId'])
     .index('by_owner', ['ownerId'])
     .index('by_app_id', ['id']),
+
+  reports: defineTable({
+    reporterId: v.string(),
+    workId: v.string(),
+    creatorId: v.string(),
+    reason: reportReason,
+    createdAt: v.number(),
+    closedAt: v.optional(v.number()),
+  })
+    .index('by_reporter_work', ['reporterId', 'workId'])
+    .index('by_work', ['workId'])
+    .index('by_closed', ['closedAt']),
 
   invites: defineTable({
     code: v.string(),

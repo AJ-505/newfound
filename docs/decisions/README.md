@@ -46,3 +46,5 @@ This repository is public. Do not write phone numbers, email addresses, password
 | [0021](0021-upload-limits-and-storage.md) | Upload limits and file storage | decided |
 | [0022](0022-server-rules-and-shown-events.md) | The server counts signed-in people and saves shown events | decided |
 | [0023](0023-samples-and-assets.md) | Samples stay marked and unknown pictures were removed | decided |
+| [0024](0024-report-hide-and-remove.md) | Report, hide and remove work | decided |
+| [0025](0025-creator-links-and-returns.md) | Creator links, returns and the visit order | decided |

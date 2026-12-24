@@ -2,6 +2,8 @@ export const MAX_IMAGE_BYTES = 8 * 1024 * 1024
 export const MAX_AUDIO_BYTES = 15 * 1024 * 1024
 export const MAX_VIDEO_BYTES = 20 * 1024 * 1024
 
+export const MAX_WORKS = 40
+
 export const LIMITS = {
   name: 80,
   place: 60,

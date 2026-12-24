@@ -32,8 +32,6 @@ const feed: FeedData = {
           width: null,
           height: null,
           seconds: 42,
-          focus: '50% 50%',
-          tone: '#2a2a2e',
         },
       ],
     },
@@ -51,12 +49,6 @@ const feed: FeedData = {
       returned: true,
     },
   ],
-  viewer: {
-    accountKey: 'account-a',
-    likes: [],
-    interests: { medium: [], genre: [], mood: [] },
-    events: [],
-  },
 }
 
 describe('real creators join the sample catalogue', () => {

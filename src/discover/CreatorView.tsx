@@ -1,0 +1,58 @@
+import { isSong } from '#/catalogue/catalogue'
+import type { Creator, Song } from '#/catalogue/catalogue'
+import { kindLine } from './present'
+import { PieceRows, SongCard } from './WorkCards'
+import type { CardActions } from './WorkCards'
+
+export function CreatorView({
+  creator,
+  song,
+  small,
+  actions,
+}: {
+  creator: Creator | undefined
+  song: Song | null
+  small: boolean
+  actions: CardActions
+}) {
+  if (!creator) {
+    return (
+      <div className="none">
+        <h2>This creator page is empty</h2>
+        <p>The creator has no work here now. Look at Discover instead.</p>
+      </div>
+    )
+  }
+  const songs = creator.works.filter(isSong)
+  const pieces = creator.works.filter((work) => !isSong(work))
+  return (
+    <>
+      <div className="head">
+        <h1 tabIndex={-1}>{creator.name}</h1>
+        <p className="tuned">{kindLine(creator)}</p>
+      </div>
+      <p className="creator-about">{creator.about}</p>
+      {songs.length > 0 ? (
+        <div className="wall">
+          {songs.map((work) => (
+            <SongCard
+              key={work.id}
+              work={work}
+              playing={song?.id === work.id}
+              actions={actions}
+            />
+          ))}
+        </div>
+      ) : null}
+      {pieces.length > 0 ? (
+        <div className="hang">
+          <PieceRows
+            pieces={pieces}
+            targets={small ? [1.3] : [2.4, 3]}
+            actions={actions}
+          />
+        </div>
+      ) : null}
+    </>
+  )
+}
