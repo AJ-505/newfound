@@ -241,18 +241,43 @@ test('a small real public still gives a creator the next step', () => {
   assert.ok(score > middle)
 })
 
+function trustedRows(creator, pool, people = 10) {
+  return Array.from({ length: people }, (_, person) =>
+    [creator, ...pool.slice(person * 9, person * 9 + 9)].map(({ id }) => ({
+      accountId: `viewer ${creator.id} ${person}`,
+      creatorId: id,
+      finished: false,
+      returned: false,
+      at: NOW,
+    })),
+  ).flat()
+}
+
 test('after 100 people the next step depends on the response', () => {
   const base = { medium: 'music', genre: 'fuji', mood: 'joyful', place: 'Lagos', language: 'Yoruba' }
   const good = { ...base, id: 'good', name: 'Good', shown: 100, finished: 48, returned: 20 }
   const weak = { ...base, id: 'weak', name: 'Weak', shown: 100, finished: 5, returned: 0 }
   const settled = creators.filter(({ shown }) => shown > 10_000)
+  const responses = [...trustedRows(good, settled), ...trustedRows(weak, settled)]
   const promised = Array.from({ length: 50 }, (_, seed) =>
-    rank([...settled, good, weak], newListener, { limit: 10, seed: `step ${seed}` }),
+    rank([...settled, good, weak], newListener, { limit: 10, seed: `step ${seed}`, responses }),
   )
     .flat()
     .filter(({ lane }) => lane === 'earned' || lane === 'first')
   assert.ok(promised.length > 0)
   assert.ok(ids(promised).every((id) => id === 'good'))
+})
+
+test('totals without account rows cannot earn the next step', () => {
+  const base = { medium: 'music', genre: 'fuji', mood: 'joyful', place: 'Lagos' }
+  const strong = { ...base, id: 'strong', name: 'Strong', shown: 100, finished: 60, returned: 30 }
+  const settled = creators.filter(({ shown }) => shown > 10_000)
+  const promised = Array.from({ length: 50 }, (_, seed) =>
+    rank([...settled, strong], newListener, { limit: 10, seed: `totals ${seed}` }),
+  )
+    .flat()
+    .filter(({ lane }) => lane === 'earned' || lane === 'first')
+  assert.ok(!promised.some(({ creator }) => creator.id === 'strong'))
 })
 
 test('no more than two results in a row have the same genre and a page mixes kinds of work', () => {
@@ -275,8 +300,10 @@ test('calm highlife leads to calm work of a different kind', () => {
 })
 
 test('a new user gets a good and varied first page', (context) => {
+  const responses = realPublic(creators, makeRandom(5))
+  const pool = addResponses(creators, responses)
   const pages = Array.from({ length: 25 }, (_, seed) =>
-    rank(creators, newListener, { limit: 10, seed: `new ${seed}` }),
+    rank(pool, newListener, { limit: 10, seed: `new ${seed}`, responses }),
   )
   const settled = pages.flat().filter(({ lane }) => lane === 'match' || lane === 'new')
   const quality = average(settled.map(({ creator }) => creator.quality))
@@ -375,7 +402,7 @@ test('300 false accounts do not push a weak creator far up when only totals are 
     const before = average(shares.map(([share]) => share))
     const after = average(shares.map(([, share]) => share))
     context.diagnostic(`${name}: on ${(before * 100).toFixed(0)}% of pages before, ${(after * 100).toFixed(0)}% after`)
-    assert.ok(after - before <= 0.2)
+    assert.ok(after - before <= 0.05)
   }
 })
 
