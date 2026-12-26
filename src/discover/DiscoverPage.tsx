@@ -9,6 +9,7 @@ import { PlayerBar } from '#/player/PlayerBar'
 import { usePlayer } from '#/player/usePlayer'
 import { closeTo, recommend } from '#/taste/recommend'
 import { CreatorView } from './CreatorView'
+import { HomeHero } from './HomeHero'
 import * as P from './present'
 import { TABS, pickReason } from './present'
 import type { Tab } from './present'
@@ -216,6 +217,14 @@ function DiscoverScreen({
     const tasteWords = view.tastes
     content = (
       <>
+        <HomeHero
+          compact={compact}
+          onListen={() => {
+            const target = document.querySelector('.head')
+            target?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+          }}
+          onPremium={() => setMembershipOpen(true)}
+        />
         <div className="head">
           <h1 tabIndex={-1}>For you</h1>
           <p className="tuned" aria-live="polite">
@@ -392,8 +401,8 @@ function DiscoverScreen({
         >
           {compact ? 'You' : 'Your taste'}
         </button>
-        <a className="member" href="/studio">
-          {compact ? 'Studio' : 'For creators'}
+        <a className="member upload" href="/studio">
+          {compact ? 'Upload' : 'Upload your art'}
         </a>
         <button
           className="member membership"
@@ -408,8 +417,9 @@ function DiscoverScreen({
         {content}
         <footer>
           Sample creators are invented examples and are marked sample. Real
-          creators confirm that their work is theirs. Listening and looking stay
-          free. <a href="/rules">Rules and privacy</a>{' '}
+          creators confirm that their work is theirs. Listening and looking are
+          free with short ads. Premium removes ads for ₦1,000 a month.{' '}
+          <a href="/rules">Rules and privacy</a>{' '}
           <a href="/removal">Ask for a removal</a>
         </footer>
       </main>
