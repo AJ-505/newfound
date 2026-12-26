@@ -516,7 +516,7 @@ footer a {
   border-radius: var(--panel);
 }
 .hero::before {
-  content: "";
+  content: '';
   position: absolute;
   inset: -40% -10% auto auto;
   width: 560px;
@@ -580,6 +580,12 @@ a.hero-upload {
 }
 a.hero-upload:hover {
   color: var(--gold);
+}
+.hero-proof {
+  position: relative;
+  margin-top: 18px;
+  color: var(--quiet);
+  font-size: 13.5px;
 }
 .top .member.upload {
   border: 1px solid rgb(226 197 136 / 0.45);
