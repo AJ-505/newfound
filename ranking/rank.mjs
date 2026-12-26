@@ -55,11 +55,11 @@ export function rank(creators, history, options) {
   const { events = [], interests = {} } = history ?? {}
   const { limit = 20, medium = null, seed = '', now = latestTime(events), responses = [] } = options ?? {}
   const taste = readTaste(creators, events, interests, now)
-  const trusted = trustedCounts(creators, responses)
-  const usual = usualResponses(creators, trusted)
+  const { counts: trusted, rows } = trustedCounts(creators, responses)
+  const usual = usualResponses(creators, trusted, rows)
   const candidates = creators
     .filter((creator) => medium === null || creator.medium === medium)
-    .map((creator) => assess(creator, trusted.get(creator), taste, usual, seed))
+    .map((creator) => assess(creator, trusted.get(creator), rows.get(creator.id) ?? 0, taste, usual, seed))
   const size = Math.min(limit, candidates.length)
   const page = []
   while (page.length < size) page.push(pickNext(candidates, page))
@@ -135,6 +135,7 @@ function trustedCounts(creators, responses) {
     ({ creatorId, at }) => `${creatorId}|${Math.floor(at / DAY)}`,
   )
   const held = new Map()
+  const rows = new Map()
   const holdBack = (response, share) => {
     const total = held.get(response.creatorId) ?? { shown: 0, finished: 0, returned: 0 }
     total.shown += share
@@ -148,9 +149,16 @@ function trustedCounts(creators, responses) {
   for (const sameDay of people.values()) {
     const arrived = sum(sameDay.map(({ accountId }) => trustOf.get(accountId)))
     const accepted = Math.min(1, TRUSTED_PEOPLE_PER_DAY / arrived)
-    for (const response of sameDay) holdBack(response, 1 - accepted * trustOf.get(response.accountId))
+    for (const response of sameDay) {
+      const share = accepted * trustOf.get(response.accountId)
+      holdBack(response, 1 - share)
+      rows.set(response.creatorId, (rows.get(response.creatorId) ?? 0) + share)
+    }
   }
-  return new Map(creators.map((creator) => [creator, withoutHeld(honestCounts(creator), held.get(creator.id))]))
+  const counts = new Map(
+    creators.map((creator) => [creator, withoutHeld(honestCounts(creator), held.get(creator.id))]),
+  )
+  return { counts, rows }
 }
 
 function accountTrust(responses) {
@@ -181,9 +189,10 @@ function groupBy(items, keyOf) {
   return groups
 }
 
-function usualResponses(creators, trusted) {
+function usualResponses(creators, trusted, rows) {
   const byMedium = new Map()
   for (const creator of creators) {
+    if ((rows.get(creator.id) ?? 0) === 0) continue
     const counts = trusted.get(creator)
     if (counts.shown < FIRST_PEOPLE) continue
     const rates = byMedium.get(creator.medium) ?? []
@@ -193,19 +202,22 @@ function usualResponses(creators, trusted) {
   return new Map([...byMedium].map(([medium, rates]) => [medium, sum(rates) / rates.length]))
 }
 
-function assess(creator, trusted, taste, usual, seed) {
+function assess(creator, trusted, proven, taste, usual, seed) {
   const counts = honestCounts(creator)
   const usualResponse = usual.get(creator.medium) ?? USUAL_RESPONSE
   const response =
-    (trusted.finished + 2 * trusted.returned + 3 * PRIOR_PEOPLE * usualResponse) /
-    (3 * (trusted.shown + PRIOR_PEOPLE))
-  const useful = Math.min(response, RESPONSE_CEILING * usualResponse)
+    proven > 0
+      ? (trusted.finished + 2 * trusted.returned + 3 * PRIOR_PEOPLE * usualResponse) /
+        (3 * (trusted.shown + PRIOR_PEOPLE))
+      : (3 * PRIOR_PEOPLE * usualResponse) / (3 * (counts.shown + PRIOR_PEOPLE))
+  const ceiling = proven > 0 ? RESPONSE_CEILING * usualResponse : usualResponse
+  const useful = Math.min(response, ceiling)
   const tasteShare = TASTE_SHARE * taste.trust
   const score =
     tasteShare * fitToTaste(creator, taste) +
     (1 - tasteShare) * RESPONSE_WEIGHT * (useful / (useful + usualResponse)) +
     JITTER * hashToUnit(`${seed}|${creator.id}`)
-  const promise = promisedPeople(counts.shown, response >= usualResponse)
+  const promise = promisedPeople(counts.shown, useful > usualResponse)
   return {
     creator,
     counts,
