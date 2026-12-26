@@ -27,6 +27,8 @@ export const paymentMode = v.union(v.literal('test'), v.literal('live'))
 
 export const giftKind = v.union(v.literal('tip'), v.literal('personal'))
 
+export const premiumTerm = v.union(v.literal('monthly'), v.literal('yearly'))
+
 export const paymentStatus = v.union(
   v.literal('started'),
   v.literal('paid'),
@@ -156,6 +158,7 @@ export default defineSchema({
   payments: defineTable({
     reference: v.string(),
     kind: v.union(v.literal('membership'), giftKind),
+    term: v.optional(premiumTerm),
     status: paymentStatus,
     mode: paymentMode,
     userId: v.optional(v.string()),

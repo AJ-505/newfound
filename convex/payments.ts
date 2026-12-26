@@ -13,10 +13,11 @@ import type { Doc } from './_generated/dataModel'
 import { currentUserId, optionalText, requireText } from './lib'
 import { LIMITS, MAX_STARTED_PAYMENTS } from './limits'
 import { presentWork } from './media'
-import { extendMembership, renewalOwner } from './membership'
+import { extendMembership, PREMIUM_YEAR_TIME, renewalOwner } from './membership'
 import {
   LARGEST_GIFT,
-  MEMBERSHIP_PRICE,
+  PREMIUM_MONTHLY,
+  PREMIUM_YEARLY,
   SMALLEST_GIFT,
   parseNaira,
   showNaira,
@@ -28,14 +29,14 @@ import {
   requirePaymentMode,
   textField,
 } from './paystack'
-import { giftKind, paymentMode as modeField } from './schema'
+import { checkoutUrl } from './provider'
+import { giftKind, paymentMode as modeField, premiumTerm } from './schema'
 import type { paymentStatus } from './schema'
 
 type PaymentStatus = Infer<typeof paymentStatus>
 type Checkout = { url: string }
 
 const HOUR = 60 * 60 * 1000
-const RETURN_URL = 'https://newfound-app.vercel.app/paid'
 
 const paymentOf = (ctx: QueryCtx | MutationCtx, reference: string) =>
   ctx.db
@@ -137,29 +138,36 @@ export const openGift = internalMutation({
 })
 
 export const openMembership = internalMutation({
-  args: { userId: v.string() },
-  handler: async (ctx, { userId }) => {
+  args: { userId: v.string(), term: premiumTerm },
+  handler: async (ctx, { userId, term }) => {
     const mode = requirePaymentMode()
     const memberships = await ctx.db
       .query('memberships')
       .withIndex('by_user', (q) => q.eq('userId', userId))
       .collect()
     const running = memberships.some(
-      (membership) => membership.mode === mode && membership.status !== 'ended',
+      (membership) =>
+        membership.mode === mode &&
+        membership.status !== 'ended' &&
+        membership.paidUntil > Date.now(),
     )
-    if (running) throw new ConvexError('You already have a membership')
+    if (running && term === 'monthly') {
+      throw new ConvexError('You already have Premium')
+    }
     await refuseManyStarts(ctx, userId)
+    const amount = term === 'yearly' ? PREMIUM_YEARLY : PREMIUM_MONTHLY
     const reference = `member-${crypto.randomUUID()}`
     await ctx.db.insert('payments', {
       reference,
       kind: 'membership',
+      term,
       status: 'started',
       mode,
       userId,
-      amount: MEMBERSHIP_PRICE,
+      amount,
       createdAt: Date.now(),
     })
-    return { reference, amount: MEMBERSHIP_PRICE }
+    return { reference, amount }
   },
 })
 
@@ -189,16 +197,12 @@ async function checkout(
   plan?: string,
 ): Promise<Checkout> {
   try {
-    const data = await callPaystack('/transaction/initialize', {
-      email,
-      amount: String(payment.amount),
-      currency: 'NGN',
+    const url = await checkoutUrl({
       reference: payment.reference,
-      callback_url: RETURN_URL,
-      ...(plan ? { plan, channels: ['card'] } : {}),
+      amount: payment.amount,
+      email,
+      plan,
     })
-    const url = textField(data, 'authorization_url')
-    if (!url) throw new ConvexError('Paystack did not open. Try again.')
     return { url }
   } catch (caught) {
     await ctx.runMutation(internal.payments.fail, {
@@ -228,15 +232,18 @@ export const startGift = action({
 })
 
 export const startMembership = action({
-  args: {},
-  handler: async (ctx): Promise<Checkout> => {
+  args: { term: premiumTerm },
+  handler: async (ctx, { term }): Promise<Checkout> => {
     const { userId, email } = await requirePayer(ctx)
     const plan = process.env.PAYSTACK_PLAN_CODE
-    if (!plan) throw new ConvexError('Memberships are not open yet')
+    if (term === 'monthly' && !plan) {
+      throw new ConvexError('Premium is not open yet')
+    }
     const payment = await ctx.runMutation(internal.payments.openMembership, {
       userId,
+      term,
     })
-    return checkout(ctx, email, payment, plan)
+    return checkout(ctx, email, payment, term === 'monthly' ? plan : undefined)
   },
 })
 
@@ -263,10 +270,11 @@ async function openRenewal(
   const id = await ctx.db.insert('payments', {
     reference: charge.reference,
     kind: 'membership',
+    term: 'monthly',
     status: 'started',
     mode: chargeMode,
     userId: owner.userId,
-    amount: MEMBERSHIP_PRICE,
+    amount: PREMIUM_MONTHLY,
     createdAt: Date.now(),
   })
   return ctx.db.get(id)
@@ -296,7 +304,12 @@ export const settle = internalMutation({
       paidAt: charge.paidAt,
     })
     if (payment.kind === 'membership') {
-      await extendMembership(ctx, payment.userId, charge)
+      await extendMembership(
+        ctx,
+        payment.userId,
+        charge,
+        payment.term === 'yearly' ? PREMIUM_YEAR_TIME : undefined,
+      )
     }
     return 'paid'
   },
@@ -335,6 +348,7 @@ export const ownPayment = internalQuery({
       : null
     return {
       kind: payment.kind,
+      term: payment.term ?? null,
       status: payment.status,
       mode: payment.mode,
       amount: showNaira(payment.amount),
@@ -346,6 +360,7 @@ export const ownPayment = internalQuery({
 
 type OwnPayment = {
   kind: Doc<'payments'>['kind']
+  term: Doc<'payments'>['term'] | null
   status: PaymentStatus
   mode: Doc<'payments'>['mode']
   amount: string

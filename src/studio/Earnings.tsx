@@ -27,7 +27,7 @@ export function Earnings() {
           {earnings.gifts.map((gift) => (
             <li key={gift.id}>
               <span>
-                {gift.kind === 'personal' ? 'Personal gift' : 'Tip'},{' '}
+                {gift.kind === 'personal' ? 'Personal gift' : 'Gift'},{' '}
                 {day(gift.at)}
               </span>
               <span>

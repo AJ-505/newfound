@@ -8,6 +8,7 @@ import {
 import { ClerkProvider, useAuth } from '@clerk/tanstack-react-start'
 import { ConvexProviderWithClerk } from 'convex/react-clerk'
 import { AuthGate } from '#/auth'
+import { PlayerProvider } from '#/player/PlayerProvider'
 import symbols from '#/shell/symbols.html?raw'
 import appCss from '#/styles/app.css?url'
 import extraCss from '#/styles/extra.css?url'
@@ -68,7 +69,9 @@ function RootComponent() {
           <Outlet />
         ) : (
           <AuthGate>
-            <Outlet />
+            <PlayerProvider>
+              <Outlet />
+            </PlayerProvider>
           </AuthGate>
         )}
       </ConvexProviderWithClerk>

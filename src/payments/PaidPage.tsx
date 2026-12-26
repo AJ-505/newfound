@@ -25,9 +25,14 @@ function words(payment: Payment) {
   if (payment.status === 'refunded') {
     return `Paystack returned ${payment.amount} to you.`
   }
-  return payment.kind === 'membership'
-    ? `You paid ${payment.amount}. You are a member of Newfound.`
-    : `You gave ${payment.amount} to ${payment.creatorName ?? 'a creator'}.`
+  if (payment.kind === 'membership') {
+    const term =
+      payment.term === 'yearly'
+        ? ' You are Premium for 12 months.'
+        : ' You are Premium.'
+    return `You paid ${payment.amount}.${term}`
+  }
+  return `You gave ${payment.amount} to ${payment.creatorName ?? 'a creator'}.`
 }
 
 function GiftLink({ code }: { code: string }) {

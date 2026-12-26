@@ -1,12 +1,11 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useClerk } from '@clerk/tanstack-react-start'
 import { useLocation, useNavigate } from '@tanstack/react-router'
 import { isSong } from '#/catalogue/catalogue'
+import { PREMIUM_MONTHLY, showNaira } from '../../convex/money'
 import type { PlacedWork } from '#/catalogue/catalogue'
-import { MembershipDialog } from '#/membership/MembershipDialog'
-import { PlayerBar } from '#/player/PlayerBar'
-import { usePlayer } from '#/player/usePlayer'
+import { usePlayer } from '#/player/context'
 import { closeTo, recommend } from '#/taste/recommend'
 import { CreatorView } from './CreatorView'
 import { HomeHero } from './HomeHero'
@@ -66,15 +65,14 @@ function DiscoverScreen({
   const { signOut } = useClerk()
   const navigate = useNavigate()
   const tab = tabOf(useLocation({ select: (location) => location.hash }))
-  const audioRef = useRef<HTMLAudioElement | null>(null)
-  const player = usePlayer(audioRef, catalogue.songs, respond)
+  const player = usePlayer()
+  const { setSongs } = player
 
   const [query, setQuery] = useState('')
   const [style, setStyle] = useState('all')
   const [wideId, setWideId] = useState<string | null>(null)
   const [detailId, setDetailId] = useState<string | null>(null)
   const [tasteOpen, setTasteOpen] = useState(false)
-  const [membershipOpen, setMembershipOpen] = useState(false)
   const mainRef = useRef<HTMLElement | null>(null)
   const small = useMediaQuery('(max-width: 980px)')
   const compact = useMediaQuery('(max-width: 1520px)')
@@ -84,6 +82,10 @@ function DiscoverScreen({
     [catalogue, taste, moment],
   )
   const picks = useMemo(() => P.pickMap(ranked), [ranked])
+
+  useEffect(() => {
+    setSongs(catalogue.songs)
+  }, [catalogue.songs, setSongs])
 
   useTones(ranked)
   useShownCards(
@@ -220,10 +222,11 @@ function DiscoverScreen({
         <HomeHero
           compact={compact}
           onListen={() => {
+            player.playOrPause()
             const target = document.querySelector('.head')
             target?.scrollIntoView({ behavior: 'smooth', block: 'start' })
           }}
-          onPremium={() => setMembershipOpen(true)}
+          onPremium={player.openPremium}
         />
         <div className="head">
           <h1 tabIndex={-1}>For you</h1>
@@ -407,9 +410,9 @@ function DiscoverScreen({
         <button
           className="member membership"
           type="button"
-          onClick={() => setMembershipOpen(true)}
+          onClick={player.openPremium}
         >
-          Membership
+          {player.premium === true ? 'Premium' : 'Go Premium'}
         </button>
       </header>
 
@@ -418,19 +421,12 @@ function DiscoverScreen({
         <footer>
           Sample creators are invented examples and are marked sample. Real
           creators confirm that their work is theirs. Listening and looking are
-          free with short ads. Premium removes ads for ₦1,000 a month.{' '}
+          free with short ads. Premium removes ads for{' '}
+          {showNaira(PREMIUM_MONTHLY)} a month.{' '}
           <a href="/rules">Rules and privacy</a>{' '}
           <a href="/removal">Ask for a removal</a>
         </footer>
       </main>
-
-      <PlayerBar
-        audioRef={audioRef}
-        player={player}
-        liked={liked}
-        onLike={toggleLike}
-        onOpen={openWork}
-      />
 
       <WorkDialog
         work={detailWork}
@@ -448,10 +444,6 @@ function DiscoverScreen({
         onCreator={openCreator}
         onWatch={respond}
       />
-
-      {membershipOpen ? (
-        <MembershipDialog onClose={() => setMembershipOpen(false)} />
-      ) : null}
 
       {tasteOpen ? (
         <TasteDialog

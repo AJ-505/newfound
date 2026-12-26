@@ -22,6 +22,7 @@ import type * as money from "../money.js";
 import type * as payments from "../payments.js";
 import type * as paystack from "../paystack.js";
 import type * as people from "../people.js";
+import type * as provider from "../provider.js";
 import type * as removals from "../removals.js";
 import type * as studio from "../studio.js";
 import type * as vocabulary from "../vocabulary.js";
@@ -48,6 +49,7 @@ declare const fullApi: ApiFromModules<{
   payments: typeof payments;
   paystack: typeof paystack;
   people: typeof people;
+  provider: typeof provider;
   removals: typeof removals;
   studio: typeof studio;
   vocabulary: typeof vocabulary;

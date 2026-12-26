@@ -159,28 +159,74 @@ describe('Paystack messages', () => {
     }
     const { reference } = await t.mutation(internal.payments.openMembership, {
       userId: 'giver',
+      term: 'monthly',
     })
 
     await hook(t, 'subscription.create', subscription)
     expect(await state()).toBeNull()
-    await hook(t, 'charge.success', charge(reference, '100000', plan))
+    await hook(t, 'charge.success', charge(reference, '150000', plan))
     expect(await state()).toBe('active')
     await expect(
-      t.mutation(internal.payments.openMembership, { userId: 'giver' }),
-    ).rejects.toThrow('You already have a membership')
+      t.mutation(internal.payments.openMembership, {
+        userId: 'giver',
+        term: 'monthly',
+      }),
+    ).rejects.toThrow('You already have Premium')
 
     await hook(t, 'invoice.payment_failed', {
       customer: { customer_code: 'CUS_one' },
       subscription: { subscription_code: 'SUB_one' },
     })
     expect(await state()).toBe('failing')
-    await hook(t, 'charge.success', charge('renewal-one', '100000', plan))
+    await hook(t, 'charge.success', charge('renewal-one', '150000', plan))
     expect(await state()).toBe('active')
     expect(await payments(t)).toHaveLength(2)
 
     await hook(t, 'subscription.disable', subscription)
     expect(await state()).toBeNull()
     expect(await memberships(t)).toHaveLength(1)
+  })
+
+  test('a yearly Premium payment gives 12 months and a second one adds to it', async () => {
+    const t = convexTest(schema, modules)
+    const year = 365 * 24 * 60 * 60 * 1000
+    const paidAt = Date.parse('2026-12-27T10:00:00.000Z')
+    const stamp = new Date(paidAt).toISOString()
+    const { reference } = await t.mutation(internal.payments.openMembership, {
+      userId: 'giver',
+      term: 'yearly',
+    })
+    await hook(
+      t,
+      'charge.success',
+      charge(reference, '1000000', { paid_at: stamp }),
+    )
+    expect((await memberships(t))[0]?.paidUntil).toBe(paidAt + year)
+    const asGiver = t.withIdentity(giver)
+    expect(await asGiver.query(api.membership.premium, {})).toBe(true)
+    expect((await asGiver.query(api.membership.mine, {}))?.status).toBe(
+      'active',
+    )
+    const again = await t.mutation(internal.payments.openMembership, {
+      userId: 'giver',
+      term: 'yearly',
+    })
+    await hook(
+      t,
+      'charge.success',
+      charge(again.reference, '1000000', { paid_at: stamp }),
+    )
+    const rows = await memberships(t)
+    expect(rows).toHaveLength(1)
+    expect(rows[0]?.paidUntil).toBe(paidAt + 2 * year)
+  })
+
+  test('Premium stays false without a paid membership', async () => {
+    const t = convexTest(schema, modules)
+    expect(await t.withIdentity(giver).query(api.membership.premium, {})).toBe(
+      false,
+    )
+    expect(await t.query(api.membership.premium, {})).toBe(false)
   })
 })
 

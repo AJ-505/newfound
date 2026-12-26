@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { useAction, useMutation, useQuery } from 'convex/react'
 import type { FunctionReturnType } from 'convex/server'
 import { api } from '../../convex/_generated/api'
+import { PREMIUM_MONTHLY, PREMIUM_YEARLY, showNaira } from '../../convex/money'
 import { TestNote } from '#/payments/TestNote'
 import { useCheckout } from '#/payments/useCheckout'
 import { errorText } from '#/shell/errors'
@@ -43,8 +44,8 @@ function CountMe() {
     <Panel
       words={
         wanted
-          ? 'Memberships are not open yet. We counted you. You did not pay anything.'
-          : 'Memberships are not open yet. Tell us if you want one. You do not pay now.'
+          ? 'Premium is not open yet. We counted you. You did not pay anything.'
+          : 'Premium is not open yet. Tell us if you want it. You do not pay now.'
       }
       error={error}
     >
@@ -54,7 +55,7 @@ function CountMe() {
         disabled={wanted === undefined}
         onClick={() => void toggle()}
       >
-        {wanted ? 'Do not count me' : 'I want this'}
+        {wanted ? 'Do not count me' : 'I want Premium'}
       </button>
     </Panel>
   )
@@ -62,30 +63,51 @@ function CountMe() {
 
 function Join({ test }: { test: boolean }) {
   const startMembership = useAction(api.payments.startMembership)
-  const { busy, error, pay } = useCheckout(() => startMembership({}))
+  const yearly = useCheckout(() => startMembership({ term: 'yearly' }))
+  const monthly = useCheckout(() => startMembership({ term: 'monthly' }))
+  const busy = yearly.busy || monthly.busy
+  const error = yearly.error || monthly.error
   return (
     <Panel
-      words="Paystack takes ₦1,000 from your card each month. You can stop at any time."
+      words="No ads. Pay once for a full year, or pay each month. You can stop a monthly plan at any time."
       error={error}
     >
       {test ? <TestNote /> : null}
-      <button
-        className="main-action"
-        type="button"
-        disabled={busy}
-        onClick={() => void pay()}
-      >
-        {busy ? 'Opening Paystack…' : 'Become a member'}
-      </button>
+      <div className="premium-terms">
+        <button
+          className="main-action"
+          type="button"
+          disabled={busy}
+          onClick={() => void yearly.pay()}
+        >
+          {yearly.busy
+            ? 'Opening Paystack…'
+            : `Go Yearly · ${showNaira(PREMIUM_YEARLY)}`}
+        </button>
+        <button
+          className="plain"
+          type="button"
+          disabled={busy}
+          onClick={() => void monthly.pay()}
+        >
+          {monthly.busy
+            ? 'Opening Paystack…'
+            : `Monthly · ${showNaira(PREMIUM_MONTHLY)}`}
+        </button>
+      </div>
+      <p className="premium-note">
+        Yearly: 12 months for the price of under 7. The founding price, paid
+        once.
+      </p>
     </Panel>
   )
 }
 
 const STATUS_WORDS: Record<Membership['status'], string> = {
-  active: 'You are a member. Paystack takes the next payment by itself.',
+  active: 'You are Premium. No ads. Paystack takes the next payment by itself.',
   failing:
     'The last payment did not go through. Paystack will try again. Check your card.',
-  stopping: 'You stopped your membership. No more payments will be taken.',
+  stopping: 'You stopped Premium. No more payments will be taken.',
 }
 
 function Member({ membership }: { membership: Membership }) {
@@ -112,14 +134,14 @@ function Member({ membership }: { membership: Membership }) {
           disabled={busy}
           onClick={() => void stop()}
         >
-          {busy ? 'Stopping…' : 'Stop my membership'}
+          {busy ? 'Stopping…' : 'Stop Premium'}
         </button>
       )}
     </Panel>
   )
 }
 
-function MembershipState() {
+function PremiumState() {
   const mode = useQuery(api.payments.openMode)
   const membership = useQuery(api.membership.mine)
   if (mode === undefined || membership === undefined) return <p>Loading…</p>
@@ -140,16 +162,20 @@ export function MembershipDialog({ onClose }: { onClose: () => void }) {
     <dialog
       id="membership"
       className="glass"
-      aria-label="Membership"
+      aria-label="Newfound Premium"
       ref={ref}
       onClose={onClose}
       onClick={(event) => {
         if (event.target === event.currentTarget) event.currentTarget.close()
       }}
     >
-      <div className="price">₦1,000</div>
-      <p>Each month. Listening and looking stay free for everyone.</p>
-      <MembershipState />
+      <p className="premium-kicker">Newfound Premium</p>
+      <div className="price">{showNaira(PREMIUM_MONTHLY)}</div>
+      <p>
+        A month, or {showNaira(PREMIUM_YEARLY)} once for a full year. Premium
+        removes all ads. Free listening stays free with short ads.
+      </p>
+      <PremiumState />
       <div className="dialog-actions">
         <button className="plain" type="button" onClick={onClose}>
           Close

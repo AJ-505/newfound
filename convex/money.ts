@@ -1,6 +1,8 @@
 export type Kobo = bigint
 
-export const MEMBERSHIP_PRICE: Kobo = 100_000n
+export const PREMIUM_MONTHLY: Kobo = 150_000n
+export const PREMIUM_YEARLY: Kobo = 1_000_000n
+export const MEMBERSHIP_PRICE = PREMIUM_MONTHLY
 export const SMALLEST_GIFT: Kobo = 50_000n
 export const LARGEST_GIFT: Kobo = 10_000_000n
 

@@ -14,8 +14,9 @@ import { callPaystack, paymentMode, textField } from './paystack'
 import type { Charge } from './paystack'
 import { paymentMode as modeField } from './schema'
 
-const PAID_DAYS = 33
-const PAID_TIME = PAID_DAYS * 24 * 60 * 60 * 1000
+const DAY = 24 * 60 * 60 * 1000
+const PAID_TIME = 33 * DAY
+export const PREMIUM_YEAR_TIME = 365 * DAY
 
 const interestOf = (ctx: QueryCtx | MutationCtx, userId: string) =>
   ctx.db
@@ -44,12 +45,16 @@ export async function extendMembership(
   ctx: MutationCtx,
   userId: string | undefined,
   charge: Pick<Charge, 'customer' | 'paidAt' | 'mode'>,
+  time = PAID_TIME,
 ) {
   const existing = await byCustomer(ctx, charge.customer)
+  const from = existing
+    ? Math.max(existing.paidUntil, charge.paidAt)
+    : charge.paidAt
   const paid = {
-    userId,
+    userId: userId ?? existing?.userId,
     status: 'active' as const,
-    paidUntil: charge.paidAt + PAID_TIME,
+    paidUntil: from + time,
   }
   if (existing) {
     const rejoined = existing.status === 'ended'
@@ -107,6 +112,16 @@ export const mine = query({
     const membership = userId ? await latestMembership(ctx, userId) : null
     if (!membership || membership.status === 'ended') return null
     return { status: membership.status }
+  },
+})
+
+export const premium = query({
+  args: {},
+  handler: async (ctx) => {
+    const userId = await currentUserId(ctx)
+    const membership = userId ? await latestMembership(ctx, userId) : null
+    if (!membership || membership.status === 'ended') return false
+    return membership.paidUntil > Date.now()
   },
 })
 
