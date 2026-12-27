@@ -1,6 +1,14 @@
-export const WHOP_FOUNDING_URL =
+const DEFAULT_WHOP_FOUNDING_URL =
   'https://whop.com/newfound/newfound-founding-premium'
 
+function foundingBase() {
+  const value = import.meta.env.VITE_WHOP_FOUNDING_URL as string | undefined
+  return value && /^https:\/\/\S+$/.test(value.trim())
+    ? value.trim()
+    : DEFAULT_WHOP_FOUNDING_URL
+}
+
+export const WHOP_FOUNDING_URL = foundingBase()
 export const FOUNDING_PRICE_TEXT =
   'USD 7, once, for 12 months (about NGN 10,000)'
 export const FOUNDING_CARD_NOTE =
@@ -8,5 +16,6 @@ export const FOUNDING_CARD_NOTE =
 
 export function foundingUrl(userId?: string | null) {
   if (!userId) return WHOP_FOUNDING_URL
-  return `${WHOP_FOUNDING_URL}?d=${encodeURIComponent(userId)}`
+  const separator = WHOP_FOUNDING_URL.includes('?') ? '&' : '?'
+  return `${WHOP_FOUNDING_URL}${separator}d=${encodeURIComponent(userId)}`
 }
