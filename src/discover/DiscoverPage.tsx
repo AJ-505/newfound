@@ -358,60 +358,79 @@ function DiscoverScreen({
           <span className="mark" aria-hidden="true" />
           <span className="word">Newfound</span>
         </span>
-        <nav className="tabs" aria-label="Kinds of work">
-          {TABS.map((item) => (
-            <button
-              key={item}
-              className="tab"
-              type="button"
-              aria-current={
-                tab === item && !query && !creatorId ? 'page' : undefined
-              }
-              onClick={() => goTab(item)}
-            >
-              {item}
-            </button>
-          ))}
-        </nav>
-        <label className="search">
-          <Icon name="magnifying-glass" />
-          <span className="hidden-text">Search</span>
-          <input
-            type="search"
-            placeholder={compact ? 'Search' : 'Name, city or style'}
-            autoComplete="off"
-            spellCheck={false}
-            value={query}
-            onChange={(event) => {
-              if (creatorId) goTab('For you')
-              setQuery(event.target.value)
-              window.scrollTo(0, 0)
-            }}
-            onKeyDown={(event) => {
-              if (event.key !== 'Escape' || !query) return
-              event.preventDefault()
-              setQuery('')
-              window.scrollTo(0, 0)
-            }}
-          />
-        </label>
-        <button
-          className="member"
-          type="button"
-          onClick={() => setTasteOpen(true)}
-        >
-          {compact ? 'You' : 'Your taste'}
-        </button>
-        <a className="member upload" href="/studio">
-          {compact ? 'Upload' : 'Upload your art'}
-        </a>
-        <button
-          className="member membership"
-          type="button"
-          onClick={player.openPremium}
-        >
-          {player.premium === true ? 'Premium' : 'Go Premium'}
-        </button>
+        <div className="side-group">
+          <p className="side-head">Browse</p>
+          <nav className="tabs" aria-label="Kinds of work">
+            {TABS.map((item) => (
+              <button
+                key={item}
+                className="tab"
+                type="button"
+                aria-current={
+                  tab === item && !query && !creatorId ? 'page' : undefined
+                }
+                onClick={() => goTab(item)}
+              >
+                {item}
+              </button>
+            ))}
+          </nav>
+        </div>
+        <div className="side-group">
+          <p className="side-head">Find</p>
+          <label className="search">
+            <Icon name="magnifying-glass" />
+            <span className="hidden-text">Search</span>
+            <input
+              type="search"
+              placeholder={compact ? 'Search' : 'Name, city or style'}
+              autoComplete="off"
+              spellCheck={false}
+              value={query}
+              onChange={(event) => {
+                if (creatorId) goTab('For you')
+                setQuery(event.target.value)
+                window.scrollTo(0, 0)
+              }}
+              onKeyDown={(event) => {
+                if (event.key !== 'Escape' || !query) return
+                event.preventDefault()
+                setQuery('')
+                window.scrollTo(0, 0)
+              }}
+            />
+          </label>
+        </div>
+        <div className="side-group side-foot">
+          <p className="side-head">Account</p>
+          <button
+            className="member"
+            type="button"
+            onClick={() => setTasteOpen(true)}
+          >
+            {compact ? 'You' : 'Your taste'}
+          </button>
+          <a className="member upload" href="/studio">
+            {compact ? 'Upload' : 'Upload your art'}
+          </a>
+          <button
+            className="member membership"
+            type="button"
+            onClick={player.openPremium}
+          >
+            {player.premium === true ? 'Premium' : 'Membership'}
+          </button>
+        </div>
+        <div className="side-cta">
+          <p>New African music and art, found first.</p>
+          <button
+            className="main-action"
+            type="button"
+            onClick={player.openPremium}
+          >
+            {player.premium === true ? 'Premium is on' : 'Go Premium'}
+          </button>
+        </div>
       </header>
 
       <main ref={mainRef}>

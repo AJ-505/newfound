@@ -14,10 +14,15 @@ export function PageFrame({
           <span className="mark" aria-hidden="true" />
           <span className="word">Newfound</span>
         </span>
-        <a className="member push" href="/">
-          Discover
-        </a>
-        {controls}
+        <div className="side-group">
+          <p className="side-head">Browse</p>
+          <a className="member push" href="/">
+            Discover
+          </a>
+        </div>
+        {controls ? (
+          <div className="side-group side-foot">{controls}</div>
+        ) : null}
       </header>
       <main className="studio">{children}</main>
     </>
