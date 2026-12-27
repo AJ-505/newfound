@@ -118,12 +118,12 @@ export const FORM = {
   nameFieldLabel: 'Name on the wall',
   namePlaceholder: 'First name is fine',
   providerLabel: 'How to pay',
-  whopChoice: 'Whop card in USD',
+  whopChoice: 'Whop card or Naira',
   whopTestChoice: 'Whop sandbox in USD',
   paystackChoice: (test: boolean) =>
     test ? 'Paystack naira in test mode' : 'Paystack naira',
   whopLead:
-    'Whop charges your card in US dollars. Newfound never sees your card.',
+    'Whop shows the price in your local currency and takes cards, OPay and Nigerian bank transfer. Newfound never sees your card.',
   whopTestNote: 'Whop sandbox. No real money moves.',
   whopAmountLabel: 'Amount in US dollars',
   whopAmountHelper: (naira: string) => `About ${naira} at ₦1,500 for $1.`,
@@ -182,7 +182,7 @@ export const GIFT_HOME = {
   closedGift: 'Gifts are not open yet. Check back soon.',
   thanks: (creator: string) => `From ${creator}`,
   liveNote:
-    'Card gifts are charged in US dollars on Whop. Newfound never sees your card.',
+    'Card and Naira gifts are charged through Whop. Newfound never sees your card.',
   testNote: 'Payments are in test mode now. No real money moves.',
 }
 
@@ -198,7 +198,7 @@ export const GIFT_PITCH = {
   ctaFan: 'Send a gift',
   ctaCreator: 'Get your gift link',
   liveNote:
-    'Card gifts are live through Whop. Naira payments on Paystack stay in test mode until live.',
+    'Card and Naira gifts are live through Whop. Paystack stays in test mode.',
   testNote: 'Gifts are in test mode today. No real money moves yet.',
   closed: 'Gifts are not open yet.',
 }
