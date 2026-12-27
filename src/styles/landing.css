@@ -42,10 +42,6 @@
   overflow-x: clip;
 }
 
-.landing section {
-  margin-top: 0;
-}
-
 .landing-nav {
   position: fixed;
   z-index: 30;
@@ -154,7 +150,7 @@
 .landing-hero {
   width: min(var(--landing-max), calc(100% - var(--gutter) * 2));
   max-width: calc(100% - var(--gutter) * 2);
-  margin-inline: auto;
+  margin: 0 auto;
   padding: 88px 0 24px;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -455,6 +451,7 @@
 }
 
 .landing-strip {
+  margin-top: 64px;
   padding-top: 10px;
 }
 
@@ -1154,6 +1151,7 @@
   }
 
   .landing-strip {
+    margin-top: 84px;
     padding-top: 18px;
   }
 
