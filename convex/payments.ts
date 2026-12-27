@@ -11,11 +11,13 @@ import {
 import type { ActionCtx, MutationCtx, QueryCtx } from './_generated/server'
 import type { Doc } from './_generated/dataModel'
 import { currentUserId, optionalText, requireText } from './lib'
-import { cleanPublicName } from './giftRules'
+import { cleanPublicName, cleanReferrer } from './giftRules'
 import { LIMITS, MAX_STARTED_PAYMENTS } from './limits'
 import { presentWork } from './media'
 import { extendMembership, PREMIUM_YEAR_TIME, renewalOwner } from './membership'
 import {
+  commissionOf,
+  creatorShareOf,
   LARGEST_GIFT,
   PREMIUM_MONTHLY,
   PREMIUM_YEARLY,
@@ -100,6 +102,7 @@ export const openGift = internalMutation({
     forName: v.optional(v.string()),
     greeting: v.optional(v.string()),
     publicName: v.optional(v.string()),
+    referrer: v.optional(v.string()),
   },
   handler: async (ctx, gift) => {
     const mode = requirePaymentMode()
@@ -118,6 +121,7 @@ export const openGift = internalMutation({
       }
       publicName = clean
     }
+    const referrer = cleanReferrer(gift.referrer)
 
     const row = {
       reference: `gift-${crypto.randomUUID()}`,
@@ -128,6 +132,7 @@ export const openGift = internalMutation({
       creatorId: creator.id,
       amount,
       publicName,
+      ...(referrer ? { referrer } : {}),
       createdAt: Date.now(),
     }
     if (gift.kind === 'tip') {
@@ -233,6 +238,7 @@ export const startGift = action({
     forName: v.optional(v.string()),
     greeting: v.optional(v.string()),
     publicName: v.optional(v.string()),
+    referrer: v.optional(v.string()),
   },
   handler: async (ctx, gift): Promise<Checkout> => {
     const { userId, email } = await requirePayer(ctx)
@@ -324,10 +330,17 @@ export const settle = internalMutation({
       console.error('payment does not match', charge.reference)
       return payment.status
     }
+    const gift = payment.kind === 'tip' || payment.kind === 'personal'
     await ctx.db.patch(payment._id, {
       status: 'paid',
       fee: charge.fee,
       paidAt: charge.paidAt,
+      ...(gift
+        ? {
+            commission: commissionOf(payment.amount),
+            creatorShare: creatorShareOf(payment.amount),
+          }
+        : {}),
     })
     if (payment.kind === 'membership') {
       await extendMembership(
@@ -352,9 +365,17 @@ export const recordRefund = internalMutation({
     const before = payment.refunded ?? 0n
     const refunded = amount > before ? amount : before
     const whole = refunded >= payment.amount
+    const gift = payment.kind === 'tip' || payment.kind === 'personal'
+    const kept = payment.amount - refunded
     await ctx.db.patch(payment._id, {
       refunded,
       status: whole ? 'refunded' : payment.status,
+      ...(gift
+        ? {
+            commission: commissionOf(kept),
+            creatorShare: creatorShareOf(kept),
+          }
+        : {}),
     })
   },
 })
@@ -381,6 +402,7 @@ export const ownPayment = internalQuery({
       status: payment.status,
       mode: payment.mode,
       amount: showNaira(payment.amount),
+      creatorId: creator?.id ?? null,
       creatorName: creator?.name ?? null,
       thanksNote: creator?.thanksNote ?? null,
       giftCode: payment.status === 'paid' ? (payment.giftCode ?? null) : null,
@@ -394,6 +416,7 @@ type OwnPayment = {
   status: PaymentStatus
   mode: Doc<'payments'>['mode']
   amount: string
+  creatorId: string | null
   creatorName: string | null
   thanksNote: string | null
   giftCode: string | null
@@ -468,17 +491,76 @@ export const earnings = query({
         (row.status === 'paid' || row.status === 'refunded'),
     )
     const kept = (gift: Doc<'payments'>) => gift.amount - (gift.refunded ?? 0n)
+    const commissionFor = (gift: Doc<'payments'>) =>
+      gift.commission ?? commissionOf(kept(gift))
+    const shareFor = (gift: Doc<'payments'>) =>
+      gift.creatorShare ?? kept(gift) - commissionFor(gift)
+    const gross = gifts.reduce((sum, gift) => sum + kept(gift), 0n)
+    const fees = gifts.reduce((sum, gift) => sum + (gift.fee ?? 0n), 0n)
+    const commission = gifts.reduce(
+      (sum, gift) => sum + commissionFor(gift),
+      0n,
+    )
+    const creatorShare = gifts.reduce((sum, gift) => sum + shareFor(gift), 0n)
     return {
       test: mode === 'test',
-      total: showNaira(gifts.reduce((sum, gift) => sum + kept(gift), 0n)),
+      total: showNaira(gross),
+      gross: showNaira(gross),
+      fee: showNaira(fees),
+      commission: showNaira(commission),
+      creatorShare: showNaira(creatorShare),
       gifts: gifts.slice(0, LISTED_GIFTS).map((gift) => ({
         id: gift._id,
         kind: gift.kind,
         name: gift.publicName ?? null,
+        referrer: gift.referrer ?? null,
         amount: showNaira(gift.amount),
         returned: gift.refunded ? showNaira(gift.refunded) : null,
         at: gift.paidAt ?? gift.createdAt,
       })),
+    }
+  },
+})
+
+export const giftCreators = query({
+  args: {},
+  handler: async (ctx) => {
+    const creators = await ctx.db.query('creators').collect()
+    return creators
+      .filter((creator) => creator.hiddenAt === undefined)
+      .map((creator) => ({
+        id: creator.id,
+        name: creator.name,
+        place: creator.place,
+        medium: creator.medium,
+        genre: creator.genre,
+        about: creator.about,
+      }))
+      .sort((a, b) => a.name.localeCompare(b.name))
+  },
+})
+
+export const giftCreator = query({
+  args: { creatorId: v.string() },
+  handler: async (ctx, { creatorId }) => {
+    const creator = await visibleCreator(ctx, creatorId)
+    if (!creator) return null
+    const works = await ctx.db
+      .query('works')
+      .withIndex('by_creator', (q) => q.eq('creatorId', creator.id))
+      .collect()
+    const visible = works.filter((work) => work.hiddenAt === undefined)
+    return {
+      id: creator.id,
+      name: creator.name,
+      place: creator.place,
+      medium: creator.medium,
+      genre: creator.genre,
+      mood: creator.mood,
+      about: creator.about,
+      thanksNote: creator.thanksNote ?? null,
+      works: await Promise.all(visible.map((work) => presentWork(ctx, work))),
+      mode: paymentMode(),
     }
   },
 })

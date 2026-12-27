@@ -6,6 +6,21 @@ export const PREMIUM_YEARLY: Kobo = 1_000_000n
 export const MEMBERSHIP_PRICE = PREMIUM_MONTHLY
 export const SMALLEST_GIFT: Kobo = 50_000n
 export const LARGEST_GIFT: Kobo = 10_000_000n
+export const GIFT_COMMISSION_BPS = 2_000n
+
+export function commissionOf(
+  amount: Kobo,
+  basisPoints: Kobo = GIFT_COMMISSION_BPS,
+): Kobo {
+  return (amount * basisPoints) / 10_000n
+}
+
+export function creatorShareOf(
+  amount: Kobo,
+  basisPoints: Kobo = GIFT_COMMISSION_BPS,
+): Kobo {
+  return amount - commissionOf(amount, basisPoints)
+}
 
 export function parseKobo(value: unknown): Kobo | null {
   const digits = String(value)

@@ -60,3 +60,11 @@ export function cleanThanksNote(text: string | undefined): string | undefined {
   if (note.length > GIFT_RULES.thanksNoteMax) return undefined
   return note
 }
+
+const REFERRER_CHARS = /^[a-z0-9][a-z0-9_-]{0,39}$/
+
+export function cleanReferrer(text: string | undefined): string | undefined {
+  if (!text) return undefined
+  const referrer = text.trim().toLowerCase()
+  return REFERRER_CHARS.test(referrer) ? referrer : undefined
+}

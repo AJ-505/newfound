@@ -223,6 +223,7 @@ describe('gift names, notes and server lists', () => {
     })
     expect(own?.thanksNote).toBe(note)
     expect(own?.creatorName).toBe('Test maker')
+    expect(own?.creatorId).toBe(id)
     const earnings = await maker.query(api.payments.earnings, {})
     expect(earnings?.gifts[0]).toMatchObject({ name: 'Ada', kind: 'tip' })
     await t.run((ctx) =>

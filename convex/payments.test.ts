@@ -2,7 +2,14 @@ import { convexTest } from 'convex-test'
 import type { TestConvex } from 'convex-test'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { api, internal } from './_generated/api'
-import { parseKobo, parseNaira, showNaira } from './money'
+import {
+  commissionOf,
+  creatorShareOf,
+  GIFT_COMMISSION_BPS,
+  parseKobo,
+  parseNaira,
+  showNaira,
+} from './money'
 import schema from './schema'
 
 const modules = import.meta.glob(['./**/*.ts', '!./**/*.test.ts'])
@@ -279,6 +286,74 @@ describe('gifts', () => {
     const { reference } = await openTip(t, creatorId)
     await hook(t, 'charge.success', charge(reference, '100000'))
     expect(await asGiver.query(api.discover.feed, {})).toEqual(before)
+  })
+})
+
+describe('gift commission and links', () => {
+  test('one config value sets the share, recorded on the payment and the ledger', async () => {
+    expect(GIFT_COMMISSION_BPS).toBe(2_000n)
+    expect(commissionOf(100_000n)).toBe(20_000n)
+    expect(creatorShareOf(100_000n)).toBe(80_000n)
+    const t = convexTest(schema, modules)
+    const creatorId = await creatorPage(t)
+    const { reference } = await t.mutation(internal.payments.openGift, {
+      userId: 'giver',
+      creatorId,
+      kind: 'tip',
+      amount: '1,000',
+      referrer: 'Fan_Page-NG',
+    })
+    expect((await payments(t))[0]?.referrer).toBe('fan_page-ng')
+    await hook(t, 'charge.success', charge(reference, '100000'))
+    const paid = (await payments(t))[0]
+    expect(paid?.commission).toBe(20_000n)
+    expect(paid?.creatorShare).toBe(80_000n)
+    expect(await earnings(t)).toMatchObject({
+      total: '₦1,000',
+      gross: '₦1,000',
+      fee: '₦15',
+      commission: '₦200',
+      creatorShare: '₦800',
+    })
+    const back = { transaction_reference: reference, amount: '40000' }
+    await hook(t, 'refund.processed', back)
+    expect(await earnings(t)).toMatchObject({
+      gross: '₦600',
+      commission: '₦120',
+      creatorShare: '₦480',
+    })
+    const after = (await payments(t))[0]
+    expect(after?.commission).toBe(12_000n)
+    expect(after?.creatorShare).toBe(48_000n)
+  })
+
+  test('a bad referrer is ignored and gift pages hide hidden creators', async () => {
+    const t = convexTest(schema, modules)
+    const creatorId = await creatorPage(t)
+    const { reference } = await t.mutation(internal.payments.openGift, {
+      userId: 'giver',
+      creatorId,
+      kind: 'tip',
+      amount: '500',
+      referrer: 'bad ref with spaces',
+    })
+    expect(
+      (await payments(t)).find((row) => row.reference === reference)?.referrer,
+    ).toBeUndefined()
+    expect(
+      await t.query(api.payments.giftCreator, { creatorId }),
+    ).toMatchObject({
+      id: creatorId,
+      name: 'Test maker',
+      mode: 'test',
+      works: [{ id: 'work-one', title: 'First drawing' }],
+    })
+    expect(
+      (await t.query(api.payments.giftCreators, {})).map((item) => item.id),
+    ).toContain(creatorId)
+    await t.mutation(internal.moderation.hideCreator, { creatorId })
+    expect(await t.query(api.payments.giftCreator, { creatorId })).toBeNull()
+    expect(await t.query(api.payments.giftCreators, {})).toEqual([])
   })
 })
 
