@@ -32,7 +32,8 @@ describe('found on the web', () => {
       startAt: 100,
     })
     expect(first.inserted).toBe(2)
-    expect(first.skipped).toBe(1)
+    expect(first.skipped).toBe(0)
+    expect(first.updated).toBe(1)
     const rows = await t.run((ctx) => ctx.db.query('listedCreators').collect())
     expect(rows).toHaveLength(2)
     for (const row of rows) {

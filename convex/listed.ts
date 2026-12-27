@@ -42,6 +42,7 @@ export const importBatch = internalMutation({
   args: { items: v.array(listedItem), startAt: v.number() },
   handler: async (ctx, { items, startAt }) => {
     let inserted = 0
+    let updated = 0
     let skipped = 0
     let offset = 0
     for (const item of items) {
@@ -57,7 +58,14 @@ export const importBatch = internalMutation({
         .withIndex('by_name_key', (q) => q.eq('nameKey', nameKey))
         .first()
       if (existing) {
-        skipped += 1
+        if (item.rank < existing.rank) {
+          await ctx.db.patch(existing._id, {
+            rank: Number.isFinite(item.rank) ? item.rank : existing.rank,
+          })
+          updated += 1
+        } else {
+          skipped += 1
+        }
         continue
       }
       const clean = {
@@ -86,7 +94,7 @@ export const importBatch = internalMutation({
       offset += 1
       inserted += 1
     }
-    return { inserted, skipped }
+    return { inserted, updated, skipped }
   },
 })
 

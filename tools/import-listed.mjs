@@ -105,8 +105,16 @@ const args = process.argv.slice(2)
 const dry = args.includes('--dry-run')
 const batchIndex = args.indexOf('--batch')
 const batchSize = batchIndex >= 0 ? Number(args[batchIndex + 1]) : 80
+const deployIndex = args.indexOf('--deployment')
+const deployment =
+  deployIndex >= 0
+    ? args[deployIndex + 1]
+    : process.env.CONVEX_DEPLOYMENT || 'famous-elephant-913'
 const files = args.filter(
-  (arg, i) => !arg.startsWith('--') && (batchIndex < 0 || i !== batchIndex + 1),
+  (arg, i) =>
+    !arg.startsWith('--') &&
+    (batchIndex < 0 || i !== batchIndex + 1) &&
+    (deployIndex < 0 || i !== deployIndex + 1),
 )
 if (files.length === 0) {
   console.error('usage: node tools/import-listed.mjs [--dry-run] [--batch N] <csv> [more csv...]')
@@ -126,7 +134,7 @@ for (let offset = 0; offset < items.length; offset += batchSize) {
   const payload = JSON.stringify({ items: slice, startAt: start + offset })
   const result = spawnSync(
     'npx',
-    ['convex', 'run', '--prod', 'listed:importBatch', payload],
+    ['convex', 'run', '--deployment', deployment, 'listed:importBatch', payload],
     { stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8' },
   )
   if (result.status !== 0) {
@@ -142,7 +150,10 @@ for (let offset = 0; offset < items.length; offset += batchSize) {
     if (match) counts = JSON.parse(match[0])
   }
   inserted += counts.inserted ?? 0
+  updated += counts.updated ?? 0
   skipped += counts.skipped ?? 0
-  console.log(`batch ${Math.floor(offset / batchSize) + 1}: +${counts.inserted ?? 0} inserted, ${counts.skipped ?? 0} skipped`)
+  console.log(
+    `batch ${Math.floor(offset / batchSize) + 1}: +${counts.inserted ?? 0} inserted, ${counts.updated ?? 0} updated, ${counts.skipped ?? 0} skipped`,
+  )
 }
-console.log(`done: ${inserted} inserted, ${skipped} skipped`)
+console.log(`done: ${inserted} inserted, ${updated} updated, ${skipped} skipped`)
