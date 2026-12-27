@@ -19,6 +19,7 @@ import { Route as StudioRouteImport } from './routes/studio'
 import { Route as CreatorCreatorIdRouteImport } from './routes/creator.$creatorId'
 import { Route as GiftCodeRouteImport } from './routes/gift.$code'
 import { Route as InviteCodeRouteImport } from './routes/invite.$code'
+import { Route as ListedListedIdRouteImport } from './routes/listed.$listedId'
 import { Route as WorkWorkIdRouteImport } from './routes/work.$workId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -71,6 +72,11 @@ const InviteCodeRoute = InviteCodeRouteImport.update({
   path: '/invite/$code',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ListedListedIdRoute = ListedListedIdRouteImport.update({
+  id: '/listed/$listedId',
+  path: '/listed/$listedId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WorkWorkIdRoute = WorkWorkIdRouteImport.update({
   id: '/work/$workId',
   path: '/work/$workId',
@@ -88,6 +94,7 @@ export interface FileRoutesByFullPath {
   '/creator/$creatorId': typeof CreatorCreatorIdRoute
   '/gift/$code': typeof GiftCodeRoute
   '/invite/$code': typeof InviteCodeRoute
+  '/listed/$listedId': typeof ListedListedIdRoute
   '/work/$workId': typeof WorkWorkIdRoute
 }
 export interface FileRoutesByTo {
@@ -101,6 +108,7 @@ export interface FileRoutesByTo {
   '/creator/$creatorId': typeof CreatorCreatorIdRoute
   '/gift/$code': typeof GiftCodeRoute
   '/invite/$code': typeof InviteCodeRoute
+  '/listed/$listedId': typeof ListedListedIdRoute
   '/work/$workId': typeof WorkWorkIdRoute
 }
 export interface FileRoutesById {
@@ -115,6 +123,7 @@ export interface FileRoutesById {
   '/creator/$creatorId': typeof CreatorCreatorIdRoute
   '/gift/$code': typeof GiftCodeRoute
   '/invite/$code': typeof InviteCodeRoute
+  '/listed/$listedId': typeof ListedListedIdRoute
   '/work/$workId': typeof WorkWorkIdRoute
 }
 export interface FileRouteTypes {
@@ -130,6 +139,7 @@ export interface FileRouteTypes {
     | '/creator/$creatorId'
     | '/gift/$code'
     | '/invite/$code'
+    | '/listed/$listedId'
     | '/work/$workId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -143,6 +153,7 @@ export interface FileRouteTypes {
     | '/creator/$creatorId'
     | '/gift/$code'
     | '/invite/$code'
+    | '/listed/$listedId'
     | '/work/$workId'
   id:
     | '__root__'
@@ -156,6 +167,7 @@ export interface FileRouteTypes {
     | '/creator/$creatorId'
     | '/gift/$code'
     | '/invite/$code'
+    | '/listed/$listedId'
     | '/work/$workId'
   fileRoutesById: FileRoutesById
 }
@@ -170,6 +182,7 @@ export interface RootRouteChildren {
   CreatorCreatorIdRoute: typeof CreatorCreatorIdRoute
   GiftCodeRoute: typeof GiftCodeRoute
   InviteCodeRoute: typeof InviteCodeRoute
+  ListedListedIdRoute: typeof ListedListedIdRoute
   WorkWorkIdRoute: typeof WorkWorkIdRoute
 }
 
@@ -245,6 +258,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof InviteCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/listed/$listedId': {
+      id: '/listed/$listedId'
+      path: '/listed/$listedId'
+      fullPath: '/listed/$listedId'
+      preLoaderRoute: typeof ListedListedIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/work/$workId': {
       id: '/work/$workId'
       path: '/work/$workId'
@@ -266,6 +286,7 @@ const rootRouteChildren: RootRouteChildren = {
   CreatorCreatorIdRoute: CreatorCreatorIdRoute,
   GiftCodeRoute: GiftCodeRoute,
   InviteCodeRoute: InviteCodeRoute,
+  ListedListedIdRoute: ListedListedIdRoute,
   WorkWorkIdRoute: WorkWorkIdRoute,
 }
 export const routeTree = rootRouteImport

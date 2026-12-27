@@ -21,6 +21,7 @@ import type * as lib from "../lib.js";
 import type * as likes from "../likes.js";
 import type * as links from "../links.js";
 import type * as limits from "../limits.js";
+import type * as listed from "../listed.js";
 import type * as media from "../media.js";
 import type * as membership from "../membership.js";
 import type * as moderation from "../moderation.js";
@@ -56,6 +57,7 @@ declare const fullApi: ApiFromModules<{
   likes: typeof likes;
   links: typeof links;
   limits: typeof limits;
+  listed: typeof listed;
   media: typeof media;
   membership: typeof membership;
   moderation: typeof moderation;

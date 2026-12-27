@@ -261,6 +261,42 @@ export default defineSchema({
     updatedAt: v.number(),
   }),
 
+  listedCreators: defineTable({
+    id: v.string(),
+    name: v.string(),
+    nameKey: v.string(),
+    rank: v.number(),
+    artForm: v.string(),
+    subGenre: v.string(),
+    country: v.string(),
+    city: v.string(),
+    profileUrl: v.string(),
+    otherUrls: v.array(v.string()),
+    why: v.string(),
+    searchText: v.string(),
+    status: v.union(v.literal('listed'), v.literal('hidden')),
+    hiddenAt: v.optional(v.number()),
+    createdAt: v.number(),
+  })
+    .index('by_app_id', ['id'])
+    .index('by_name_key', ['nameKey'])
+    .index('by_status_rank', ['status', 'rank', 'createdAt'])
+    .searchIndex('search_text', { searchField: 'searchText' }),
+
+  claimRequests: defineTable({
+    listedId: v.string(),
+    userId: v.string(),
+    status: v.union(
+      v.literal('open'),
+      v.literal('approved'),
+      v.literal('closed'),
+    ),
+    createdAt: v.number(),
+  })
+    .index('by_listed', ['listedId'])
+    .index('by_user', ['userId'])
+    .index('by_status', ['status']),
+
   invites: defineTable({
     code: v.string(),
     createdBy: v.string(),

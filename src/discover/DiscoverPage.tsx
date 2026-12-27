@@ -9,6 +9,7 @@ import { usePlayer } from '#/player/context'
 import { SearchField, SearchPalette, useSearchHotkeys } from '#/search'
 import { closeTo, recommend } from '#/taste/recommend'
 import { CreatorView } from './CreatorView'
+import { ListedShelf } from '#/listed/ListedShelf'
 import { HomeHero } from './HomeHero'
 import * as P from './present'
 import { TABS, pickReason } from './present'
@@ -308,6 +309,7 @@ function DiscoverScreen({
             ))}
           </div>
         </Section>
+        <ListedShelf />
       </>
     )
   } else if (tab === 'Music') {

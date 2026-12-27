@@ -82,7 +82,8 @@ function RootComponent() {
   })
   const isPublic =
     PUBLIC_PATHS.has(pathname.replace(/\/$/, '')) ||
-    pathname.startsWith('/gift/')
+    pathname.startsWith('/gift/') ||
+    pathname.startsWith('/listed/')
   return (
     <ClerkProvider prefetchUI={false}>
       <ConvexProviderWithClerk client={convexClient} useAuth={useAuth}>

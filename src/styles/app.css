@@ -463,3 +463,38 @@ dialog::backdrop { background: rgb(9 9 11 / .38); }
 @media (min-width: 981px) {
   .now .song-credit { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 34ch; }
 }
+
+.listed-shell { min-height: 100dvh; padding: 0 var(--gutter) 80px; }
+.listed-top { position: fixed; z-index: 20; top: 14px; left: var(--gutter); right: var(--gutter); height: 58px; border-radius: 29px; display: flex; align-items: center; justify-content: space-between; padding: 0 18px 0 16px; }
+.listed-open { color: var(--gold); font-weight: 500; font-size: 14.5px; text-decoration: none; }
+.listed-main { max-width: 860px; margin: 0 auto; padding-top: 116px; }
+.listed-card { border-radius: var(--panel); padding: clamp(24px, 4vw, 44px); }
+.listed-mark { width: 92px; height: 92px; display: grid; place-items: center; border-radius: 26px; background: conic-gradient(from 210deg, #8c6627, #fbecc0 22%, #c5984a 40%, #7e5a21 60%, #e9cc8b 78%, #8c6627); color: #140f06; font: 800 36px/1 var(--display); font-stretch: 100%; letter-spacing: -.01em; box-shadow: 0 14px 36px -12px rgb(230 190 110 / .55), inset 0 1px 0 rgb(255 255 255 / .5); }
+.listed-mark-small { width: 46px; height: 46px; border-radius: 13px; font-size: 18px; flex: none; }
+.listed-status { display: inline-block; margin-top: 22px; padding: 5px 12px; border: 1px solid rgb(226 197 136 / .45); border-radius: 999px; color: var(--gold); font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.listed-card h1 { margin-top: 10px; font-size: clamp(36px, 6vw, 62px); line-height: 1.02; letter-spacing: -.015em; }
+.listed-meta { margin-top: 10px; color: var(--soft); font-size: 16px; }
+.listed-lead { margin-top: 12px; color: var(--soft); font-size: 16px; line-height: 1.5; }
+.listed-why { margin-top: 14px; max-width: 58ch; color: #dad9dd; font-size: 16px; line-height: 1.5; }
+.listed-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.listed-link { text-decoration: none; }
+.listed-claim { margin-top: 30px; padding-top: 22px; border-top: 1px solid var(--line); }
+.listed-claim-sent { color: var(--gold); font-size: 15px; }
+.listed-claim-note { margin-top: 10px; max-width: 54ch; color: var(--quiet); font-size: 13px; line-height: 1.45; }
+.listed-remove { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--quiet); font-size: 13px; }
+.listed-shelf { margin-top: 62px; }
+.listed-shelf-kicker { color: var(--gold); font-size: 12px; font-weight: 500; letter-spacing: .09em; text-transform: uppercase; }
+.listed-shelf-head h2 { margin-top: 6px; font: 700 clamp(30px, 4vw, 46px)/1.05 var(--display); letter-spacing: -.01em; }
+.listed-shelf-lead { margin-top: 10px; max-width: 68ch; color: var(--soft); font-size: 15px; line-height: 1.5; }
+.listed-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 12px; margin-top: 22px; }
+.listed-shelf-card { display: flex; align-items: flex-start; gap: 12px; padding: 14px; border-radius: 18px; color: inherit; text-decoration: none; }
+.listed-shelf-card:hover { border-color: rgb(226 197 136 / .45); }
+.listed-shelf-words { display: flex; flex-direction: column; min-width: 0; }
+.listed-shelf-words .name { margin: 0 0 2px; font-size: 15px; overflow-wrap: anywhere; }
+.listed-shelf-words .kind { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.listed-more { margin-top: 18px; }
+.listed-more-note { margin-top: 14px; color: var(--quiet); font-size: 13.5px; }
+@media (max-width: 980px) {
+  .listed-main { padding-top: 100px; }
+  .listed-top { top: 8px; left: 8px; right: 8px; height: 54px; }
+}
