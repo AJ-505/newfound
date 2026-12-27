@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { basename } from 'node:path'
 import { spawnSync } from 'node:child_process'
 
@@ -127,21 +127,25 @@ if (dry) {
   process.exit(0)
 }
 let inserted = 0
+let updated = 0
 let skipped = 0
 const start = Date.now()
 for (let offset = 0; offset < items.length; offset += batchSize) {
   const slice = items.slice(offset, offset + batchSize).map(({ star, priority, ...item }) => item)
   const payload = JSON.stringify({ items: slice, startAt: start + offset })
+  const local = 'node_modules/.bin/convex'
+  const command = existsSync(local) ? local : 'npx'
+  const prefix = existsSync(local) ? [] : ['convex']
   const result = spawnSync(
-    'npx',
-    ['convex', 'run', '--deployment', deployment, 'listed:importBatch', payload],
+    command,
+    [...prefix, 'run', '--deployment', deployment, 'listed:importBatch', payload],
     { stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8' },
   )
   if (result.status !== 0) {
     console.error(`batch at ${offset} failed:`, result.stderr || result.stdout)
     process.exit(1)
   }
-  let counts = { inserted: 0, skipped: slice.length }
+  let counts = { inserted: 0, updated: 0, skipped: slice.length }
   try {
     const parsed = JSON.parse(result.stdout.trim().replace(/^[^{]*/, ''))
     counts = parsed
