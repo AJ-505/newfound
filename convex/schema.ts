@@ -29,6 +29,13 @@ export const giftKind = v.union(v.literal('tip'), v.literal('personal'))
 
 export const premiumTerm = v.union(v.literal('monthly'), v.literal('yearly'))
 
+export const circlePostKind = v.union(
+  v.literal('text'),
+  v.literal('picture'),
+  v.literal('song'),
+  v.literal('film'),
+)
+
 export const paymentStatus = v.union(
   v.literal('started'),
   v.literal('paid'),
@@ -157,7 +164,7 @@ export default defineSchema({
 
   payments: defineTable({
     reference: v.string(),
-    kind: v.union(v.literal('membership'), giftKind),
+    kind: v.union(v.literal('membership'), v.literal('circle'), giftKind),
     term: v.optional(premiumTerm),
     status: paymentStatus,
     mode: paymentMode,
@@ -193,6 +200,42 @@ export default defineSchema({
   })
     .index('by_user', ['userId'])
     .index('by_customer', ['customer']),
+
+  circles: defineTable({
+    creatorId: v.string(),
+    pitch: v.string(),
+    monthlyAmount: v.int64(),
+    foundingLimit: v.number(),
+    foundingCount: v.number(),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  }).index('by_creator', ['creatorId']),
+
+  circleMembers: defineTable({
+    userId: v.string(),
+    creatorId: v.string(),
+    plan: premiumTerm,
+    mode: paymentMode,
+    paidUntil: v.number(),
+    foundingNo: v.optional(v.number()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index('by_user_creator', ['userId', 'creatorId'])
+    .index('by_creator', ['creatorId'])
+    .index('by_user', ['userId']),
+
+  posts: defineTable({
+    id: v.string(),
+    creatorId: v.string(),
+    kind: circlePostKind,
+    body: v.string(),
+    workId: v.optional(v.string()),
+    hiddenAt: v.optional(v.number()),
+    createdAt: v.number(),
+  })
+    .index('by_app_id', ['id'])
+    .index('by_creator_created', ['creatorId', 'createdAt']),
 
   invites: defineTable({
     code: v.string(),

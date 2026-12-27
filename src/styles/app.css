@@ -376,3 +376,30 @@ dialog::backdrop { background: rgb(9 9 11 / .38); }
   .ad-creator { max-width: none; }
   .ad-title { font-size: 23px; }
 }
+
+.circle { margin: 0 0 28px; border-radius: var(--panel); padding: 26px 28px; }
+.circle h2 { margin: 4px 0 8px; font: 400 32px/1.12 var(--display); letter-spacing: -.01em; }
+.circle h3 { margin: 22px 0 10px; font-size: 15px; font-weight: 500; }
+.circle-kicker { color: var(--gold); font-size: 12px; font-weight: 500; letter-spacing: .09em; text-transform: uppercase; }
+.circle-pitch { max-width: 62ch; margin-bottom: 12px; color: #dad9dd; font-size: 16px; line-height: 1.5; white-space: pre-wrap; }
+.circle-note { margin: 10px 0; color: var(--quiet); font-size: 13.5px; line-height: 1.45; }
+.circle-note a { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
+.circle-status { display: inline-flex; padding: 6px 12px; border-radius: 14px; background: rgb(226 197 136 / .12); color: var(--gold); font-size: 13.5px; }
+.circle-join { margin-top: 8px; }
+.circle-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+.circle-buttons .main-action { text-decoration: none; }
+.circle-count { margin-top: 12px; color: var(--quiet); font-size: 13px; }
+.circle-posts { margin-top: 8px; }
+.circle-post { margin-top: 12px; padding: 16px 18px; border-radius: 16px; background: rgb(255 255 255 / .045); border: 1px solid var(--line); }
+.circle-post.locked { background: rgb(255 255 255 / .025); border-style: dashed; }
+.circle-post-meta { color: var(--quiet); font-size: 12.5px; }
+.circle-post-body { margin: 6px 0 10px; color: #ecebef; font-size: 15.5px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.circle-work { margin: 10px 0; }
+.circle-work img, .circle-work video { width: 100%; max-height: 420px; border-radius: 12px; object-fit: cover; background: #000; }
+.circle-work audio { width: 100%; margin-top: 6px; }
+.circle-work .name { margin-top: 6px; }
+.circle-post .plain { margin-top: 8px; height: 36px; padding: 0 14px; font-size: 13px; }
+@media (max-width: 980px) {
+  .circle { padding: 20px 18px; }
+  .circle h2 { font-size: 27px; }
+}

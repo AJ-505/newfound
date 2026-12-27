@@ -30,6 +30,7 @@ import {
   textField,
 } from './paystack'
 import { checkoutUrl } from './provider'
+import { extendCircleMembership } from './circle'
 import { giftKind, paymentMode as modeField, premiumTerm } from './schema'
 import type { paymentStatus } from './schema'
 
@@ -247,6 +248,19 @@ export const startMembership = action({
   },
 })
 
+export const startCircleJoin = action({
+  args: { creatorId: v.string(), plan: premiumTerm },
+  handler: async (ctx, args): Promise<Checkout> => {
+    const { userId, email } = await requirePayer(ctx)
+    const payment = await ctx.runMutation(internal.circle.openCircle, {
+      userId,
+      creatorId: args.creatorId,
+      plan: args.plan,
+    })
+    return checkout(ctx, email, payment)
+  },
+})
+
 const chargeFields = {
   reference: v.string(),
   amount: v.int64(),
@@ -310,6 +324,9 @@ export const settle = internalMutation({
         charge,
         payment.term === 'yearly' ? PREMIUM_YEAR_TIME : undefined,
       )
+    }
+    if (payment.kind === 'circle') {
+      await extendCircleMembership(ctx, payment, charge)
     }
     return 'paid'
   },

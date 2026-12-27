@@ -3,6 +3,7 @@ import { useQuery } from 'convex/react'
 import { api } from '../../convex/_generated/api'
 import { PageFrame } from '#/shell/PageFrame'
 import { AddWork } from './AddWork'
+import { CircleStudio } from './CircleStudio'
 import { CreatorCard } from './CreatorCard'
 import { Earnings } from './Earnings'
 import { InviteCreator } from './InviteCreator'
@@ -33,6 +34,7 @@ function StudioBody({
       <CreatorCard creator={creator} works={works} seenBy={seenBy} />
       <AddWork key={creator.medium} creator={creator} />
       <Earnings />
+      <CircleStudio key={creator.id} creator={creator} works={works} />
       <InviteCreator invites={invites} />
     </>
   )

@@ -1,5 +1,6 @@
 import { isSong } from '#/catalogue/catalogue'
 import type { Creator, Song } from '#/catalogue/catalogue'
+import { CirclePanel } from '#/circle/CirclePanel'
 import { GiveGift } from '#/payments/GiftForm'
 import { Report } from '#/safety/Report'
 import { kindLine } from './present'
@@ -35,6 +36,9 @@ export function CreatorView({
       </div>
       <p className="creator-about">{creator.about}</p>
       {creator.sample ? null : <GiveGift key={creator.id} creator={creator} />}
+      {creator.sample ? null : (
+        <CirclePanel key={`circle-${creator.id}`} creator={creator} />
+      )}
       {songs.length > 0 ? (
         <div className="wall">
           {songs.map((work) => (

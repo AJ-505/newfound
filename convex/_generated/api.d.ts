@@ -9,6 +9,7 @@
  */
 
 import type * as account from "../account.js";
+import type * as circle from "../circle.js";
 import type * as discover from "../discover.js";
 import type * as events from "../events.js";
 import type * as http from "../http.js";
@@ -24,6 +25,7 @@ import type * as paystack from "../paystack.js";
 import type * as people from "../people.js";
 import type * as provider from "../provider.js";
 import type * as removals from "../removals.js";
+import type * as share from "../share.js";
 import type * as studio from "../studio.js";
 import type * as vocabulary from "../vocabulary.js";
 import type * as works from "../works.js";
@@ -36,6 +38,7 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   account: typeof account;
+  circle: typeof circle;
   discover: typeof discover;
   events: typeof events;
   http: typeof http;
@@ -51,6 +54,7 @@ declare const fullApi: ApiFromModules<{
   people: typeof people;
   provider: typeof provider;
   removals: typeof removals;
+  share: typeof share;
   studio: typeof studio;
   vocabulary: typeof vocabulary;
   works: typeof works;

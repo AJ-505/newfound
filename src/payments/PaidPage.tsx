@@ -32,7 +32,10 @@ function words(payment: Payment) {
         : ' You are Premium.'
     return `You paid ${payment.amount}.${term}`
   }
-  return `You gave ${payment.amount} to ${payment.creatorName ?? 'a creator'}.`
+  if (payment.kind === 'circle') {
+    return `You joined the circle of ${payment.creatorName ?? 'a creator'}.`
+  }
+  return `You paid ${payment.amount} to ${payment.creatorName ?? 'a creator'}.`
 }
 
 function GiftLink({ code }: { code: string }) {
