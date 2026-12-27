@@ -348,9 +348,26 @@ describe('gift commission and links', () => {
       mode: 'test',
       works: [{ id: 'work-one', title: 'First drawing' }],
     })
-    expect(
-      (await t.query(api.payments.giftCreators, {})).map((item) => item.id),
-    ).toContain(creatorId)
+    await t.run((ctx) =>
+      ctx.db.insert('creators', {
+        id: 'empty-page',
+        ownerId: 'maker-two',
+        name: 'Empty page',
+        place: 'Lagos',
+        medium: 'music',
+        genre: 'highlife',
+        mood: 'warm',
+        about: 'No works yet.',
+        declaredOwner: true,
+        createdAt: 1,
+        updatedAt: 1,
+      }),
+    )
+    const listed = (await t.query(api.payments.giftCreators, {})).map(
+      (item) => item.id,
+    )
+    expect(listed).toContain(creatorId)
+    expect(listed).not.toContain('empty-page')
     await t.mutation(internal.moderation.hideCreator, { creatorId })
     expect(await t.query(api.payments.giftCreator, { creatorId })).toBeNull()
     expect(await t.query(api.payments.giftCreators, {})).toEqual([])

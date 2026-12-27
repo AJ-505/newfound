@@ -525,17 +525,28 @@ export const earnings = query({
 export const giftCreators = query({
   args: {},
   handler: async (ctx) => {
-    const creators = await ctx.db.query('creators').collect()
-    return creators
-      .filter((creator) => creator.hiddenAt === undefined)
-      .map((creator) => ({
-        id: creator.id,
-        name: creator.name,
-        place: creator.place,
-        medium: creator.medium,
-        genre: creator.genre,
-        about: creator.about,
-      }))
+    const creators = (await ctx.db.query('creators').collect()).filter(
+      (creator) => creator.hiddenAt === undefined,
+    )
+    const rows = await Promise.all(
+      creators.map(async (creator) => {
+        const works = await ctx.db
+          .query('works')
+          .withIndex('by_creator', (q) => q.eq('creatorId', creator.id))
+          .collect()
+        if (!works.some((work) => work.hiddenAt === undefined)) return null
+        return {
+          id: creator.id,
+          name: creator.name,
+          place: creator.place,
+          medium: creator.medium,
+          genre: creator.genre,
+          about: creator.about,
+        }
+      }),
+    )
+    return rows
+      .filter((row): row is NonNullable<typeof row> => row !== null)
       .sort((a, b) => a.name.localeCompare(b.name))
   },
 })
