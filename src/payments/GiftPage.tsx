@@ -9,11 +9,18 @@ function Work({ work }: { work: Gift['work'] }) {
   return (
     <div className="gift-work">
       {work.video ? (
-        <video controls poster={work.image ?? undefined} src={work.video} />
+        <video
+          controls
+          preload="metadata"
+          poster={work.image ?? undefined}
+          src={work.video}
+        />
       ) : work.image ? (
         <img src={work.image} alt={work.title} />
       ) : null}
-      {work.audio ? <audio controls src={work.audio} /> : null}
+      {work.audio ? (
+        <audio controls preload="metadata" src={work.audio} />
+      ) : null}
     </div>
   )
 }

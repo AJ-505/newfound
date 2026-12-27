@@ -62,6 +62,7 @@ export function WorkDialog({
               {work.video ? (
                 <video
                   controls
+                  preload="metadata"
                   poster={work.image}
                   src={work.video}
                   onPlay={() => onWatch(work, 'play')}
@@ -80,7 +81,7 @@ export function WorkDialog({
                 <span
                   className="fallback big-fallback"
                   style={{
-                    background: `linear-gradient(140deg, ${work.tone}, #141417 82%)`,
+                    background: `linear-gradient(140deg, ${work.tone}33, #f5f5f5 82%)`,
                   }}
                 >
                   <span>{work.title}</span>

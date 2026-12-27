@@ -1,5 +1,7 @@
 # 0006. Black and gold glass design
 
+Replaced by [0031](0031-light-editorial-gallery-design.md) on 2026-12-27.
+
 - Status: decided
 - Date: 2026-12-23
 

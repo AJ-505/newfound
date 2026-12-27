@@ -101,7 +101,10 @@ export function PlayerBar() {
     <>
       <AdBreak />
       <QueuePanel />
-      <aside className="player glass" aria-label="Player">
+      <aside
+        className={`player glass ${playing ? 'playing' : ''}`}
+        aria-label="Player"
+      >
         <div className="now">
           <span className="disc">
             <WorkPicture work={song} eager />

@@ -17,16 +17,18 @@ export function Icon({ name }: { name: string }) {
 export function WorkPicture({
   work,
   eager = false,
+  priority = false,
 }: {
   work: Work
   eager?: boolean
+  priority?: boolean
 }) {
   if (!work.image) {
     return (
       <span
         className="fallback"
         style={{
-          background: `linear-gradient(140deg, ${work.tone}, #141417 82%)`,
+          background: `linear-gradient(140deg, ${work.tone}33, #f5f5f5 82%)`,
         }}
       >
         <span>{work.title}</span>
@@ -37,9 +39,12 @@ export function WorkPicture({
     <img
       src={work.image}
       alt=""
+      width={work.width}
+      height={work.height}
       style={{ objectPosition: work.focus }}
-      loading={eager ? undefined : 'lazy'}
-      decoding={eager ? 'sync' : 'async'}
+      loading={eager ? 'eager' : 'lazy'}
+      decoding="async"
+      fetchPriority={priority ? 'high' : undefined}
     />
   )
 }
@@ -264,30 +269,24 @@ export function TrackRow({
 
 export function Slice({
   entry,
-  wide,
   playing,
   actions,
-  onWiden,
+  priority = false,
 }: {
   entry: Pick
-  wide: boolean
   playing: boolean
   actions: CardActions
-  onWiden: (creatorId: string | null) => void
+  priority?: boolean
 }) {
   const { creator, reason } = entry
   const work = creator.works[0]
   const text = reason.text
   return (
     <article
-      className={`slice ${wide ? 'wide' : ''}`}
+      className="slice"
       data-creator={creator.id}
       data-creator-id={creator.id}
       data-work-id={work.id}
-      onMouseEnter={() => onWiden(creator.id)}
-      onMouseLeave={() => onWiden(null)}
-      onFocus={() => onWiden(creator.id)}
-      onBlur={() => onWiden(null)}
     >
       <div className="frame">
         <button
@@ -295,37 +294,37 @@ export function Slice({
           onClick={() => actions.onOpen(work)}
           aria-label={`Open ${work.title} by ${creator.name}`}
         >
-          <WorkPicture work={work} eager />
+          <WorkPicture work={work} eager priority={priority} />
         </button>
-        <div className="story">
-          <h2>{work.title}</h2>
-          <p>{text}</p>
-          <div className="actions">
-            {work.audio ? (
-              <button
-                className="main-action"
-                type="button"
-                onClick={() => actions.onPlay(work)}
-              >
-                <Icon name={playing ? 'pause-fill' : 'play-fill'} />
-                {playing ? 'Pause' : 'Play'}
-              </button>
-            ) : (
-              <button
-                className="main-action"
-                type="button"
-                onClick={() => actions.onOpen(work)}
-              >
-                <Icon name="arrow-right" />
-                {work.video ? 'Watch' : 'Look closer'}
-              </button>
-            )}
-            <HeartButton
-              work={work}
-              liked={actions.liked.has(work.id)}
-              onLike={actions.onLike}
-            />
-          </div>
+      </div>
+      <div className="story">
+        <h2>{work.title}</h2>
+        <p>{text}</p>
+        <div className="actions">
+          {work.audio ? (
+            <button
+              className="main-action"
+              type="button"
+              onClick={() => actions.onPlay(work)}
+            >
+              <Icon name={playing ? 'pause-fill' : 'play-fill'} />
+              {playing ? 'Pause' : 'Play'}
+            </button>
+          ) : (
+            <button
+              className="main-action"
+              type="button"
+              onClick={() => actions.onOpen(work)}
+            >
+              <Icon name="arrow-right" />
+              {work.video ? 'Watch' : 'Look closer'}
+            </button>
+          )}
+          <HeartButton
+            work={work}
+            liked={actions.liked.has(work.id)}
+            onLike={actions.onLike}
+          />
         </div>
       </div>
       <p className="name">{creator.name}</p>

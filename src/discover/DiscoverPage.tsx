@@ -17,7 +17,6 @@ import { useDiscover } from './useDiscover'
 import type { Discover } from './useDiscover'
 import { useMediaQuery } from './useMediaQuery'
 import { useShownCards } from './useShownCards'
-import { useTones } from './useTones'
 import {
   BecauseBlock,
   Icon,
@@ -70,7 +69,6 @@ function DiscoverScreen({
 
   const [query, setQuery] = useState('')
   const [style, setStyle] = useState('all')
-  const [wideId, setWideId] = useState<string | null>(null)
   const [detailId, setDetailId] = useState<string | null>(null)
   const [tasteOpen, setTasteOpen] = useState(false)
   const mainRef = useRef<HTMLElement | null>(null)
@@ -87,7 +85,6 @@ function DiscoverScreen({
     setSongs(catalogue.songs)
   }, [catalogue.songs, setSongs])
 
-  useTones(ranked)
   useShownCards(
     mainRef,
     creatorId ? null : `${tab}|${query.trim()}|${style}`,
@@ -242,12 +239,11 @@ function DiscoverScreen({
             <Slice
               key={entry.creator.id}
               entry={entry}
-              wide={wideId ? wideId === entry.creator.id : index === 0}
               playing={
                 player.playing && player.song?.id === entry.creator.works[0].id
               }
               actions={actions}
-              onWiden={setWideId}
+              priority={index < 2}
             />
           ))}
         </div>
