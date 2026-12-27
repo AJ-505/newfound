@@ -246,10 +246,6 @@ export function LandingPage() {
       <main className="landing-main" id="top">
         <section className="landing-hero" aria-labelledby="landing-title">
           <div className="landing-hero-copy">
-            <p className="landing-kicker">
-              <span className="landing-pulse" aria-hidden="true" />
-              New African music and art, found first
-            </p>
             <h1 className="landing-title" id="landing-title">
               <span>Hear them</span>
               <span className="landing-title-gold">first.</span>
@@ -331,7 +327,6 @@ export function LandingPage() {
         >
           <div className="landing-wrap landing-strip-head">
             <div>
-              <p className="landing-kicker">Fresh on Newfound</p>
               <h2 className="landing-h2" id="sound-title">
                 New work, before it is everywhere.
               </h2>
@@ -361,7 +356,6 @@ export function LandingPage() {
           aria-labelledby="promise-title"
         >
           <div className="landing-head">
-            <p className="landing-kicker">The Newfound promise</p>
             <h2 className="landing-h2" id="promise-title">
               Built for work you have not heard yet.
             </h2>
@@ -400,7 +394,6 @@ export function LandingPage() {
           aria-labelledby="how-title"
         >
           <div className="landing-head">
-            <p className="landing-kicker">How it works</p>
             <h2 className="landing-h2" id="how-title">
               Two ways in.
               <br />
@@ -409,7 +402,6 @@ export function LandingPage() {
           </div>
           <div className="landing-how-grid">
             <article className="landing-panel glass">
-              <p className="landing-panel-tag">For listeners</p>
               <h3>Find the next sound and name.</h3>
               <ol className="landing-steps">
                 <li>
@@ -458,7 +450,6 @@ export function LandingPage() {
               className="landing-panel landing-panel-creator glass"
               id="creators"
             >
-              <p className="landing-panel-tag">For creators</p>
               <h3>Your first 100 listeners are waiting.</h3>
               <ol className="landing-steps">
                 <li>
@@ -512,7 +503,6 @@ export function LandingPage() {
           aria-labelledby="premium-title"
         >
           <div className="landing-premium-copy">
-            <p className="landing-kicker">Newfound Premium</p>
             <h2 className="landing-h2" id="premium-title">
               Hear everything.
               <br />

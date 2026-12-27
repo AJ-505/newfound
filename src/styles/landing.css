@@ -2,7 +2,10 @@
   --landing-max: 1280px;
   --landing-ease: cubic-bezier(0.2, 0.75, 0.2, 1);
   position: relative;
-  overflow: clip;
+  overflow-x: clip;
+  overflow-y: visible;
+  width: 100%;
+  max-width: 100%;
   min-height: 100dvh;
   color: var(--text);
   background:
@@ -26,14 +29,17 @@
 
 .landing-wrap {
   width: min(var(--landing-max), calc(100% - var(--gutter) * 2));
+  max-width: calc(100% - var(--gutter) * 2);
   margin-inline: auto;
 }
 
 .landing-main {
   padding: 0;
-  max-width: none;
+  width: 100%;
+  max-width: 100%;
   margin: 0;
   min-height: 0;
+  overflow-x: clip;
 }
 
 .landing section {
@@ -47,6 +53,7 @@
   left: 50%;
   translate: -50% 0;
   width: min(var(--landing-max), calc(100% - var(--gutter) * 2));
+  max-width: calc(100% - var(--gutter) * 2);
   height: 60px;
   padding: 0 8px 0 16px;
   border-radius: 30px;
@@ -146,12 +153,18 @@
 
 .landing-hero {
   width: min(var(--landing-max), calc(100% - var(--gutter) * 2));
+  max-width: calc(100% - var(--gutter) * 2);
   margin-inline: auto;
-  padding: 108px 0 46px;
+  padding: 88px 0 24px;
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 38px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 30px;
   align-items: center;
+  overflow-x: clip;
+}
+
+.landing-hero-copy {
+  min-width: 0;
 }
 
 .landing-kicker {
@@ -190,10 +203,12 @@
 .landing-title {
   margin: 18px 0 0;
   color: #fbf7ee;
-  font: 800 clamp(58px, 17vw, 78px) / 0.88 var(--display);
-  font-stretch: 82%;
-  letter-spacing: -0.045em;
+  font: 700 clamp(46px, 14.5vw, 78px) / 0.95 var(--display);
+  font-stretch: 100%;
+  letter-spacing: -0.01em;
+  font-variant-ligatures: none;
   text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 
 .landing-title span {
@@ -202,15 +217,10 @@
 
 .landing-title-gold,
 .landing-gold-text {
-  background: linear-gradient(
-    100deg,
-    #c79a4c 0%,
-    #f8e3ac 38%,
-    #e2c588 58%,
-    #b17f37 100%
-  );
+  background: linear-gradient(180deg, #f8e3ac 0%, #e2c588 52%, #c79a4c 100%);
   -webkit-background-clip: text;
   background-clip: text;
+  -webkit-text-fill-color: transparent;
   color: transparent;
 }
 
@@ -245,9 +255,11 @@
   min-height: 54px;
   padding: 0 26px;
   border-radius: 27px;
+  max-width: 100%;
   font-size: 15.5px;
   font-weight: 600;
-  white-space: nowrap;
+  white-space: normal;
+  text-align: center;
   transition:
     filter 0.2s,
     background 0.2s,
@@ -318,13 +330,14 @@
 }
 
 .landing-chips li {
+  max-width: 100%;
   padding: 6px 12px;
   border: 1px solid rgb(255 255 255 / 0.1);
   border-radius: 999px;
   background: rgb(255 255 255 / 0.035);
   color: #cfced3;
   font-size: 12.5px;
-  white-space: nowrap;
+  white-space: normal;
 }
 
 .landing-collage {
@@ -334,7 +347,8 @@
   gap: 8px;
   align-items: start;
   width: 100%;
-  max-width: 520px;
+  min-width: 0;
+  max-width: min(520px, 100%);
   margin-inline: auto;
 }
 
@@ -460,10 +474,12 @@
 .landing-h2 {
   margin: 0;
   color: #fbf7ee;
-  font: 800 clamp(34px, 5.4vw, 62px) / 0.95 var(--display);
-  font-stretch: 84%;
-  letter-spacing: -0.035em;
+  font: 700 clamp(32px, 5.4vw, 62px) / 0.95 var(--display);
+  font-stretch: 100%;
+  letter-spacing: -0.01em;
+  font-variant-ligatures: none;
   text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 
 .landing-strip-note {
@@ -473,6 +489,8 @@
 }
 
 .landing-marquee {
+  width: 100%;
+  max-width: 100%;
   overflow: hidden;
   padding: 6px 0 10px;
   -webkit-mask-image: linear-gradient(
@@ -645,8 +663,9 @@
   margin: 10px 0 0;
   color: var(--text);
   font: 700 22px/1.1 var(--display);
-  font-stretch: 90%;
-  letter-spacing: -0.015em;
+  font-stretch: 100%;
+  letter-spacing: -0.01em;
+  font-variant-ligatures: none;
 }
 
 .landing-pillar p:last-child {
@@ -692,8 +711,9 @@
   margin: 0;
   color: #fbf7ee;
   font: 700 clamp(27px, 4vw, 36px) / 1.02 var(--display);
-  font-stretch: 86%;
-  letter-spacing: -0.03em;
+  font-stretch: 100%;
+  letter-spacing: -0.01em;
+  font-variant-ligatures: none;
   text-wrap: balance;
 }
 
@@ -952,8 +972,9 @@
   margin: 5px 0 0;
   color: var(--text);
   font: 700 28px/1 var(--display);
-  font-stretch: 86%;
-  letter-spacing: -0.02em;
+  font-stretch: 100%;
+  letter-spacing: -0.01em;
+  font-variant-ligatures: none;
 }
 
 .landing-offer-monthly span {
@@ -1064,13 +1085,15 @@
   .landing-hero {
     grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
     gap: clamp(36px, 5vw, 76px);
-    padding: 164px 0 80px;
-    min-height: 92dvh;
+    padding: 104px 0 24px;
+    min-height: 0;
   }
 
   .landing-title {
     margin-top: 22px;
     font-size: clamp(82px, 9.6vw, 150px);
+    font-stretch: 100%;
+    letter-spacing: -0.01em;
   }
 
   .landing-promise {
