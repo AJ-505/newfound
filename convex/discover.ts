@@ -25,6 +25,7 @@ async function realCreators(ctx: QueryCtx) {
         mood: creator.mood,
         language: creator.language ?? null,
         about: creator.about,
+        links: creator.links ?? [],
         works: await Promise.all(visible.map((work) => presentWork(ctx, work))),
       }
     }),

@@ -40,7 +40,7 @@ This repository is public. Do not write phone numbers, email addresses, password
 | [0015](0015-real-creators.md) | How we bring in real creators | decided |
 | [0016](0016-payments-provider.md) | Paystack handles the payments | decided |
 | [0017](0017-what-a-gift-is.md) | A gift is a tip or a personal gift | decided |
-| [0018](0018-hackmas-and-context-dev.md) | Hackmas and Context.dev | open |
+| [0018](0018-hackmas-and-context-dev.md) | Hackmas and Context.dev | decided |
 | [0019](0019-public-repository.md) | The repository is public | decided |
 | [0020](0020-discover-app-with-accounts.md) | Accounts and the real app replace the static demo | decided |
 | [0021](0021-upload-limits-and-storage.md) | Upload limits and file storage | decided |
@@ -53,3 +53,4 @@ This repository is public. Do not write phone numbers, email addresses, password
 | [0028](0028-count-interest-in-membership.md) | Count interest before we sell memberships | decided |
 | [0029](0029-owner-writes-to-creators.md) | We write to the first 100 creators by hand | decided |
 | [0030](0030-how-payments-work.md) | How payments work in test mode | decided |
+| [0031](0031-context-dev.md) | Context.dev fills profiles and finds creators | decided |

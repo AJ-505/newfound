@@ -21,6 +21,7 @@ const feed: FeedData = {
       mood: 'calm',
       language: 'Berom',
       about: 'A newly joined creator.',
+      links: [],
       works: [
         {
           id: 'real-new-1',

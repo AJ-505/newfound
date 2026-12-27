@@ -1,5 +1,6 @@
 import sampleCreators from './sample-creators.json'
 import type { Medium } from './vocabulary'
+import type { ProfileLink } from '../../convex/links'
 
 export type WorkKind = 'picture' | 'song' | 'film'
 
@@ -29,6 +30,7 @@ export interface CreatorEntry {
   mood: string
   language?: string
   about: string
+  links?: ProfileLink[]
   shown: number
   finished: number
   returned: number

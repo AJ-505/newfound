@@ -1,5 +1,6 @@
 import { defineSchema, defineTable } from 'convex/server'
 import { v } from 'convex/values'
+import { fillFields, profileLink } from './links'
 
 const eventType = v.union(
   v.literal('open'),
@@ -103,6 +104,7 @@ export default defineSchema({
     mood: v.string(),
     language: v.optional(v.string()),
     about: v.string(),
+    links: v.optional(v.array(profileLink)),
     declaredOwner: v.boolean(),
     invitedBy: v.optional(v.string()),
     hiddenAt: v.optional(v.number()),
@@ -236,6 +238,26 @@ export default defineSchema({
   })
     .index('by_app_id', ['id'])
     .index('by_creator_created', ['creatorId', 'createdAt']),
+
+  linkFills: defineTable({
+    key: v.string(),
+    url: v.string(),
+    userId: v.string(),
+    status: v.union(v.literal('pending'), v.literal('ready')),
+    fields: v.optional(fillFields),
+    credits: v.number(),
+    createdAt: v.number(),
+    claimedAt: v.number(),
+    fetchedAt: v.optional(v.number()),
+  })
+    .index('by_key', ['key'])
+    .index('by_user', ['userId']),
+
+  contextBudget: defineTable({
+    spent: v.number(),
+    reserved: v.number(),
+    updatedAt: v.number(),
+  }),
 
   invites: defineTable({
     code: v.string(),

@@ -10,11 +10,14 @@
 
 import type * as account from "../account.js";
 import type * as circle from "../circle.js";
+import type * as context from "../context.js";
+import type * as contextDev from "../contextDev.js";
 import type * as discover from "../discover.js";
 import type * as events from "../events.js";
 import type * as http from "../http.js";
 import type * as lib from "../lib.js";
 import type * as likes from "../likes.js";
+import type * as links from "../links.js";
 import type * as limits from "../limits.js";
 import type * as media from "../media.js";
 import type * as membership from "../membership.js";
@@ -39,11 +42,14 @@ import type {
 declare const fullApi: ApiFromModules<{
   account: typeof account;
   circle: typeof circle;
+  context: typeof context;
+  contextDev: typeof contextDev;
   discover: typeof discover;
   events: typeof events;
   http: typeof http;
   lib: typeof lib;
   likes: typeof likes;
+  links: typeof links;
   limits: typeof limits;
   media: typeof media;
   membership: typeof membership;

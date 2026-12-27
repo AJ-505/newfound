@@ -3,6 +3,10 @@ import type { FormEvent } from 'react'
 import { useMutation } from 'convex/react'
 import { api } from '../../convex/_generated/api'
 import { GENRES, MEDIA, MOODS } from '#/catalogue/vocabulary'
+import { mergeLinks } from '../../convex/links'
+import type { FillFields, ProfileLink } from '../../convex/links'
+import { linkLabel } from '#/discover/CreatorLinks'
+import { FillFromLink } from './FillFromLink'
 import type { Medium } from '#/catalogue/vocabulary'
 import { errorText } from '#/shell/errors'
 import { label } from './label'
@@ -26,10 +30,36 @@ export function ProfileForm({
   const [mood, setMood] = useState<string>(creator?.mood ?? MOODS[0])
   const [language, setLanguage] = useState(creator?.language ?? '')
   const [about, setAbout] = useState(creator?.about ?? '')
+  const [links, setLinks] = useState<ProfileLink[]>(creator?.links ?? [])
   const [declare, setDeclare] = useState(false)
   const [code, setCode] = useState(inviteCode)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+
+  const applyFields = (fields: FillFields) => {
+    if (fields.name) setName(fields.name)
+    if (fields.place) setPlace(fields.place)
+    if (fields.about) setAbout(fields.about)
+    if (fields.language) setLanguage(fields.language)
+    const nextMedium =
+      fields.medium && (MEDIA as readonly string[]).includes(fields.medium)
+        ? (fields.medium as Medium)
+        : medium
+    if (nextMedium !== medium) {
+      setMedium(nextMedium)
+      const known = GENRES[nextMedium]
+      const nextGenre =
+        fields.genre && known.includes(fields.genre)
+          ? fields.genre
+          : known.includes(genre)
+            ? genre
+            : (known[0] ?? '')
+      setGenre(nextGenre)
+    } else if (fields.genre && GENRES[nextMedium].includes(fields.genre)) {
+      setGenre(fields.genre)
+    }
+    setLinks((old) => mergeLinks(old, fields.links))
+  }
 
   const submit = async (event: FormEvent) => {
     event.preventDefault()
@@ -44,6 +74,7 @@ export function ProfileForm({
       mood,
       language: language.trim() || undefined,
       about,
+      links,
     }
     try {
       if (creator) await updateCreator(profile)
@@ -64,6 +95,7 @@ export function ProfileForm({
 
   return (
     <form className="studio-form" onSubmit={submit}>
+      <FillFromLink onFields={applyFields} />
       <label>
         <span>Name</span>
         <input
@@ -136,6 +168,27 @@ export function ProfileForm({
           maxLength={40}
         />
       </label>
+      {links.length > 0 ? (
+        <div className="studio-links">
+          <span className="studio-links-title">Links</span>
+          {links.map((link) => (
+            <span className="studio-link" key={link.url}>
+              <a href={link.url} target="_blank" rel="noopener noreferrer">
+                {linkLabel(link.kind)}
+              </a>
+              <button
+                type="button"
+                className="plain"
+                onClick={() =>
+                  setLinks(links.filter((item) => item.url !== link.url))
+                }
+              >
+                Remove
+              </button>
+            </span>
+          ))}
+        </div>
+      ) : null}
       <label>
         <span>A short description</span>
         <textarea

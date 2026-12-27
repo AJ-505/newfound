@@ -11,6 +11,7 @@ import {
 } from './limits'
 import { optionalText, requireText, requireUserId, currentUserId } from './lib'
 import { presentWork } from './media'
+import { cleanLinks, profileLink } from './links'
 import { GENRES, MEDIA, MOODS } from './vocabulary'
 import type { Medium } from './vocabulary'
 import { deleteWork } from './works'
@@ -126,6 +127,7 @@ export const studioData = query({
         mood: creator.mood,
         language: creator.language ?? '',
         about: creator.about,
+        links: creator.links ?? [],
         hidden: creator.hiddenAt !== undefined,
       },
       works: await Promise.all(
@@ -172,6 +174,7 @@ export const createCreator = mutation({
     mood: v.string(),
     language: v.optional(v.string()),
     about: v.string(),
+    links: v.optional(v.array(profileLink)),
     declare: v.boolean(),
     inviteCode: v.optional(v.string()),
   },
@@ -183,6 +186,7 @@ export const createCreator = mutation({
       )
     }
     const profile = validateProfile(args)
+    const links = cleanLinks(args.links)
     const existing = await ctx.db
       .query('creators')
       .withIndex('by_owner', (q) => q.eq('ownerId', userId))
@@ -207,6 +211,7 @@ export const createCreator = mutation({
       id,
       ownerId: userId,
       ...profile,
+      links,
       declaredOwner: true,
       invitedBy,
       createdAt: now,
@@ -225,6 +230,7 @@ export const updateCreator = mutation({
     mood: v.string(),
     language: v.optional(v.string()),
     about: v.string(),
+    links: v.optional(v.array(profileLink)),
   },
   handler: async (ctx, args) => {
     const creator = await requireCreator(ctx)
@@ -235,8 +241,10 @@ export const updateCreator = mutation({
       )
     }
     const profile = validateProfile(args)
+    const links = cleanLinks(args.links)
     await ctx.db.patch(creator._id, {
       ...profile,
+      links,
       updatedAt: Date.now(),
     })
     return { id: creator.id }

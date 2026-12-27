@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useMutation } from 'convex/react'
 import { api } from '../../convex/_generated/api'
+import { CreatorLinks } from '#/discover/CreatorLinks'
 import { errorText } from '#/shell/errors'
 import { label } from './label'
 import { ProfileForm } from './ProfileForm'
@@ -101,6 +102,7 @@ export function CreatorCard({
           .join(' · ')}
       </p>
       <p className="studio-about">{creator.about}</p>
+      <CreatorLinks links={creator.links ?? []} />
       <p className="studio-seen">
         {creator.hidden
           ? 'Newfound has hidden your page. Other people cannot see it.'

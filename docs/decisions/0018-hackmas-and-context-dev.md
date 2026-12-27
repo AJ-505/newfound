@@ -1,7 +1,8 @@
 # 0018. Hackmas and Context.dev
 
-- Status: open
-- Date: 2026-12-23
+- Status: decided
+- Date: 2026-12-27
+- Decided by [0031](0031-context-dev.md).
 
 ## Decision
 

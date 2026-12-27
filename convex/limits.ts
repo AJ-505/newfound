@@ -5,6 +5,7 @@ export const MAX_VIDEO_BYTES = 20 * 1024 * 1024
 export const MAX_WORKS = 40
 export const MAX_OPEN_REMOVALS = 300
 export const MAX_STARTED_PAYMENTS = 20
+export const CONTEXT_CREDITS_CAP = 20000
 
 export const LIMITS = {
   name: 80,

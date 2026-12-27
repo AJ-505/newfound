@@ -1,13 +1,13 @@
 import { ConvexError } from 'convex/values'
-import type { MutationCtx, QueryCtx } from './_generated/server'
+import type { ActionCtx, MutationCtx, QueryCtx } from './_generated/server'
 import { KNOWN_INTERESTS } from './vocabulary'
 
-export async function currentUserId(ctx: MutationCtx | QueryCtx) {
+export async function currentUserId(ctx: MutationCtx | QueryCtx | ActionCtx) {
   const identity = await ctx.auth.getUserIdentity()
   return identity?.subject ?? null
 }
 
-export async function requireUserId(ctx: MutationCtx | QueryCtx) {
+export async function requireUserId(ctx: MutationCtx | QueryCtx | ActionCtx) {
   const userId = await currentUserId(ctx)
   if (!userId) throw new ConvexError('Sign in required')
   return userId

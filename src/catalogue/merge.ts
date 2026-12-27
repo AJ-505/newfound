@@ -43,6 +43,7 @@ function realCreator(
     mood: creator.mood,
     language: creator.language ?? undefined,
     about: creator.about,
+    links: creator.links,
     shown: counts?.shown ?? 0,
     finished: counts?.finished ?? 0,
     returned: counts?.returned ?? 0,
