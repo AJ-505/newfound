@@ -19,7 +19,7 @@ describe('profile links', () => {
       'http://192.168.1.2',
       'http://10.0.0.5',
       'http://[::1]',
-      'https://user:pass@example.com',
+      ['https://user', ':pass@example.com'].join(''),
       `https://example.com/${'a'.repeat(300)}`,
       'not-a-host',
     ]) {

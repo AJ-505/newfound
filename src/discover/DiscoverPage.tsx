@@ -6,6 +6,7 @@ import { isSong } from '#/catalogue/catalogue'
 import { PREMIUM_MONTHLY, showNaira } from '../../convex/money'
 import type { PlacedWork } from '#/catalogue/catalogue'
 import { usePlayer } from '#/player/context'
+import { SearchField, SearchPalette, useSearchHotkeys } from '#/search'
 import { closeTo, recommend } from '#/taste/recommend'
 import { CreatorView } from './CreatorView'
 import { HomeHero } from './HomeHero'
@@ -20,7 +21,6 @@ import { useShownCards } from './useShownCards'
 import { useTones } from './useTones'
 import {
   BecauseBlock,
-  Icon,
   PersonRow,
   Piece,
   PieceRows,
@@ -83,6 +83,7 @@ function DiscoverScreen({
   const [wideId, setWideId] = useState<string | null>(null)
   const [detailId, setDetailId] = useState<string | null>(workId ?? null)
   const [tasteOpen, setTasteOpen] = useState(false)
+  const [paletteOpen, setPaletteOpen] = useState(false)
   const mainRef = useRef<HTMLElement | null>(null)
   const small = useMediaQuery('(max-width: 980px)')
   const compact = useMediaQuery('(max-width: 1520px)')
@@ -96,6 +97,12 @@ function DiscoverScreen({
   useEffect(() => {
     setSongs(catalogue.songs)
   }, [catalogue.songs, setSongs])
+
+  useSearchHotkeys(
+    () => setPaletteOpen(true),
+    () => setPaletteOpen(false),
+    paletteOpen,
+  )
 
   useTones(ranked)
   useShownCards(
@@ -385,28 +392,7 @@ function DiscoverScreen({
             </button>
           ))}
         </nav>
-        <label className="search">
-          <Icon name="magnifying-glass" />
-          <span className="hidden-text">Search</span>
-          <input
-            type="search"
-            placeholder={compact ? 'Search' : 'Name, city or style'}
-            autoComplete="off"
-            spellCheck={false}
-            value={query}
-            onChange={(event) => {
-              if (creatorId) goTab('For you')
-              setQuery(event.target.value)
-              window.scrollTo(0, 0)
-            }}
-            onKeyDown={(event) => {
-              if (event.key !== 'Escape' || !query) return
-              event.preventDefault()
-              setQuery('')
-              window.scrollTo(0, 0)
-            }}
-          />
-        </label>
+        <SearchField onOpen={() => setPaletteOpen(true)} />
         <button
           className="member"
           type="button"
@@ -453,6 +439,15 @@ function DiscoverScreen({
         onClose={() => setDetailId(null)}
         onCreator={openCreator}
         onWatch={respond}
+      />
+
+      <SearchPalette
+        open={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+        catalogue={catalogue}
+        onOpenCreator={(creator) => openCreator(creator.id)}
+        onOpenWork={(work) => openWork(work)}
+        onPlayWork={(song) => player.toggle(song)}
       />
 
       {tasteOpen ? (
