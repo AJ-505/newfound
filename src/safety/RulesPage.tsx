@@ -1,10 +1,12 @@
 import { useQuery } from 'convex/react'
 import { api } from '../../convex/_generated/api'
 import { GIFT_SHARE } from '#/gifts/copy'
+import { giftStatus } from '#/gifts/status'
 import { PageFrame } from '#/shell/PageFrame'
 
 export function RulesPage() {
-  const mode = useQuery(api.payments.openMode)
+  const options = useQuery(api.payments.giftOptions)
+  const status = giftStatus(options)
   return (
     <PageFrame>
       <article className="studio-card glass prose">
@@ -32,13 +34,7 @@ export function RulesPage() {
         </p>
 
         <h2>Payments</h2>
-        <p>
-          {mode === 'live'
-            ? 'Payments are live through Paystack.'
-            : mode === null
-              ? 'Payments are not open yet.'
-              : 'Payments are in test mode now. No real money moves.'}
-        </p>
+        <p>{status.line}</p>
 
         <h2 id="gifts">Gifts</h2>
         <p>
@@ -48,7 +44,9 @@ export function RulesPage() {
         </p>
         <p>
           A fan can send a cash gift from ₦500, or gift one of the creator's
-          works with a name, a greeting and a link to share.
+          works with a name, a greeting and a link to share. Card gifts are
+          charged in US dollars on Whop, from $1 to $66.66. Naira gifts use
+          Paystack.
         </p>
         <p>
           Newfound keeps {GIFT_SHARE.newfound}% of each gift and covers the
@@ -117,8 +115,12 @@ export function RulesPage() {
           <li>Convex stores the data and the files.</li>
           <li>Vercel sends the site to your browser.</li>
           <li>
-            Paystack takes the payments. It gets your email address and your
+            Paystack takes naira payments. It gets your email address and your
             card details.
+          </li>
+          <li>
+            Whop takes card gift payments in US dollars. It gets your email
+            address and your card details. Newfound never sees your card number.
           </li>
         </ul>
         <p>These companies can keep data outside your country.</p>

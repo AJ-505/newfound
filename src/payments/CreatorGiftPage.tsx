@@ -5,11 +5,12 @@ import { api } from '../../convex/_generated/api'
 import { cleanReferrer } from '../../convex/giftRules'
 import { FORM, GIFT_HOME } from '#/gifts/copy'
 import { GiftWall } from '#/gifts/GiftWall'
+import { giftStatus } from '#/gifts/status'
 import { errorText } from '#/shell/errors'
 import { PublicHeader } from '#/shell/PublicHeader'
 import { GiftLinkShare } from '#/share/GiftLinkShare'
 import { initialsOf } from '#/share/initials'
-import { GiftForm } from './GiftForm'
+import { GiftCheckout } from './GiftCheckout'
 
 function NotOpen() {
   return (
@@ -40,6 +41,7 @@ export function CreatorGiftPage({
   referrer?: string
 }) {
   const gift = useQuery(api.payments.giftCreator, { creatorId })
+  const options = useQuery(api.payments.giftOptions)
   const { isSignedIn } = useAuth()
   const { signIn, fetchStatus } = useSignIn()
   const [busy, setBusy] = useState(false)
@@ -78,6 +80,10 @@ export function CreatorGiftPage({
     return <div className="loading-screen">Loading…</div>
   }
   if (gift === null) return <NotOpen />
+  const open =
+    options !== undefined &&
+    (options.paystack !== null || options.whop !== null)
+  const status = giftStatus(options)
 
   return (
     <div className="listed-shell gift-shell">
@@ -101,24 +107,23 @@ export function CreatorGiftPage({
             </div>
           </div>
           <p className="listed-lead">{GIFT_HOME.pageLead(gift.name)}</p>
+          {options ? <p className="form-note">{status.line}</p> : null}
           {gift.thanksNote ? (
             <p className="gift-wall-note">
               {GIFT_HOME.thanks(gift.name)}: {gift.thanksNote}
             </p>
           ) : null}
           <div className="gift-flow">
-            {gift.mode === null ? (
+            {options === undefined ? (
+              <p className="studio-lead">Loading…</p>
+            ) : !open ? (
               <p className="test-note">{GIFT_HOME.closedGift}</p>
             ) : isSignedIn ? (
               <section
                 className="gift-form-panel"
                 aria-label={FORM.ctaHeading(gift.name)}
               >
-                <GiftForm
-                  creator={gift}
-                  test={gift.mode === 'test'}
-                  referrer={ref}
-                />
+                <GiftCheckout creator={gift} referrer={ref} options={options} />
               </section>
             ) : (
               <div className="gift-signin">
@@ -141,7 +146,7 @@ export function CreatorGiftPage({
             variant="page"
           />
         </article>
-        {gift.mode ? (
+        {open ? (
           <GiftWall
             key={gift.id}
             creator={{

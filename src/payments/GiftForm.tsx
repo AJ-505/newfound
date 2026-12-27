@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { useAction, useQuery } from 'convex/react'
+import { useAction } from 'convex/react'
 import { api } from '../../convex/_generated/api'
 import { FORM } from '#/gifts/copy'
+import { Choice } from './Choice'
 import { TestNote } from './TestNote'
 import { useCheckout } from './useCheckout'
 
@@ -13,27 +14,6 @@ export interface GiftTarget {
   id: string
   name: string
   works: ReadonlyArray<{ id: string; title: string }>
-}
-
-function Choice({
-  chosen,
-  text,
-  onChoose,
-}: {
-  chosen: boolean
-  text: string
-  onChoose: () => void
-}) {
-  return (
-    <button
-      className={chosen ? 'plain chosen' : 'plain'}
-      type="button"
-      aria-pressed={chosen}
-      onClick={onChoose}
-    >
-      {text}
-    </button>
-  )
 }
 
 export function GiftForm({
@@ -178,41 +158,5 @@ export function GiftForm({
         </button>
       </div>
     </form>
-  )
-}
-
-export function GiveGift({
-  creator,
-  openGift = false,
-}: {
-  creator: GiftTarget
-  openGift?: boolean
-}) {
-  const mode = useQuery(api.payments.openMode)
-  const [open, setOpen] = useState(openGift === true)
-  if (!mode) return null
-  if (!open) {
-    return (
-      <button
-        className="main-action give"
-        type="button"
-        aria-label={FORM.button}
-        onClick={() => setOpen(true)}
-      >
-        {FORM.button}
-      </button>
-    )
-  }
-  return (
-    <section className="studio-card glass give" aria-label={FORM.button}>
-      <GiftForm creator={creator} test={mode === 'test'} />
-      <button
-        className="plain studio-cancel"
-        type="button"
-        onClick={() => setOpen(false)}
-      >
-        Cancel
-      </button>
-    </section>
   )
 }

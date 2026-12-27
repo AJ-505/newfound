@@ -1,6 +1,7 @@
 import { useQuery } from 'convex/react'
 import { api } from '../../convex/_generated/api'
 import { GIFT_SHARE, STUDIO } from '#/gifts/copy'
+import { giftStatus } from '#/gifts/status'
 
 const day = (at: number) =>
   new Date(at).toLocaleDateString('en-GB', {
@@ -11,7 +12,9 @@ const day = (at: number) =>
 
 export function Earnings() {
   const earnings = useQuery(api.payments.earnings)
+  const options = useQuery(api.payments.giftOptions)
   if (!earnings) return null
+  const status = giftStatus(options)
   return (
     <section className="studio-card glass">
       <p className="studio-kicker">Gifts from people</p>
@@ -37,6 +40,7 @@ export function Earnings() {
       <p className="studio-lead">
         {earnings.test ? STUDIO.testNote : STUDIO.payoutNote}
       </p>
+      {options ? <p className="form-note">{status.line}</p> : null}
       {earnings.gifts.length === 0 ? (
         <p className="studio-empty">No gifts yet.</p>
       ) : (

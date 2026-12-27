@@ -18,13 +18,16 @@ const TITLES: Record<Payment['status'], string> = {
 
 function words(payment: Payment) {
   if (payment.status === 'started') {
+    if (payment.provider === 'whop') return PAID.whopStarted
     return 'If you paid, wait a minute and check again. If you closed Paystack, nothing was taken.'
   }
   if (payment.status === 'failed') {
     return 'Nothing was taken. You can go back and try again.'
   }
   if (payment.status === 'refunded') {
-    return `Paystack returned ${payment.amount} to you.`
+    return payment.provider === 'whop'
+      ? PAID.whopRefunded(payment.amount)
+      : PAID.paystackRefunded(payment.amount)
   }
   if (payment.kind === 'membership') {
     const term =
@@ -134,7 +137,13 @@ export function PaidPage({ reference }: { reference: string }) {
               </div>
             ) : null}
             {payment.status === 'started' ? again : null}
-            {payment.mode === 'test' ? <TestNote /> : null}
+            {payment.mode === 'test' ? (
+              payment.provider === 'whop' ? (
+                <p className="test-note">{PAID.whopTestNote}</p>
+              ) : (
+                <TestNote />
+              )
+            ) : null}
           </>
         )}
       </section>

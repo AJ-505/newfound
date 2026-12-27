@@ -3,14 +3,15 @@ import { useQuery } from 'convex/react'
 import { api } from '../../convex/_generated/api'
 import { cleanReferrer } from '../../convex/giftRules'
 import { GIFT_HOME } from '#/gifts/copy'
+import { giftStatus } from '#/gifts/status'
 import { PublicHeader } from '#/shell/PublicHeader'
 import { initialsOf } from '#/share/initials'
 import { giftPath } from '#/share/links'
-import { TestNote } from './TestNote'
 
 export function GiftLandingPage({ referrer }: { referrer?: string }) {
   const creators = useQuery(api.payments.giftCreators, {})
-  const mode = useQuery(api.payments.openMode)
+  const options = useQuery(api.payments.giftOptions)
+  const status = giftStatus(options)
   const [search, setSearch] = useState('')
   const ref = cleanReferrer(referrer)
   const term = search.trim().toLowerCase()
@@ -37,9 +38,9 @@ export function GiftLandingPage({ referrer }: { referrer?: string }) {
           <p className="studio-kicker">{GIFT_HOME.kicker}</p>
           <h1>{GIFT_HOME.title}</h1>
           <p className="listed-lead">{GIFT_HOME.lead}</p>
-          {mode === 'test' ? <TestNote /> : null}
-          {mode === null ? (
-            <p className="test-note">{GIFT_HOME.closedGift}</p>
+          {options ? <p className="test-note">{status.line}</p> : null}
+          {status.live ? (
+            <p className="form-note">{GIFT_HOME.liveNote}</p>
           ) : null}
         </section>
 

@@ -58,3 +58,5 @@ This repository is public. Do not write phone numbers, email addresses, password
 | [0033](0033-gift-moments.md) | Gift moments in the player | decided |
 | [0034](0034-sample-songs-real-cc.md) | Sample songs are real CC recordings with credit | decided |
 | [0035](0035-found-on-the-web.md) | Real creators who have not joined get a link-out "Found on the web" page | decided |
+| [0036](0036-gift-links-fan-landing-and-share.md) | Gift links, fan landing and one gift share setting | decided |
+| [0037](0037-whop-gift-rail.md) | Whop gift checkout and the TrustMRR rail | decided |

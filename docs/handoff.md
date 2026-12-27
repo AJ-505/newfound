@@ -29,7 +29,8 @@ Then run `pnpm dev`. Before you push, run `pnpm check`. A push to `main` deploys
 - Creator pages, the studio at `/studio`, and uploads.
 - Discover with a fair ranking: every new creator gets real listeners first, and nobody can pay to move up.
 - Search, circles, share cards and gift moments.
-- Gifts: a public fan landing page at `/gift`, a shareable creator gift link at `/gift/to/<creatorId>`, cash gifts and gifts of a work, a gift wall, and a studio ledger with the platform share and Paystack fee.
+- Gifts: a public fan landing page at `/gift`, a shareable creator gift link at `/gift/to/<creatorId>`, cash gifts and gifts of a work, a gift wall, and a studio ledger with the platform share and payment fee.
+- Whop is the live card gift rail in USD, with the signed `/whop` webhook settling gifts once. Paystack naira gifts stay in test mode until live keys are set. Read `docs/decisions/0037-whop-gift-rail.md`.
 - 12 real licensed African songs (CC licence, with credit).
 - Founding Premium checkout on Whop.
 - Share image and home screen install (web app manifest).
@@ -38,7 +39,7 @@ Then run `pnpm dev`. Before you push, run `pnpm check`. A push to `main` deploys
 
 1. "Found on the web" pages for real creators who have not joined. Read `docs/decisions/0035-found-on-the-web.md` first. Link out only. Never copy their songs or pictures.
 2. Official YouTube embeds, so top artists can play inside the app legally.
-3. Owner steps on Whop: webhook secret, plan id, and payout details.
+3. Owner steps on Whop: `WHOP_API_KEY`, `WHOP_ACCOUNT_ID`, `WHOP_GIFT_PRODUCT_ID`, `WHOP_WEBHOOK_SECRET`, `WHOP_FOUNDING_PLAN_ID` on Convex production. Webhook is `https://famous-elephant-913.convex.site/whop`. Connect the Whop account in TrustMRR and add the TrustMRR link on hackmas.dev.
 4. Owner steps on Paystack: business KYC, live secret key, `PAYMENTS_LIVE=yes` and the `/paystack` webhook on the Convex site address. Confirm `GIFT_COMMISSION_BPS` (see 0036).
 5. Launch film and the Whop cover images.
 

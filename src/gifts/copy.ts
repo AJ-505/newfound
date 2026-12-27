@@ -117,6 +117,20 @@ export const FORM = {
     `Your name will show on ${creator}'s page. Leave it off to give as A supporter.`,
   nameFieldLabel: 'Name on the wall',
   namePlaceholder: 'First name is fine',
+  providerLabel: 'How to pay',
+  whopChoice: 'Whop card in USD',
+  whopTestChoice: 'Whop sandbox in USD',
+  paystackChoice: (test: boolean) =>
+    test ? 'Paystack naira in test mode' : 'Paystack naira',
+  whopLead:
+    'Whop charges your card in US dollars. Newfound never sees your card.',
+  whopTestNote: 'Whop sandbox. No real money moves.',
+  whopAmountLabel: 'Amount in US dollars',
+  whopAmountHelper: (naira: string) => `About ${naira} at ₦1,500 for $1.`,
+  whopRange: (min: string, max: string) =>
+    `Give from ${min} to ${max} on Whop.`,
+  whopSubmit: 'Pay with Whop',
+  whopBusy: 'Opening Whop…',
 }
 
 export const SHARE = {
@@ -167,6 +181,9 @@ export const GIFT_HOME = {
   back: 'Send a gift to another creator',
   closedGift: 'Gifts are not open yet. Check back soon.',
   thanks: (creator: string) => `From ${creator}`,
+  liveNote:
+    'Card gifts are charged in US dollars on Whop. Newfound never sees your card.',
+  testNote: 'Payments are in test mode now. No real money moves.',
 }
 
 export const GIFT_PITCH = {
@@ -180,6 +197,8 @@ export const GIFT_PITCH = {
     'Open your studio, copy your gift link and share it with your fans.',
   ctaFan: 'Send a gift',
   ctaCreator: 'Get your gift link',
+  liveNote:
+    'Card gifts are live through Whop. Naira payments on Paystack stay in test mode until live.',
   testNote: 'Gifts are in test mode today. No real money moves yet.',
   closed: 'Gifts are not open yet.',
 }
@@ -206,6 +225,11 @@ export const PAID = {
   another: 'Send another gift',
   tryAgain: 'Try again',
   creatorPage: (creatorName: string) => `See ${creatorName}'s page`,
+  whopStarted:
+    'Whop is confirming your payment. Wait a moment and press Check again. If you closed Whop, nothing was taken.',
+  paystackRefunded: (amount: string) => `Paystack returned ${amount} to you.`,
+  whopRefunded: (amount: string) => `Whop returned ${amount} to you.`,
+  whopTestNote: 'Whop sandbox. No real money moves.',
 }
 
 export const SETTINGS = {

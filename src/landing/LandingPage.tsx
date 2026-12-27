@@ -7,6 +7,7 @@ import { api } from '../../convex/_generated/api'
 import { PREMIUM_MONTHLY, PREMIUM_YEARLY, showNaira } from '../../convex/money'
 import { SAMPLE_CREATORS } from '#/catalogue/catalogue'
 import { GIFT_PITCH, GIFT_SHARE } from '#/gifts/copy'
+import { giftStatus } from '#/gifts/status'
 import {
   FOUNDING_CARD_NOTE,
   FOUNDING_PRICE_TEXT,
@@ -171,7 +172,8 @@ function WorkCard({ work }: { work: ShownWork }) {
 
 export function LandingPage() {
   const router = useRouter()
-  const mode = useQuery(api.payments.openMode)
+  const options = useQuery(api.payments.giftOptions)
+  const status = giftStatus(options)
   const { signIn, fetchStatus } = useSignIn()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -371,12 +373,7 @@ export function LandingPage() {
               <Arrow />
             </a>
           </div>
-          {mode === 'test' ? (
-            <p className="landing-small">{GIFT_PITCH.testNote}</p>
-          ) : null}
-          {mode === null ? (
-            <p className="landing-small">{GIFT_PITCH.closed}</p>
-          ) : null}
+          {options ? <p className="landing-small">{status.line}</p> : null}
         </section>
 
         <section
