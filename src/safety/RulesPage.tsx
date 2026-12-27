@@ -1,6 +1,10 @@
+import { useQuery } from 'convex/react'
+import { api } from '../../convex/_generated/api'
+import { GIFT_SHARE } from '#/gifts/copy'
 import { PageFrame } from '#/shell/PageFrame'
 
 export function RulesPage() {
+  const mode = useQuery(api.payments.openMode)
   return (
     <PageFrame>
       <article className="studio-card glass prose">
@@ -29,12 +33,27 @@ export function RulesPage() {
 
         <h2>Payments</h2>
         <p>
-          Payments are in test mode now. No real money moves. We will change
-          this page before real payments open.
+          {mode === 'live'
+            ? 'Payments are live through Paystack.'
+            : mode === 'test'
+              ? 'Payments are in test mode now. No real money moves.'
+              : 'Payments are not open yet.'}
         </p>
 
         <h2 id="gifts">Gifts</h2>
-        <p>You can give a gift to a creator from their page at any time.</p>
+        <p>
+          You can give a gift to a creator from their page, or from their gift
+          link at <a href="/gift">/gift</a>. A creator can share one gift link
+          with their fans.
+        </p>
+        <p>
+          A fan can send a cash gift from ₦500, or gift one of the creator's
+          works with a name, a greeting and a link to share.
+        </p>
+        <p>
+          Newfound keeps {GIFT_SHARE.newfound}% of each gift and covers the
+          payment fee. The creator keeps {GIFT_SHARE.creator}%.
+        </p>
         <p>
           Newfound also asks at a few real moments, such as after you finish
           three works by one creator in a week. These suggestions follow hard
@@ -79,6 +98,10 @@ export function RulesPage() {
           <li>
             The name you choose to show next to a gift, and the thank-you note a
             creator writes.
+          </li>
+          <li>
+            The fan page tag on a gift link, if the link has one, so a creator
+            can see where a gift came from.
           </li>
         </ul>
         <p>

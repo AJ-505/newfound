@@ -1285,3 +1285,65 @@
 .landing-card-note {
   margin-top: 10px;
 }
+
+.landing-hero-upload {
+  margin: 14px 0 0;
+  font-size: 14px;
+}
+.landing .landing-hero-upload a {
+  color: var(--gold);
+  text-decoration: underline;
+  text-decoration-color: rgb(226 197 136 / 0.5);
+  text-underline-offset: 4px;
+}
+.landing-gifts {
+  margin-top: 64px;
+}
+.landing-gift-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin-top: 22px;
+}
+.landing-gift-card {
+  padding: 24px 22px;
+  border-radius: 22px;
+}
+.landing-gift-card-creator {
+  border-color: rgb(226 197 136 / 0.34);
+}
+.landing-gift-card h3 {
+  margin: 0 0 10px;
+  color: var(--gold);
+  font: 700 20px/1.15 var(--display);
+  font-stretch: 100%;
+  letter-spacing: -0.01em;
+}
+.landing-gift-card p {
+  margin: 0 0 8px;
+  color: var(--soft);
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+.landing-gift-card p:last-child {
+  margin-bottom: 0;
+}
+.landing-gift-actions {
+  margin-top: 20px;
+}
+@media (min-width: 900px) {
+  .landing-gifts {
+    margin-top: 84px;
+  }
+  .landing-gift-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 28px;
+  }
+  .landing-gift-card {
+    padding: 30px 28px;
+  }
+  .landing-gift-actions {
+    margin-top: 24px;
+  }
+}

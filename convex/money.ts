@@ -22,6 +22,10 @@ export function creatorShareOf(
   return amount - commissionOf(amount, basisPoints)
 }
 
+export function commissionPercent(basisPoints: Kobo = GIFT_COMMISSION_BPS) {
+  return Number(basisPoints) / 100
+}
+
 export function parseKobo(value: unknown): Kobo | null {
   const digits = String(value)
   return /^\d{1,15}$/.test(digits) ? BigInt(digits) : null

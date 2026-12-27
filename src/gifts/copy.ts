@@ -1,4 +1,13 @@
 import type { MomentId } from '../../convex/giftRules'
+import { commissionPercent } from '../../convex/money'
+
+const NEWFOUND_PERCENT = commissionPercent()
+const CREATOR_PERCENT = 100 - NEWFOUND_PERCENT
+
+export const GIFT_SHARE = {
+  newfound: NEWFOUND_PERCENT,
+  creator: CREATOR_PERCENT,
+}
 
 const KICKERS: Record<MomentId, Record<number, string>> = {
   RITUAL: { 3: 'Three full listens', 6: 'Six full listens' },
@@ -92,14 +101,87 @@ export function cardBody(
 
 export const FORM = {
   button: 'Give a gift',
+  ctaKicker: 'Send a gift',
+  ctaHeading: (creator: string) => `Send ${creator} a gift`,
+  ctaLead:
+    'Send a cash gift from ₦500, or gift one of their works with a greeting.',
+  cashChoice: 'Cash gift',
+  workChoice: 'Gift a work',
   tipLead: (creator: string) => `Say thank you to ${creator} with a gift.`,
   personalLead: (creator: string) =>
     `Pay for a work by ${creator} and send it with a greeting. You get a link to share.`,
+  share: (creator: string) =>
+    `Newfound keeps ${NEWFOUND_PERCENT}% and covers the payment fee. ${creator} keeps ${CREATOR_PERCENT}%.`,
   nameLabel: 'Show my name next to this gift',
   nameHelper: (creator: string) =>
     `Your name will show on ${creator}'s page. Leave it off to give as A supporter.`,
   nameFieldLabel: 'Name on the wall',
   namePlaceholder: 'First name is fine',
+}
+
+export const SHARE = {
+  studioKicker: 'Your gift link',
+  studioTitle: 'Get gifts from your fans',
+  studioLead:
+    'Share this link on your social pages and fan groups. Fans can send you a cash gift or gift one of your works.',
+  pageKicker: 'Share the gift link',
+  pageLead: (creator: string) =>
+    `Share this link with friends who want to send ${creator} a gift.`,
+  copy: 'Copy link',
+  copied: 'Copied',
+  copyFailed: 'Select the link and copy it',
+  whatsapp: 'Share on WhatsApp',
+  creatorMessage: (url: string) =>
+    `Guys, if you want to send me a gift, use this link: ${url}`,
+  fanMessage: (creator: string, url: string) =>
+    `Send a gift to ${creator} on Newfound: ${url}`,
+}
+
+export const GIFT_HOME = {
+  kicker: 'Gifts on Newfound',
+  title: 'Send a gift to a creator you love.',
+  lead: 'Send a cash gift from ₦500, or gift one of their works with a greeting and a shareable link. Creators share one gift link with their fans.',
+  cashTitle: 'Cash gift',
+  cashBody: 'Send money to a creator to say thank you for their work.',
+  workTitle: 'Gift a work',
+  workBody:
+    'Pay for one work and send it with a name, a greeting and a private link.',
+  creatorTitle: 'For creators',
+  creatorBody: `Make your page, copy your gift link and share it with your fans. You keep ${CREATOR_PERCENT}% of each gift.`,
+  chooseTitle: 'Choose a creator',
+  choosePlaceholder: 'Search by name, place or style',
+  chooseEmpty: 'No creator pages to gift yet.',
+  chooseNoMatch: 'No creator matches that search.',
+  creatorNote: 'Are you a creator? Open your studio to get your gift link.',
+  openStudio: 'Get your gift link',
+  openNewfound: 'Open Newfound',
+  pageKicker: 'Send a gift',
+  pageLead: (creator: string) =>
+    `Send ${creator} a cash gift from ₦500, or gift one of their works with a greeting.`,
+  signInLead: (creator: string) =>
+    `Sign in with Google to send ${creator} a gift.`,
+  signIn: 'Sign in with Google to continue',
+  signingIn: 'Opening Google…',
+  notOpen: 'This gift page is not open.',
+  notOpenLead: 'The page may be closed, or the creator removed it.',
+  back: 'Send a gift to another creator',
+  closedGift: 'Gifts are not open yet. Check back soon.',
+  thanks: (creator: string) => `From ${creator}`,
+}
+
+export const GIFT_PITCH = {
+  title: 'Send a gift to a creator you love.',
+  lead: `Fans can send a cash gift or gift a work. Creators share one gift link with their fans, and keep ${CREATOR_PERCENT}% of each gift.`,
+  fanTitle: 'For fans',
+  fanCash: 'Cash gift: send from ₦500 to say thank you.',
+  fanWork: 'Gift a work: pay for one work and send it with a greeting.',
+  creatorTitle: 'For creators',
+  creatorBody:
+    'Open your studio, copy your gift link and share it with your fans.',
+  ctaFan: 'Send a gift',
+  ctaCreator: 'Get your gift link',
+  testNote: 'Gifts are in test mode today. No real money moves yet.',
+  closed: 'Gifts are not open yet.',
 }
 
 export const WALL = {
@@ -121,6 +203,9 @@ export const PAID = {
   words: (amount: string, creatorName: string) =>
     `You gave ${amount} to ${creatorName}.`,
   thanks: (creatorName: string, note: string) => `From ${creatorName}: ${note}`,
+  another: 'Send another gift',
+  tryAgain: 'Try again',
+  creatorPage: (creatorName: string) => `See ${creatorName}'s page`,
 }
 
 export const SETTINGS = {
@@ -143,12 +228,22 @@ export const STUDIO = {
   noteHelper: 'This shows on your page and on the thank-you page after a gift.',
   ledgerHelper:
     'Only names that people chose to show appear here. Other gifts show as A supporter.',
+  keepLead: (creatorPercent: number, newfoundPercent: number) =>
+    `You keep ${creatorPercent}% of each gift. Newfound keeps ${newfoundPercent}% and covers the payment fee.`,
+  testNote: 'These are test payments. They are not real money.',
+  payoutNote: 'Payouts are not open yet. This ledger records your share.',
+  summaryGross: 'Gifts received',
+  summaryCommission: (percent: number) => `Newfound share (${percent}%)`,
+  summaryFee: 'Payment fee (paid by Newfound)',
+  via: (referrer: string) => ` · from ${referrer}`,
 }
 
 export const RULES_GIFTS = {
   heading: 'Gifts',
   lines: [
-    'You can give a gift to a creator from their page at any time.',
+    'You can give a gift to a creator from their page, or from their gift link at /gift. A creator can share one gift link with their fans.',
+    'A fan can send a cash gift from ₦500, or gift one of the creator works with a name, a greeting and a link to share.',
+    `Newfound keeps ${NEWFOUND_PERCENT}% of each gift and covers the payment fee. The creator keeps ${CREATOR_PERCENT}%.`,
     'Newfound also asks at a few real moments, such as after you finish three works by one creator in a week. These suggestions follow hard limits:',
     'At most two suggestions a week.',
     'Never more than one a day.',

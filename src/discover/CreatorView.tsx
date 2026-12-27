@@ -2,9 +2,11 @@ import { isSong } from '#/catalogue/catalogue'
 import type { Creator, Song } from '#/catalogue/catalogue'
 import { CirclePanel } from '#/circle/CirclePanel'
 import { CreatorLinks } from './CreatorLinks'
+import { FORM } from '#/gifts/copy'
 import { GiftWall } from '#/gifts/GiftWall'
 import { GiveGift } from '#/payments/GiftForm'
 import { Report } from '#/safety/Report'
+import { GiftLinkShare } from '#/share/GiftLinkShare'
 import { kindLine } from './present'
 import { PieceRows, SongCard } from './WorkCards'
 import type { CardActions } from './WorkCards'
@@ -41,11 +43,24 @@ export function CreatorView({
       <p className="creator-about">{creator.about}</p>
       <CreatorLinks links={creator.links ?? []} />
       {creator.sample ? null : (
-        <GiveGift
-          key={`${creator.id}-${openGift ? 'open' : 'closed'}`}
-          creator={creator}
-          openGift={openGift}
-        />
+        <section
+          className="gift-cta glass"
+          aria-label={FORM.ctaHeading(creator.name)}
+        >
+          <p className="studio-kicker">{FORM.ctaKicker}</p>
+          <h2>{FORM.ctaHeading(creator.name)}</h2>
+          <p className="studio-lead">{FORM.ctaLead}</p>
+          <GiveGift
+            key={`${creator.id}-${openGift ? 'open' : 'closed'}`}
+            creator={creator}
+            openGift={openGift}
+          />
+          <GiftLinkShare
+            creatorId={creator.id}
+            creatorName={creator.name}
+            variant="page"
+          />
+        </section>
       )}
       {creator.sample ? null : (
         <GiftWall key={`wall-${creator.id}`} creator={creator} />

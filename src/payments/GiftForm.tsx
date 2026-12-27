@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { useAction, useQuery } from 'convex/react'
 import { api } from '../../convex/_generated/api'
-import type { Creator } from '#/catalogue/catalogue'
 import { FORM } from '#/gifts/copy'
 import { TestNote } from './TestNote'
 import { useCheckout } from './useCheckout'
@@ -9,6 +8,12 @@ import { useCheckout } from './useCheckout'
 const AMOUNTS = ['500', '1,000', '2,000']
 
 type Kind = 'tip' | 'personal'
+
+export interface GiftTarget {
+  id: string
+  name: string
+  works: ReadonlyArray<{ id: string; title: string }>
+}
 
 function Choice({
   chosen,
@@ -31,7 +36,15 @@ function Choice({
   )
 }
 
-function Form({ creator, test }: { creator: Creator; test: boolean }) {
+export function GiftForm({
+  creator,
+  test,
+  referrer,
+}: {
+  creator: GiftTarget
+  test: boolean
+  referrer?: string
+}) {
   const startGift = useAction(api.payments.startGift)
   const [kind, setKind] = useState<Kind>('tip')
   const [amount, setAmount] = useState('1,000')
@@ -40,14 +53,16 @@ function Form({ creator, test }: { creator: Creator; test: boolean }) {
   const [greeting, setGreeting] = useState('')
   const [showName, setShowName] = useState(false)
   const [wallName, setWallName] = useState('')
-  const personal = kind === 'personal'
+  const personal = kind === 'personal' && creator.works.length > 0
+  const canGiftWork = creator.works.length > 0
   const { busy, error, pay } = useCheckout(() =>
     startGift({
       creatorId: creator.id,
-      kind,
+      kind: personal ? 'personal' : 'tip',
       amount,
       ...(personal ? { workId, forName, greeting } : {}),
       ...(showName ? { publicName: wallName } : {}),
+      ...(referrer ? { referrer } : {}),
     }),
   )
 
@@ -59,18 +74,20 @@ function Form({ creator, test }: { creator: Creator; test: boolean }) {
         void pay()
       }}
     >
-      <div className="choices">
-        <Choice
-          chosen={!personal}
-          text={`For ${creator.name}`}
-          onChoose={() => setKind('tip')}
-        />
-        <Choice
-          chosen={personal}
-          text="For somebody else"
-          onChoose={() => setKind('personal')}
-        />
-      </div>
+      {canGiftWork ? (
+        <div className="choices">
+          <Choice
+            chosen={!personal}
+            text={FORM.cashChoice}
+            onChoose={() => setKind('tip')}
+          />
+          <Choice
+            chosen={personal}
+            text={FORM.workChoice}
+            onChoose={() => setKind('personal')}
+          />
+        </div>
+      ) : null}
       <p className="studio-lead">
         {personal
           ? FORM.personalLead(creator.name)
@@ -152,6 +169,7 @@ function Form({ creator, test }: { creator: Creator; test: boolean }) {
           />
         </label>
       ) : null}
+      <p className="form-note">{FORM.share(creator.name)}</p>
       {test ? <TestNote /> : null}
       {error ? <p className="form-error">{error}</p> : null}
       <div className="actions">
@@ -167,7 +185,7 @@ export function GiveGift({
   creator,
   openGift = false,
 }: {
-  creator: Creator
+  creator: GiftTarget
   openGift?: boolean
 }) {
   const mode = useQuery(api.payments.openMode)
@@ -187,7 +205,7 @@ export function GiveGift({
   }
   return (
     <section className="studio-card glass give" aria-label={FORM.button}>
-      <Form creator={creator} test={mode === 'test'} />
+      <GiftForm creator={creator} test={mode === 'test'} />
       <button
         className="plain studio-cancel"
         type="button"

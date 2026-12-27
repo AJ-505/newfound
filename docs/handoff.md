@@ -29,6 +29,7 @@ Then run `pnpm dev`. Before you push, run `pnpm check`. A push to `main` deploys
 - Creator pages, the studio at `/studio`, and uploads.
 - Discover with a fair ranking: every new creator gets real listeners first, and nobody can pay to move up.
 - Search, circles, share cards and gift moments.
+- Gifts: a public fan landing page at `/gift`, a shareable creator gift link at `/gift/to/<creatorId>`, cash gifts and gifts of a work, a gift wall, and a studio ledger with the platform share and Paystack fee.
 - 12 real licensed African songs (CC licence, with credit).
 - Founding Premium checkout on Whop.
 - Share image and home screen install (web app manifest).
@@ -38,7 +39,8 @@ Then run `pnpm dev`. Before you push, run `pnpm check`. A push to `main` deploys
 1. "Found on the web" pages for real creators who have not joined. Read `docs/decisions/0035-found-on-the-web.md` first. Link out only. Never copy their songs or pictures.
 2. Official YouTube embeds, so top artists can play inside the app legally.
 3. Owner steps on Whop: webhook secret, plan id, and payout details.
-4. Launch film and the Whop cover images.
+4. Owner steps on Paystack: business KYC, live secret key, `PAYMENTS_LIVE=yes` and the `/paystack` webhook on the Convex site address. Confirm `GIFT_COMMISSION_BPS` (see 0036).
+5. Launch film and the Whop cover images.
 
 ## 5. Where to read more
 

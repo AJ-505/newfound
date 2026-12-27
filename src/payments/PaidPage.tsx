@@ -107,6 +107,32 @@ export function PaidPage({ reference }: { reference: string }) {
               </p>
             ) : null}
             {payment.giftCode ? <GiftLink code={payment.giftCode} /> : null}
+            {payment.creatorId &&
+            (payment.kind === 'tip' || payment.kind === 'personal') ? (
+              <div className="paid-actions">
+                {payment.status === 'paid' ? (
+                  <a
+                    className="main-action"
+                    href={`/gift/to/${encodeURIComponent(payment.creatorId)}`}
+                  >
+                    {PAID.another}
+                  </a>
+                ) : payment.status === 'failed' ? (
+                  <a
+                    className="main-action"
+                    href={`/gift/to/${encodeURIComponent(payment.creatorId)}`}
+                  >
+                    {PAID.tryAgain}
+                  </a>
+                ) : null}
+                <a
+                  className="plain"
+                  href={`/creator/${encodeURIComponent(payment.creatorId)}`}
+                >
+                  {PAID.creatorPage(payment.creatorName ?? 'the creator')}
+                </a>
+              </div>
+            ) : null}
             {payment.status === 'started' ? again : null}
             {payment.mode === 'test' ? <TestNote /> : null}
           </>

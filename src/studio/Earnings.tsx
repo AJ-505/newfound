@@ -1,6 +1,6 @@
 import { useQuery } from 'convex/react'
 import { api } from '../../convex/_generated/api'
-import { STUDIO } from '#/gifts/copy'
+import { GIFT_SHARE, STUDIO } from '#/gifts/copy'
 
 const day = (at: number) =>
   new Date(at).toLocaleDateString('en-GB', {
@@ -15,12 +15,27 @@ export function Earnings() {
   return (
     <section className="studio-card glass">
       <p className="studio-kicker">Gifts from people</p>
-      <h2>{earnings.total}</h2>
+      <h2>{earnings.creatorShare}</h2>
+      <p className="studio-lead">
+        {STUDIO.keepLead(GIFT_SHARE.creator, GIFT_SHARE.newfound)}
+      </p>
+      <dl className="earnings-summary">
+        <div>
+          <dt>{STUDIO.summaryGross}</dt>
+          <dd>{earnings.gross}</dd>
+        </div>
+        <div>
+          <dt>{STUDIO.summaryCommission(GIFT_SHARE.newfound)}</dt>
+          <dd>{earnings.commission}</dd>
+        </div>
+        <div>
+          <dt>{STUDIO.summaryFee}</dt>
+          <dd>{earnings.fee}</dd>
+        </div>
+      </dl>
       <p className="studio-lead">{STUDIO.ledgerHelper}</p>
       <p className="studio-lead">
-        {earnings.test
-          ? 'These are test payments. They are not real money.'
-          : 'This is before the Paystack fee and the share for Newfound. We will tell you the share before we pay you.'}
+        {earnings.test ? STUDIO.testNote : STUDIO.payoutNote}
       </p>
       {earnings.gifts.length === 0 ? (
         <p className="studio-empty">No gifts yet.</p>
@@ -32,6 +47,7 @@ export function Earnings() {
                 {gift.name ?? 'A supporter'} ·{' '}
                 {gift.kind === 'personal' ? 'Personal gift' : 'Gift'} ·{' '}
                 {day(gift.at)}
+                {gift.referrer ? STUDIO.via(gift.referrer) : ''}
               </span>
               <span>
                 {gift.amount}

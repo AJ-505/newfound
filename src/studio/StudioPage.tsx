@@ -8,6 +8,7 @@ import { CreatorCard } from './CreatorCard'
 import { Earnings } from './Earnings'
 import { InviteCreator } from './InviteCreator'
 import { ProfileForm } from './ProfileForm'
+import { GiftLinkShare } from '#/share/GiftLinkShare'
 import type { Studio } from './studio'
 
 function StudioBody({
@@ -32,6 +33,11 @@ function StudioBody({
   return (
     <>
       <CreatorCard creator={creator} works={works} seenBy={seenBy} />
+      <GiftLinkShare
+        creatorId={creator.id}
+        creatorName={creator.name}
+        variant="studio"
+      />
       <AddWork key={creator.medium} creator={creator} />
       <Earnings />
       <CircleStudio key={creator.id} creator={creator} works={works} />

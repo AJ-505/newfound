@@ -2,8 +2,11 @@ import { useState } from 'react'
 import { useRouter } from '@tanstack/react-router'
 import { useSignIn } from '@clerk/tanstack-react-start'
 import { isClerkAPIResponseError } from '@clerk/tanstack-react-start/errors'
+import { useQuery } from 'convex/react'
+import { api } from '../../convex/_generated/api'
 import { PREMIUM_MONTHLY, PREMIUM_YEARLY, showNaira } from '../../convex/money'
 import { SAMPLE_CREATORS } from '#/catalogue/catalogue'
+import { GIFT_PITCH, GIFT_SHARE } from '#/gifts/copy'
 import {
   FOUNDING_CARD_NOTE,
   FOUNDING_PRICE_TEXT,
@@ -168,6 +171,7 @@ function WorkCard({ work }: { work: ShownWork }) {
 
 export function LandingPage() {
   const router = useRouter()
+  const mode = useQuery(api.payments.openMode)
   const { signIn, fetchStatus } = useSignIn()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -223,7 +227,8 @@ export function LandingPage() {
           <span className="word">Newfound</span>
         </a>
         <nav className="landing-links" aria-label="Page">
-          <a href="#sound">Fresh on Newfound</a>
+          <a href="#gifts">Gifts</a>
+          <a href="#sound">Fresh</a>
           <a href="#how">How it works</a>
           <a href="#creators">For creators</a>
           <a href="#premium">Premium</a>
@@ -258,22 +263,26 @@ export function LandingPage() {
             <p className="landing-promise">
               <strong>The home of new African music and art.</strong> Hear new
               music, see new drawings, paintings, photography, film and fashion.
-              Streaming free.
+              Streaming free. Send a cash gift or gift a work to the creator you
+              love.
             </p>
             <div className="landing-actions">
+              <a className="main-action landing-primary" href="/gift">
+                {GIFT_PITCH.ctaFan}
+                <Arrow />
+              </a>
               <button
-                className="main-action landing-primary"
+                className="landing-secondary"
                 type="button"
                 onClick={() => void start()}
                 disabled={signingIn}
               >
                 {listenLabel}
-                <Arrow />
               </button>
-              <a className="landing-secondary" href="/studio">
-                I make art: upload
-              </a>
             </div>
+            <p className="landing-hero-upload">
+              <a href="/studio">I make art: upload your work</a>
+            </p>
             <p className="landing-proof">
               Every new creator meets 100 real listeners first. Nobody can pay
               to move up.
@@ -281,6 +290,7 @@ export function LandingPage() {
             <ul className="landing-chips" aria-label="Good to know">
               <li>Free to listen, short ads from Newfound</li>
               <li>Premium: {showNaira(PREMIUM_MONTHLY)} a month, no ads</li>
+              <li>Cash gifts and gifts of a work</li>
               <li>No paid places</li>
             </ul>
           </div>
@@ -323,6 +333,50 @@ export function LandingPage() {
               </span>
             </div>
           </div>
+        </section>
+
+        <section
+          className="landing-wrap landing-gifts"
+          id="gifts"
+          aria-labelledby="gifts-title"
+        >
+          <div className="landing-head">
+            <h2 className="landing-h2" id="gifts-title">
+              {GIFT_PITCH.title}
+            </h2>
+            <p className="landing-lead">{GIFT_PITCH.lead}</p>
+          </div>
+          <div className="landing-gift-grid">
+            <article className="landing-gift-card glass">
+              <h3>{GIFT_PITCH.fanTitle}</h3>
+              <p>{GIFT_PITCH.fanCash}</p>
+              <p>{GIFT_PITCH.fanWork}</p>
+            </article>
+            <article className="landing-gift-card landing-gift-card-creator glass">
+              <h3>{GIFT_PITCH.creatorTitle}</h3>
+              <p>{GIFT_PITCH.creatorBody}</p>
+              <p>
+                You keep {GIFT_SHARE.creator}% of each gift. Newfound keeps{' '}
+                {GIFT_SHARE.newfound}% and covers the payment fee.
+              </p>
+            </article>
+          </div>
+          <div className="landing-actions landing-gift-actions">
+            <a className="main-action landing-primary" href="/gift">
+              {GIFT_PITCH.ctaFan}
+              <Arrow />
+            </a>
+            <a className="landing-secondary" href="/studio">
+              {GIFT_PITCH.ctaCreator}
+              <Arrow />
+            </a>
+          </div>
+          {mode === 'test' ? (
+            <p className="landing-small">{GIFT_PITCH.testNote}</p>
+          ) : null}
+          {mode === null ? (
+            <p className="landing-small">{GIFT_PITCH.closed}</p>
+          ) : null}
         </section>
 
         <section
@@ -487,6 +541,16 @@ export function LandingPage() {
                     </p>
                   </div>
                 </li>
+                <li>
+                  <span>04</span>
+                  <div>
+                    <h4>Share your gift link.</h4>
+                    <p>
+                      Copy your link in the studio. Fans can send a cash gift or
+                      gift a work, and you keep {GIFT_SHARE.creator}%.
+                    </p>
+                  </div>
+                </li>
               </ol>
               <a
                 className="landing-secondary landing-creator-cta"
@@ -603,6 +667,7 @@ export function LandingPage() {
           </div>
           <div className="landing-footer-col">
             <p className="landing-footer-title">Explore</p>
+            <a href="/gift">Send a gift</a>
             <a href="#sound">Fresh on Newfound</a>
             <a href="#how">How it works</a>
             <a href="#premium">Premium</a>

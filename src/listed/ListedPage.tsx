@@ -3,6 +3,7 @@ import { useAuth, useSignIn } from '@clerk/tanstack-react-start'
 import { useMutation, useQuery } from 'convex/react'
 import { api } from '../../convex/_generated/api'
 import { errorText } from '#/shell/errors'
+import { initialsOf } from '#/share/initials'
 import { ListedVideos } from './ListedVideos'
 
 const FIELD: Record<string, string> = {
@@ -17,12 +18,6 @@ const FIELD: Record<string, string> = {
   drawing: 'Drawing',
   film: 'Film',
   other: 'Art',
-}
-
-export function initialsOf(name: string) {
-  const parts = name.trim().split(/\s+/).filter(Boolean)
-  const letters = parts.slice(0, 2).map((part) => part[0]?.toUpperCase() ?? '')
-  return letters.join('') || 'N'
 }
 
 function linkLabel(url: string) {

@@ -1,4 +1,5 @@
 import { PREMIUM_MONTHLY, showNaira } from '../../convex/money'
+import { GIFT_PITCH } from '#/gifts/copy'
 
 export function HomeHero({
   onListen,
@@ -16,10 +17,14 @@ export function HomeHero({
       <p className="hero-lead">
         Hear the next sound and see the next name before everyone else. Listen
         free with short ads, or go Premium for {showNaira(PREMIUM_MONTHLY)} a
-        month and hear no ads.
+        month and hear no ads. Send a cash gift or gift a work to a creator you
+        love.
       </p>
       <div className="hero-actions">
-        <button className="main-action" type="button" onClick={onListen}>
+        <a className="main-action hero-gift" href="/gift">
+          {GIFT_PITCH.ctaFan}
+        </a>
+        <button className="plain hero-listen" type="button" onClick={onListen}>
           Listen free
         </button>
         <button

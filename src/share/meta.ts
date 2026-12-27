@@ -1,7 +1,7 @@
 import { SAMPLE_CREATORS } from '#/catalogue/catalogue'
 import { PREMIUM_MONTHLY, showNaira } from '../../convex/money'
+import { SITE_URL } from './links'
 
-const SITE_URL = 'https://newfound-app.vercel.app'
 const DEFAULT_IMAGE = `${SITE_URL}/og/default.png`
 const DEFAULT_TITLE = 'Newfound: New African Music and Art, Found First'
 const DEFAULT_DESCRIPTION = `Hear new African music and see new art before everyone else. Free with short ads, or Premium for ${showNaira(PREMIUM_MONTHLY)} a month. Every new creator meets 100 listeners first.`
@@ -99,6 +99,40 @@ const workCard = (data: {
   }
 }
 
+const giftCard = (data: {
+  id: string
+  name: string
+  image: string | null
+  width?: number | null
+  height?: number | null
+}): ShareCard => {
+  const hasImage = data.image !== null
+  return {
+    title: `Send a gift to ${data.name} · Newfound`,
+    description: `Send ${data.name} a cash gift or gift one of their works on Newfound.`,
+    image: hasImage && data.image ? absolute(data.image) : DEFAULT_IMAGE,
+    imageWidth: hasImage && data.width ? data.width : DEFAULT_WIDTH,
+    imageHeight: hasImage && data.height ? data.height : DEFAULT_HEIGHT,
+    imageAlt: `Send a gift to ${data.name} on Newfound`,
+    url: `${SITE_URL}/gift/to/${encodeURIComponent(data.id)}`,
+    type: 'profile',
+  }
+}
+
+export function defaultGiftCard(): ShareCard {
+  return {
+    title: 'Send a gift to an African creator · Newfound',
+    description:
+      'Send a cash gift or gift a work to a favourite African creator. Creators share one gift link with their fans on Newfound.',
+    image: DEFAULT_IMAGE,
+    imageWidth: DEFAULT_WIDTH,
+    imageHeight: DEFAULT_HEIGHT,
+    imageAlt: 'Send a gift to a creator on Newfound',
+    url: `${SITE_URL}/gift`,
+    type: 'website',
+  }
+}
+
 async function queryConvex<T>(path: string, args: object): Promise<T | null> {
   const url = import.meta.env.VITE_CONVEX_URL as string | undefined
   if (!url) return null
@@ -148,6 +182,18 @@ export async function loadCreatorCard(id: string): Promise<ShareCard> {
     })
   }
   return defaultCard()
+}
+
+export async function loadGiftCard(id: string): Promise<ShareCard> {
+  const remote = await queryConvex<{
+    id: string
+    name: string
+    image: string | null
+    width: number | null
+    height: number | null
+  }>('share:creator', { id })
+  if (!remote) return defaultGiftCard()
+  return giftCard(remote)
 }
 
 export async function loadWorkCard(id: string): Promise<ShareCard> {

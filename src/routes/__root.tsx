@@ -16,7 +16,7 @@ import extraCss from '#/styles/extra.css?url'
 import landingCss from '#/styles/landing.css?url'
 import type { ConvexReactClient } from 'convex/react'
 
-const PUBLIC_PATHS = new Set(['/sso-callback', '/rules', '/removal'])
+const PUBLIC_PATHS = new Set(['/sso-callback', '/rules', '/removal', '/gift'])
 
 interface RouterContext {
   convexClient: ConvexReactClient

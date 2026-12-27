@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react'
 import { useQuery } from 'convex/react'
 import { api } from '../../convex/_generated/api'
-import type { Creator } from '#/catalogue/catalogue'
 import { WALL } from './copy'
 import { activeGiftLine } from './rules'
 
-export function GiftWall({ creator }: { creator: Creator }) {
+export function GiftWall({
+  creator,
+}: {
+  creator: { id: string; name: string; thanksNote?: string | null }
+}) {
   const wall = useQuery(api.gifts.recent, { creatorId: creator.id })
   const viewer = useQuery(api.discover.viewer)
   const [now, setNow] = useState(0)
@@ -19,7 +22,7 @@ export function GiftWall({ creator }: { creator: Creator }) {
     creator.id,
     now || wall.recent[0]?.at || 0,
   )
-  const note = creator.thanksNote
+  const note = creator.thanksNote ?? undefined
   return (
     <section className="gift-wall glass" aria-label={WALL.header(creator.name)}>
       <h2>{WALL.header(creator.name)}</h2>

@@ -1,6 +1,6 @@
 import { usePaginatedQuery } from 'convex/react'
 import { api } from '../../convex/_generated/api'
-import { initialsOf } from './ListedPage'
+import { initialsOf } from '#/share/initials'
 
 const FIELD: Record<string, string> = {
   music: 'Music',

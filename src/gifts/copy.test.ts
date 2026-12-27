@@ -1,5 +1,17 @@
 import { describe, expect, test } from 'vitest'
-import { CARD, FORM, PAID, TOASTS, WALL, cardBody, cardKicker } from './copy'
+import {
+  CARD,
+  FORM,
+  GIFT_HOME,
+  GIFT_PITCH,
+  PAID,
+  SHARE,
+  STUDIO,
+  TOASTS,
+  WALL,
+  cardBody,
+  cardKicker,
+} from './copy'
 
 const BANNED =
   /\b(tip|tips|donate|donation|help|please|support|last chance|only today|hurry|spray|abeg)\b/i
@@ -40,5 +52,19 @@ describe('gift copy', () => {
     expect(FORM.tipLead('Ada')).toBe('Say thank you to Ada with a gift.')
     expect(FORM.tipLead('Ada')).not.toContain('money')
     expect(PAID.words('₦1,000', 'Ada')).toBe('You gave ₦1,000 to Ada.')
+  })
+
+  test('gift link, landing and studio copy stay plain and show the share', () => {
+    const text = JSON.stringify({ FORM, SHARE, GIFT_HOME, GIFT_PITCH, STUDIO })
+    expect(text).not.toContain('\u2014')
+    expect(text).not.toMatch(BANNED)
+    expect(FORM.share('Ada')).toBe(
+      'Newfound keeps 20% and covers the payment fee. Ada keeps 80%.',
+    )
+    expect(SHARE.creatorMessage('https://newfound.app/gift/to/a')).toContain(
+      'https://newfound.app/gift/to/a',
+    )
+    expect(GIFT_HOME.creatorBody).toContain('80%')
+    expect(GIFT_PITCH.lead).toContain('80%')
   })
 })
