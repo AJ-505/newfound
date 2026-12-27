@@ -1,8 +1,36 @@
 import { v } from 'convex/values'
 import { internalMutation } from './_generated/server'
 import { PREMIUM_YEAR_TIME } from './membership'
-import { koboFromUsdCents, parseKobo } from './money'
+import { giftShares, koboFromUsdCents, parseKobo } from './money'
 import { field, textField } from './paystack'
+
+export function whopGiftMode() {
+  return (process.env.WHOP_API_URL ?? '').includes('sandbox') ? 'test' : 'live'
+}
+
+export function whopGiftSetup() {
+  return {
+    apiKey: Boolean(process.env.WHOP_API_KEY),
+    accountId: Boolean(process.env.WHOP_ACCOUNT_ID),
+    productId: Boolean(process.env.WHOP_GIFT_PRODUCT_ID),
+    webhookSecret: Boolean(process.env.WHOP_WEBHOOK_SECRET),
+  }
+}
+
+export function whopGiftConfig() {
+  const apiKey = process.env.WHOP_API_KEY ?? ''
+  const accountId = process.env.WHOP_ACCOUNT_ID ?? ''
+  const productId = process.env.WHOP_GIFT_PRODUCT_ID ?? ''
+  const webhookSecret = process.env.WHOP_WEBHOOK_SECRET ?? ''
+  if (!apiKey || !accountId || !productId || !webhookSecret) return null
+  return {
+    apiKey,
+    accountId,
+    productId,
+    webhookSecret,
+    mode: whopGiftMode() as 'test' | 'live',
+  }
+}
 
 const DAY = 24 * 60 * 60 * 1000
 const MAX_SKEW_SECONDS = 300
@@ -87,6 +115,7 @@ export const whopEvent = v.object({
   membershipId: v.union(v.string(), v.null()),
   userId: v.union(v.string(), v.null()),
   planId: v.union(v.string(), v.null()),
+  giftReference: v.union(v.string(), v.null()),
   status: v.union(v.string(), v.null()),
   amountKobo: v.int64(),
   feeKobo: v.int64(),
@@ -99,6 +128,7 @@ export type WhopEvent = {
   membershipId: string | null
   userId: string | null
   planId: string | null
+  giftReference: string | null
   status: string | null
   amountKobo: bigint
   feeKobo: bigint
@@ -139,6 +169,16 @@ export function normalizeWhopEvent(
     textField(membershipObject, 'plan_id') ??
     textField(membershipObject, 'variant_id') ??
     textField(membership, 'plan_id')
+  const metadataKind =
+    textField(data, 'metadata', 'kind') ??
+    textField(membershipObject, 'metadata', 'kind') ??
+    textField(membership, 'metadata', 'kind')
+  const metadataReference =
+    textField(data, 'metadata', 'reference') ??
+    textField(membershipObject, 'metadata', 'reference') ??
+    textField(membership, 'metadata', 'reference')
+  const giftReference =
+    metadataKind === 'gift' && metadataReference ? metadataReference : null
   const paymentId = isPaymentEvent
     ? (textField(data, 'id') ?? textField(data, 'payment_id'))
     : null
@@ -171,6 +211,7 @@ export function normalizeWhopEvent(
     membershipId,
     userId,
     planId,
+    giftReference,
     status,
     amountKobo,
     feeKobo,
@@ -190,6 +231,53 @@ const STATUS_MAP: Record<string, 'active' | 'failing' | 'stopping' | 'ended'> =
     expired: 'ended',
     ended: 'ended',
   }
+
+export const applyGiftEvent = internalMutation({
+  args: whopEvent.fields,
+  handler: async (ctx, args) => {
+    if (!args.giftReference) return { handled: false }
+    const payment = await ctx.db
+      .query('payments')
+      .withIndex('by_reference', (q) =>
+        q.eq('reference', args.giftReference ?? ''),
+      )
+      .unique()
+    if (
+      !payment ||
+      payment.provider !== 'whop' ||
+      (payment.kind !== 'tip' && payment.kind !== 'personal')
+    ) {
+      return { handled: false }
+    }
+    if (args.event === 'payment.failed') {
+      if (payment.status === 'started') {
+        await ctx.db.patch(payment._id, { status: 'failed' })
+      }
+      return { handled: true }
+    }
+    if (args.event !== 'payment.succeeded') return { handled: false }
+    if (payment.status === 'paid' || payment.status === 'refunded') {
+      return { handled: true, duplicate: true }
+    }
+    if (payment.status !== 'started' || !args.paymentId) {
+      return { handled: false }
+    }
+    if (args.amountKobo !== payment.amount) {
+      console.error('gift payment does not match', args.giftReference)
+      return { handled: false }
+    }
+    const shares = giftShares(payment.amount)
+    await ctx.db.patch(payment._id, {
+      status: 'paid',
+      fee: args.feeKobo,
+      paidAt: args.paidAt,
+      whopPaymentId: args.paymentId,
+      commission: shares.commission,
+      creatorShare: shares.creatorShare,
+    })
+    return { handled: true }
+  },
+})
 
 export const applyEvent = internalMutation({
   args: whopEvent.fields,

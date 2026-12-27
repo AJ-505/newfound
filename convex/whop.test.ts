@@ -1,12 +1,14 @@
 import { convexTest } from 'convex-test'
 import type { TestConvex } from 'convex-test'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
-import { api } from './_generated/api'
+import { api, internal } from './_generated/api'
 import schema from './schema'
 
 const modules = import.meta.glob(['./**/*.ts', '!./**/*.test.ts'])
 const SECRET = 'ws_test_only_for_this_test'
 const PLAN = 'plan_test_founding'
+const PRODUCT = 'prod_test_gifts'
+const giver = { subject: 'giver', email: 'giver@example.com' }
 type Tester = TestConvex<typeof schema>
 
 async function sign(id: string, timestamp: string, body: string) {
@@ -91,6 +93,7 @@ beforeEach(() => {
   vi.stubEnv('WHOP_FOUNDING_PLAN_ID', PLAN)
   vi.stubEnv('WHOP_ACCOUNT_ID', 'biz_test')
   vi.stubEnv('WHOP_API_KEY', 'api_test')
+  vi.stubEnv('WHOP_GIFT_PRODUCT_ID', PRODUCT)
 })
 afterEach(() => {
   vi.unstubAllEnvs()
@@ -224,5 +227,275 @@ describe('Whop webhook', () => {
     })
     expect(await memberships(t)).toHaveLength(0)
     expect(await payments(t)).toHaveLength(0)
+  })
+})
+
+async function creatorPage(t: Tester) {
+  const { id } = await t
+    .withIdentity({ subject: 'maker' })
+    .mutation(api.studio.createCreator, {
+      name: 'Test maker',
+      place: 'Enugu',
+      medium: 'drawings',
+      genre: 'ink',
+      mood: 'warm',
+      about: 'Test profile only.',
+      declare: true,
+    })
+  await t.run((ctx) =>
+    ctx.db.insert('works', {
+      id: 'work-one',
+      creatorId: id,
+      ownerId: 'maker',
+      title: 'First drawing',
+      kind: 'picture',
+      declaredOwner: true,
+      createdAt: 1,
+    }),
+  )
+  return id
+}
+
+const giftPaid = (reference: string, amount = 500, fee = 44) => ({
+  type: 'payment.succeeded',
+  data: {
+    id: 'pay_gift_one',
+    plan_id: 'plan_inline_gift',
+    status: 'succeeded',
+    amount,
+    fee,
+    paid_at: '2026-12-27T01:00:00.000Z',
+    metadata: { kind: 'gift', reference },
+  },
+})
+
+describe('Whop gift checkout', () => {
+  test('a fan gets a Whop checkout and the row records creator, amount and referrer', async () => {
+    const t = convexTest(schema, modules)
+    vi.stubEnv('PAYSTACK_SECRET_KEY', 'sk_test_only_for_this_test')
+    const creatorId = await creatorPage(t)
+    const sent: { url: string; init: RequestInit }[] = []
+    vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+      sent.push({ url, init })
+      return Response.json({
+        id: 'ch_gift',
+        purchase_url: 'https://whop.com/checkout/ch_gift',
+      })
+    })
+    const result = await t
+      .withIdentity(giver)
+      .action(api.payments.startWhopGift, {
+        creatorId,
+        kind: 'tip',
+        amount: '5',
+        referrer: 'Fan_Page',
+      })
+    expect(result).toEqual({ url: 'https://whop.com/checkout/ch_gift' })
+    expect(sent).toHaveLength(1)
+    const { url, init } = sent[0]!
+    expect(url).toBe('https://api.whop.com/api/v1/checkout_configurations')
+    expect(init.method).toBe('POST')
+    const headers = init.headers as Record<string, string>
+    expect(headers.authorization).toBe('Bearer api_test')
+    expect(headers['Api-Version-Date']).toBe('2026-12-23')
+    const body = JSON.parse(String(init.body))
+    expect(body).toMatchObject({
+      account_id: 'biz_test',
+      metadata: { kind: 'gift', creatorId },
+      variant: {
+        product_id: PRODUCT,
+        billing_type: 'one_time',
+        initial_price: 5,
+        currency: 'usd',
+        title: 'Gift to Test maker',
+        visibility: 'hidden',
+      },
+    })
+    expect(body.metadata.reference).toMatch(/^whopgift-/)
+    expect(body.redirect_url).toBe(
+      `https://newfound-app.vercel.app/paid?reference=${encodeURIComponent(body.metadata.reference)}`,
+    )
+    const rows = await payments(t)
+    expect(rows).toHaveLength(1)
+    expect(rows[0]).toMatchObject({
+      reference: body.metadata.reference,
+      kind: 'tip',
+      status: 'started',
+      mode: 'live',
+      provider: 'whop',
+      usdCents: 500n,
+      amount: 750_000n,
+      creatorId,
+      userId: 'giver',
+      referrer: 'fan_page',
+    })
+  })
+
+  test('sandbox URL records a test gift and bad amounts are refused', async () => {
+    vi.stubEnv('WHOP_API_URL', 'https://sandbox-api.whop.com/api/v1')
+    const t = convexTest(schema, modules)
+    const creatorId = await creatorPage(t)
+    const sent: string[] = []
+    vi.stubGlobal('fetch', async (url: string) => {
+      sent.push(url)
+      return Response.json({ purchase_url: 'https://sandbox.whop.com/ch' })
+    })
+    const result = await t
+      .withIdentity(giver)
+      .action(api.payments.startWhopGift, {
+        creatorId,
+        kind: 'tip',
+        amount: '2',
+      })
+    expect(result).toEqual({ url: 'https://sandbox.whop.com/ch' })
+    expect(sent[0]).toBe(
+      'https://sandbox-api.whop.com/api/v1/checkout_configurations',
+    )
+    expect((await payments(t))[0]).toMatchObject({
+      mode: 'test',
+      usdCents: 200n,
+      amount: 300_000n,
+    })
+    for (const [amount, message] of [
+      ['0.5', 'at least $1'],
+      ['66.67', 'at most $66.66'],
+      ['free', 'Write the amount'],
+    ]) {
+      await expect(
+        t.mutation(internal.payments.openWhopGift, {
+          userId: 'giver',
+          creatorId,
+          kind: 'tip',
+          amount: amount ?? '',
+        }),
+      ).rejects.toThrow(message ?? '')
+    }
+    await expect(
+      t.mutation(internal.payments.openWhopGift, {
+        userId: 'maker',
+        creatorId,
+        kind: 'tip',
+        amount: '5',
+      }),
+    ).rejects.toThrow('yourself')
+  })
+
+  test('a refused Whop checkout is saved as failed', async () => {
+    const t = convexTest(schema, modules)
+    const creatorId = await creatorPage(t)
+    vi.stubGlobal('fetch', async () =>
+      Response.json({ message: 'bad product' }, { status: 400 }),
+    )
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    await expect(
+      t.withIdentity(giver).action(api.payments.startWhopGift, {
+        creatorId,
+        kind: 'tip',
+        amount: '5',
+      }),
+    ).rejects.toThrow('Whop did not open')
+    expect((await payments(t))[0]?.status).toBe('failed')
+  })
+
+  test('a signed payment.succeeded settles one gift with shares and no Premium', async () => {
+    const t = convexTest(schema, modules)
+    const creatorId = await creatorPage(t)
+    const opened = await t.mutation(internal.payments.openWhopGift, {
+      userId: 'giver',
+      creatorId,
+      kind: 'tip',
+      amount: '5',
+      referrer: 'fan_page',
+    })
+    const paid = giftPaid(opened.reference)
+    expect(await deliver(t, paid, { id: 'msg_g1' })).toBe(200)
+    expect(await deliver(t, paid, { id: 'msg_g1' })).toBe(200)
+    expect(await deliver(t, paid, { id: 'msg_g2' })).toBe(200)
+    const rows = await payments(t)
+    expect(rows).toHaveLength(1)
+    expect(rows[0]).toMatchObject({
+      reference: opened.reference,
+      status: 'paid',
+      mode: 'live',
+      provider: 'whop',
+      whopPaymentId: 'pay_gift_one',
+      amount: 750_000n,
+      fee: 66_000n,
+      commission: 150_000n,
+      creatorShare: 600_000n,
+      referrer: 'fan_page',
+    })
+    expect(rows[0]?.paidAt).toBe(Date.parse('2026-12-27T01:00:00.000Z'))
+    expect(await memberships(t)).toHaveLength(0)
+    expect(
+      await t
+        .withIdentity({ subject: 'giver' })
+        .query(api.membership.premium, {}),
+    ).toBe(false)
+    expect(await t.query(api.gifts.recent, { creatorId })).toMatchObject({
+      count: 1,
+    })
+    const ledger = await t
+      .withIdentity({ subject: 'maker' })
+      .query(api.payments.earnings, {})
+    expect(ledger).toMatchObject({
+      test: false,
+      total: '₦7,500',
+      gross: '₦7,500',
+      commission: '₦1,500',
+      creatorShare: '₦6,000',
+      fee: '₦660',
+    })
+    expect(ledger?.gifts[0]).toMatchObject({
+      kind: 'tip',
+      referrer: 'fan_page',
+      amount: '₦7,500',
+    })
+  })
+
+  test('wrong amount and failed payment do not create earnings', async () => {
+    const t = convexTest(schema, modules)
+    const creatorId = await creatorPage(t)
+    const opened = await t.mutation(internal.payments.openWhopGift, {
+      userId: 'giver',
+      creatorId,
+      kind: 'tip',
+      amount: '5',
+    })
+    await deliver(t, giftPaid(opened.reference, 100))
+    expect((await payments(t))[0]?.status).toBe('started')
+    await deliver(t, {
+      type: 'payment.failed',
+      data: {
+        id: 'pay_gift_one',
+        status: 'failed',
+        metadata: { kind: 'gift', reference: opened.reference },
+      },
+    })
+    expect((await payments(t))[0]?.status).toBe('failed')
+    const ledger = await t
+      .withIdentity({ subject: 'maker' })
+      .query(api.payments.earnings, {})
+    expect(ledger?.total).toBe('₦0')
+  })
+
+  test('gift options show Whop readiness without values', async () => {
+    const t = convexTest(schema, modules)
+    vi.stubEnv('PAYSTACK_SECRET_KEY', 'sk_test_only_for_this_test')
+    expect(await t.query(api.payments.giftOptions, {})).toEqual({
+      paystack: 'test',
+      whop: { mode: 'live', minCents: '100', maxCents: '6666' },
+      whopSetup: {
+        apiKey: true,
+        accountId: true,
+        productId: true,
+        webhookSecret: true,
+      },
+    })
+    vi.stubEnv('WHOP_GIFT_PRODUCT_ID', '')
+    expect(await t.query(api.payments.giftOptions, {})).toMatchObject({
+      whop: null,
+      whopSetup: { productId: false },
+    })
   })
 })

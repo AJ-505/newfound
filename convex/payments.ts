@@ -16,14 +16,18 @@ import { LIMITS, MAX_STARTED_PAYMENTS } from './limits'
 import { presentWork } from './media'
 import { extendMembership, PREMIUM_YEAR_TIME, renewalOwner } from './membership'
 import {
-  commissionOf,
-  creatorShareOf,
+  giftShares,
+  koboFromUsdCents,
   LARGEST_GIFT,
   PREMIUM_MONTHLY,
   PREMIUM_YEARLY,
   SMALLEST_GIFT,
   parseNaira,
+  parseUsdCents,
   showNaira,
+  showUsd,
+  WHOP_GIFT_MAX_CENTS,
+  WHOP_GIFT_MIN_CENTS,
 } from './money'
 import {
   callPaystack,
@@ -32,7 +36,12 @@ import {
   requirePaymentMode,
   textField,
 } from './paystack'
-import { checkoutUrl } from './provider'
+import {
+  checkoutUrl,
+  createWhopGiftCheckout,
+  giftLedgerMode,
+} from './provider'
+import { whopGiftConfig, whopGiftSetup } from './whop'
 import { extendCircleMembership } from './circle'
 import { giftKind, paymentMode as modeField, premiumTerm } from './schema'
 import type { paymentStatus } from './schema'
@@ -49,6 +58,24 @@ const paymentOf = (ctx: QueryCtx | MutationCtx, reference: string) =>
     .unique()
 
 export const openMode = query({ args: {}, handler: () => paymentMode() })
+
+export const giftOptions = query({
+  args: {},
+  handler: () => {
+    const config = whopGiftConfig()
+    return {
+      paystack: paymentMode(),
+      whop: config
+        ? {
+            mode: config.mode,
+            minCents: WHOP_GIFT_MIN_CENTS.toString(),
+            maxCents: WHOP_GIFT_MAX_CENTS.toString(),
+          }
+        : null,
+      whopSetup: whopGiftSetup(),
+    }
+  },
+})
 
 async function refuseManyStarts(ctx: MutationCtx, userId: string) {
   const latest = await ctx.db
@@ -92,6 +119,79 @@ async function visibleWork(ctx: QueryCtx | MutationCtx, id: string) {
   return work && work.hiddenAt === undefined ? work : null
 }
 
+type GiftInput = {
+  userId: string
+  creatorId: string
+  kind: 'tip' | 'personal'
+  workId?: string
+  forName?: string
+  greeting?: string
+  publicName?: string
+  referrer?: string
+}
+
+type GiftDetails = {
+  creator: Doc<'creators'>
+  publicName: string | undefined
+  referrer: string | undefined
+  workId: string | null
+  forName: string | undefined
+  greeting: string | undefined
+}
+
+async function giftDetails(
+  ctx: MutationCtx,
+  gift: GiftInput,
+): Promise<GiftDetails> {
+  const creator = await visibleCreator(ctx, gift.creatorId)
+  if (!creator) throw new ConvexError('This creator page is not open')
+  if (creator.ownerId === gift.userId) {
+    throw new ConvexError('You cannot give a gift to yourself')
+  }
+  await refuseManyStarts(ctx, gift.userId)
+  let publicName: string | undefined
+  if (gift.publicName !== undefined && gift.publicName.trim()) {
+    const clean = cleanPublicName(gift.publicName)
+    if (!clean) {
+      throw new ConvexError('Write a name of 2 to 24 letters for the wall')
+    }
+    publicName = clean
+  }
+  const referrer = cleanReferrer(gift.referrer)
+  if (gift.kind === 'tip') {
+    return {
+      creator,
+      publicName,
+      referrer,
+      workId: null,
+      forName: undefined,
+      greeting: undefined,
+    }
+  }
+  const work = await visibleWork(ctx, gift.workId ?? '')
+  if (!work || work.creatorId !== creator.id) {
+    throw new ConvexError('Choose a work for the gift')
+  }
+  return {
+    creator,
+    publicName,
+    referrer,
+    workId: work.id,
+    forName: requireText(gift.forName ?? '', 'name', LIMITS.forName),
+    greeting: optionalText(gift.greeting, LIMITS.greeting),
+  }
+}
+
+function giftWorkFields(details: GiftDetails) {
+  if (!details.workId) return {}
+  return {
+    workId: details.workId,
+    forName: details.forName,
+    greeting: details.greeting,
+    giftCode: crypto.randomUUID(),
+  }
+}
+
 export const openGift = internalMutation({
   args: {
     userId: v.string(),
@@ -107,50 +207,76 @@ export const openGift = internalMutation({
   handler: async (ctx, gift) => {
     const mode = requirePaymentMode()
     const amount = giftAmount(gift.amount)
-    const creator = await visibleCreator(ctx, gift.creatorId)
-    if (!creator) throw new ConvexError('This creator page is not open')
-    if (creator.ownerId === gift.userId) {
-      throw new ConvexError('You cannot give a gift to yourself')
-    }
-    await refuseManyStarts(ctx, gift.userId)
-    let publicName: string | undefined
-    if (gift.publicName !== undefined && gift.publicName.trim()) {
-      const clean = cleanPublicName(gift.publicName)
-      if (!clean) {
-        throw new ConvexError('Write a name of 2 to 24 letters for the wall')
-      }
-      publicName = clean
-    }
-    const referrer = cleanReferrer(gift.referrer)
-
-    const row = {
-      reference: `gift-${crypto.randomUUID()}`,
+    const details = await giftDetails(ctx, gift)
+    const reference = `gift-${crypto.randomUUID()}`
+    await ctx.db.insert('payments', {
+      reference,
       kind: gift.kind,
-      status: 'started' as const,
+      status: 'started',
       mode,
       userId: gift.userId,
-      creatorId: creator.id,
+      creatorId: details.creator.id,
       amount,
-      publicName,
-      ...(referrer ? { referrer } : {}),
+      publicName: details.publicName,
+      ...(details.referrer ? { referrer: details.referrer } : {}),
+      ...giftWorkFields(details),
       createdAt: Date.now(),
-    }
-    if (gift.kind === 'tip') {
-      await ctx.db.insert('payments', row)
-      return { reference: row.reference, amount }
-    }
-    const work = await visibleWork(ctx, gift.workId ?? '')
-    if (!work || work.creatorId !== creator.id) {
-      throw new ConvexError('Choose a work for the gift')
-    }
-    await ctx.db.insert('payments', {
-      ...row,
-      workId: work.id,
-      forName: requireText(gift.forName ?? '', 'name', LIMITS.forName),
-      greeting: optionalText(gift.greeting, LIMITS.greeting),
-      giftCode: crypto.randomUUID(),
     })
-    return { reference: row.reference, amount }
+    return { reference, amount }
+  },
+})
+
+export const openWhopGift = internalMutation({
+  args: {
+    userId: v.string(),
+    creatorId: v.string(),
+    kind: giftKind,
+    amount: v.string(),
+    workId: v.optional(v.string()),
+    forName: v.optional(v.string()),
+    greeting: v.optional(v.string()),
+    publicName: v.optional(v.string()),
+    referrer: v.optional(v.string()),
+  },
+  handler: async (ctx, gift) => {
+    const config = whopGiftConfig()
+    if (!config) throw new ConvexError('Whop gifts are not open yet')
+    const cents = parseUsdCents(gift.amount)
+    if (cents === null) throw new ConvexError('Write the amount as a number')
+    if (cents < WHOP_GIFT_MIN_CENTS) {
+      throw new ConvexError(`Give at least ${showUsd(WHOP_GIFT_MIN_CENTS)}`)
+    }
+    if (cents > WHOP_GIFT_MAX_CENTS) {
+      throw new ConvexError(`Give at most ${showUsd(WHOP_GIFT_MAX_CENTS)}`)
+    }
+    const amount = koboFromUsdCents(cents)
+    if (amount < SMALLEST_GIFT || amount > LARGEST_GIFT) {
+      throw new ConvexError(
+        `Give between ${showNaira(SMALLEST_GIFT)} and ${showNaira(LARGEST_GIFT)}`,
+      )
+    }
+    const details = await giftDetails(ctx, gift)
+    const reference = `whopgift-${crypto.randomUUID()}`
+    await ctx.db.insert('payments', {
+      reference,
+      kind: gift.kind,
+      status: 'started',
+      mode: config.mode,
+      provider: 'whop',
+      usdCents: cents,
+      userId: gift.userId,
+      creatorId: details.creator.id,
+      amount,
+      publicName: details.publicName,
+      ...(details.referrer ? { referrer: details.referrer } : {}),
+      ...giftWorkFields(details),
+      createdAt: Date.now(),
+    })
+    return {
+      reference,
+      cents,
+      creatorName: details.creator.name,
+    }
   },
 })
 
@@ -250,6 +376,40 @@ export const startGift = action({
   },
 })
 
+export const startWhopGift = action({
+  args: {
+    creatorId: v.string(),
+    kind: giftKind,
+    amount: v.string(),
+    workId: v.optional(v.string()),
+    forName: v.optional(v.string()),
+    greeting: v.optional(v.string()),
+    publicName: v.optional(v.string()),
+    referrer: v.optional(v.string()),
+  },
+  handler: async (ctx, gift): Promise<Checkout> => {
+    const { userId } = await requirePayer(ctx)
+    const opened = await ctx.runMutation(internal.payments.openWhopGift, {
+      ...gift,
+      userId,
+    })
+    try {
+      const url = await createWhopGiftCheckout({
+        reference: opened.reference,
+        creatorId: gift.creatorId,
+        creatorName: opened.creatorName,
+        cents: opened.cents,
+      })
+      return { url }
+    } catch (caught) {
+      await ctx.runMutation(internal.payments.fail, {
+        reference: opened.reference,
+      })
+      throw caught
+    }
+  },
+})
+
 export const startMembership = action({
   args: { term: premiumTerm },
   handler: async (ctx, { term }): Promise<Checkout> => {
@@ -330,16 +490,16 @@ export const settle = internalMutation({
       console.error('payment does not match', charge.reference)
       return payment.status
     }
-    const gift = payment.kind === 'tip' || payment.kind === 'personal'
+    const shares =
+      payment.kind === 'tip' || payment.kind === 'personal'
+        ? giftShares(payment.amount)
+        : null
     await ctx.db.patch(payment._id, {
       status: 'paid',
       fee: charge.fee,
       paidAt: charge.paidAt,
-      ...(gift
-        ? {
-            commission: commissionOf(payment.amount),
-            creatorShare: creatorShareOf(payment.amount),
-          }
+      ...(shares
+        ? { commission: shares.commission, creatorShare: shares.creatorShare }
         : {}),
     })
     if (payment.kind === 'membership') {
@@ -365,16 +525,16 @@ export const recordRefund = internalMutation({
     const before = payment.refunded ?? 0n
     const refunded = amount > before ? amount : before
     const whole = refunded >= payment.amount
-    const gift = payment.kind === 'tip' || payment.kind === 'personal'
     const kept = payment.amount - refunded
+    const shares =
+      payment.kind === 'tip' || payment.kind === 'personal'
+        ? giftShares(kept)
+        : null
     await ctx.db.patch(payment._id, {
       refunded,
       status: whole ? 'refunded' : payment.status,
-      ...(gift
-        ? {
-            commission: commissionOf(kept),
-            creatorShare: creatorShareOf(kept),
-          }
+      ...(shares
+        ? { commission: shares.commission, creatorShare: shares.creatorShare }
         : {}),
     })
   },
@@ -401,6 +561,7 @@ export const ownPayment = internalQuery({
       term: payment.term ?? null,
       status: payment.status,
       mode: payment.mode,
+      provider: payment.provider ?? 'paystack',
       amount: showNaira(payment.amount),
       creatorId: creator?.id ?? null,
       creatorName: creator?.name ?? null,
@@ -415,6 +576,7 @@ type OwnPayment = {
   term: Doc<'payments'>['term'] | null
   status: PaymentStatus
   mode: Doc<'payments'>['mode']
+  provider: 'paystack' | 'whop'
   amount: string
   creatorId: string | null
   creatorName: string | null
@@ -430,6 +592,7 @@ export const confirm = action({
     const mine = { reference, userId: identity.subject }
     const known = await ctx.runQuery(internal.payments.ownPayment, mine)
     if (known?.status !== 'started') return known
+    if (known.provider === 'whop') return known
     const data = await callPaystack(
       `/transaction/verify/${encodeURIComponent(reference)}`,
     )
@@ -473,7 +636,7 @@ export const earnings = query({
   args: {},
   handler: async (ctx) => {
     const userId = await currentUserId(ctx)
-    const mode = paymentMode()
+    const mode = giftLedgerMode()
     if (!userId || !mode) return null
     const creator = await ctx.db
       .query('creators')
@@ -492,7 +655,7 @@ export const earnings = query({
     )
     const kept = (gift: Doc<'payments'>) => gift.amount - (gift.refunded ?? 0n)
     const commissionFor = (gift: Doc<'payments'>) =>
-      gift.commission ?? commissionOf(kept(gift))
+      gift.commission ?? giftShares(kept(gift)).commission
     const shareFor = (gift: Doc<'payments'>) =>
       gift.creatorShare ?? kept(gift) - commissionFor(gift)
     const gross = gifts.reduce((sum, gift) => sum + kept(gift), 0n)

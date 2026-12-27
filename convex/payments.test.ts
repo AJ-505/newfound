@@ -6,9 +6,13 @@ import {
   commissionOf,
   creatorShareOf,
   GIFT_COMMISSION_BPS,
+  giftShares,
   parseKobo,
   parseNaira,
+  parseUsdCents,
   showNaira,
+  showUsd,
+  usdPrice,
 } from './money'
 import schema from './schema'
 
@@ -116,6 +120,19 @@ test('money has one parser and keeps kobo', () => {
   expect(parseKobo(12.5)).toBeNull()
   expect(showNaira(150_050n)).toBe('₦1,500.50')
   expect(showNaira(100_000n)).toBe('₦1,000')
+  expect(parseUsdCents('5')).toBe(500n)
+  expect(parseUsdCents('$66.66')).toBe(6_666n)
+  expect(parseUsdCents('5.5')).toBe(550n)
+  for (const wrong of ['', '-1', '1.234', 'abc', '1000']) {
+    expect(parseUsdCents(wrong)).toBeNull()
+  }
+  expect(showUsd(500n)).toBe('$5')
+  expect(showUsd(555n)).toBe('$5.55')
+  expect(usdPrice(500n)).toBe(5)
+  expect(giftShares(100_000n)).toEqual({
+    commission: 20_000n,
+    creatorShare: 80_000n,
+  })
 })
 
 describe('Paystack messages', () => {

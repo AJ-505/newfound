@@ -106,6 +106,10 @@ http.route({
     }
     const event = normalizeWhopEvent(payload)
     if (!event) return new Response('ok')
+    if (event.giftReference) {
+      await ctx.runMutation(internal.whop.applyGiftEvent, event)
+      return new Response('ok')
+    }
     const plan = process.env.WHOP_FOUNDING_PLAN_ID ?? ''
     if (plan && event.planId !== plan) return new Response('ok')
     await ctx.runMutation(internal.whop.applyEvent, event)

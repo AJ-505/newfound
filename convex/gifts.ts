@@ -2,14 +2,14 @@ import { v } from 'convex/values'
 import { mutation, query } from './_generated/server'
 import { GIFT_RULES } from './giftRules'
 import { requireUserId } from './lib'
-import { paymentMode } from './paystack'
+import { giftLedgerMode } from './provider'
 
 const EMPTY_WALL = { count: 0, first: null, recent: [] }
 
 export const recent = query({
   args: { creatorId: v.string() },
   handler: async (ctx, { creatorId }) => {
-    const mode = paymentMode()
+    const mode = giftLedgerMode()
     if (!mode) return EMPTY_WALL
     const creator = await ctx.db
       .query('creators')
