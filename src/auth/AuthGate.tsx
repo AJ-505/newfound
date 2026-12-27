@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
 import { useClerk } from '@clerk/tanstack-react-start'
+import { useRouterState } from '@tanstack/react-router'
 import { Authenticated, AuthLoading, Unauthenticated } from 'convex/react'
+import { LandingPage } from '#/landing/LandingPage'
 import { LoginScreen } from './LoginScreen'
 
 function SignInUnavailable() {
@@ -23,6 +25,9 @@ function SignInUnavailable() {
 
 export function AuthGate({ children }: { children: ReactNode }) {
   const { status } = useClerk()
+  const onHome = useRouterState({
+    select: (state) => state.location.pathname === '/',
+  })
   if (status === 'error') return <SignInUnavailable />
   return (
     <>
@@ -30,7 +35,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
         <div className="loading-screen">Loading…</div>
       </AuthLoading>
       <Unauthenticated>
-        <LoginScreen />
+        {onHome ? <LandingPage /> : <LoginScreen />}
       </Unauthenticated>
       <Authenticated>{children}</Authenticated>
     </>

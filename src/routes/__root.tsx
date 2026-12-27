@@ -12,6 +12,7 @@ import { PlayerProvider } from '#/player/PlayerProvider'
 import symbols from '#/shell/symbols.html?raw'
 import appCss from '#/styles/app.css?url'
 import extraCss from '#/styles/extra.css?url'
+import landingCss from '#/styles/landing.css?url'
 import type { ConvexReactClient } from 'convex/react'
 
 const PUBLIC_PATHS = new Set(['/sso-callback', '/rules', '/removal'])
@@ -43,6 +44,14 @@ export const Route = createRootRouteWithContext<RouterContext>()({
     links: [
       { rel: 'stylesheet', href: appCss },
       { rel: 'stylesheet', href: extraCss },
+      {
+        rel: 'preload',
+        href: '/fonts/bricolage-grotesque.woff2',
+        as: 'font',
+        type: 'font/woff2',
+        crossOrigin: 'anonymous',
+      },
+      { rel: 'stylesheet', href: landingCss },
       {
         rel: 'icon',
         type: 'image/svg+xml',

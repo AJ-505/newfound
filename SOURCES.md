@@ -102,6 +102,7 @@ Replace these sample pictures with work from real creators before the product op
 
 | File | Font | Source | Licence |
 | --- | --- | --- | --- |
+| `fonts/bricolage-grotesque.woff2` | Bricolage Grotesque, variable, Latin subset | Google Fonts, https://github.com/ateliertriay/bricolage | SIL Open Font License 1.1, text in `public/licences/bricolage-grotesque-OFL.txt` |
 | `fonts/inter-tight.woff2` | Inter Tight, subset | Google Fonts, https://github.com/rsms/inter-tight | SIL Open Font License 1.1, text in `public/licences/inter-tight-OFL.txt` |
 | `fonts/noto-serif-display.woff2` | Noto Serif Display, subset | Google Fonts | SIL Open Font License 1.1, text in `public/licences/noto-serif-display-OFL.txt` |
 | `fonts/noto-serif-display-italic.woff2` | Noto Serif Display Italic, subset | Google Fonts | SIL Open Font License 1.1, text in `public/licences/noto-serif-display-OFL.txt` |

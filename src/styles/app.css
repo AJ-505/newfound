@@ -1,6 +1,5 @@
-@font-face { font-family: "Noto Serif Display"; src: url(/fonts/noto-serif-display.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62.5% 100%; font-style: normal; font-display: block; }
-@font-face { font-family: "Noto Serif Display"; src: url(/fonts/noto-serif-display-italic.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62.5% 100%; font-style: italic; font-display: block; }
-@font-face { font-family: "Inter Tight"; src: url(/fonts/inter-tight.woff2) format("woff2"); font-weight: 100 900; font-display: block; }
+@font-face { font-family: "Bricolage Grotesque"; src: url(/fonts/bricolage-grotesque.woff2) format("woff2"); font-weight: 200 800; font-stretch: 75% 100%; font-style: normal; font-display: swap; }
+@font-face { font-family: "Inter Tight"; src: url(/fonts/inter-tight.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
 
 :root {
   color-scheme: dark;
@@ -19,7 +18,7 @@
   --gutter: clamp(16px, 2.3vw, 34px);
   --picture: 5px;
   --panel: 24px;
-  --display: "Noto Serif Display", "Bodoni 72", Didot, serif;
+  --display: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
   --body: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
   --settle: cubic-bezier(.2, .75, .2, 1);
 }
