@@ -110,9 +110,9 @@ export function CreatorCard({
         {works.length > 0 ? (
           <a
             className="main-action"
-            href={`/?creator=${encodeURIComponent(creator.id)}`}
+            href={`/creator/${encodeURIComponent(creator.id)}`}
           >
-            Open my page
+            Share my page
           </a>
         ) : null}
         <button

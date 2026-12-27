@@ -47,18 +47,28 @@ const hashOf = (tab: Tab) =>
 const tabOf = (hash: string): Tab =>
   TABS.find((tab) => hashOf(tab) === hash.replace(/^#/, '')) ?? 'For you'
 
-export function DiscoverPage({ creatorId }: { creatorId?: string }) {
+export function DiscoverPage({
+  creatorId,
+  workId,
+}: {
+  creatorId?: string
+  workId?: string
+}) {
   const discover = useDiscover()
   if (!discover) return <div className="loading-screen">Loading…</div>
-  return <DiscoverScreen discover={discover} creatorId={creatorId} />
+  return (
+    <DiscoverScreen discover={discover} creatorId={creatorId} workId={workId} />
+  )
 }
 
 function DiscoverScreen({
   discover,
   creatorId,
+  workId,
 }: {
   discover: Discover
   creatorId?: string
+  workId?: string
 }) {
   const { catalogue, taste, moment, interests, liked } = discover
   const { respond, saveInterests, toggleLike } = discover
@@ -71,7 +81,7 @@ function DiscoverScreen({
   const [query, setQuery] = useState('')
   const [style, setStyle] = useState('all')
   const [wideId, setWideId] = useState<string | null>(null)
-  const [detailId, setDetailId] = useState<string | null>(null)
+  const [detailId, setDetailId] = useState<string | null>(workId ?? null)
   const [tasteOpen, setTasteOpen] = useState(false)
   const mainRef = useRef<HTMLElement | null>(null)
   const small = useMediaQuery('(max-width: 980px)')

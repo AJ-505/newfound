@@ -74,7 +74,6 @@ for (const match of css.matchAll(/url\(\/?fonts\/([^)]+)\)/g)) {
 
 for (const licence of [
   'public/licences/inter-tight-OFL.txt',
-  'public/licences/noto-serif-display-OFL.txt',
   'public/licences/phosphor-icons-MIT.txt',
 ]) {
   if (!existsSync(join(root, licence))) {

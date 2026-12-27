@@ -9,6 +9,7 @@ import { ClerkProvider, useAuth } from '@clerk/tanstack-react-start'
 import { ConvexProviderWithClerk } from 'convex/react-clerk'
 import { AuthGate } from '#/auth'
 import { PlayerProvider } from '#/player/PlayerProvider'
+import { defaultCard, shareHead } from '#/share/meta'
 import symbols from '#/shell/symbols.html?raw'
 import appCss from '#/styles/app.css?url'
 import extraCss from '#/styles/extra.css?url'
@@ -22,43 +23,40 @@ interface RouterContext {
 }
 
 export const Route = createRootRouteWithContext<RouterContext>()({
-  head: () => ({
-    meta: [
-      { charSet: 'utf-8' },
-      {
-        name: 'viewport',
-        content: 'width=device-width, initial-scale=1, viewport-fit=cover',
-      },
-      { title: 'Newfound' },
-      { name: 'robots', content: 'noindex, nofollow' },
-      { name: 'application-name', content: 'Newfound' },
-      { name: 'apple-mobile-web-app-title', content: 'Newfound' },
-      {
-        name: 'description',
-        content: 'Newfound. Find African creators before everyone else does.',
-      },
-      { property: 'og:title', content: 'Newfound' },
-      { property: 'og:site_name', content: 'Newfound' },
-      { name: 'theme-color', content: '#09090b' },
-    ],
-    links: [
-      { rel: 'stylesheet', href: appCss },
-      { rel: 'stylesheet', href: extraCss },
-      {
-        rel: 'preload',
-        href: '/fonts/bricolage-grotesque.woff2',
-        as: 'font',
-        type: 'font/woff2',
-        crossOrigin: 'anonymous',
-      },
-      { rel: 'stylesheet', href: landingCss },
-      {
-        rel: 'icon',
-        type: 'image/svg+xml',
-        href: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23e2c588'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%2309090b'/%3E%3C/svg%3E",
-      },
-    ],
-  }),
+  head: () => {
+    const shared = shareHead(defaultCard())
+    return {
+      meta: [
+        { charSet: 'utf-8' },
+        {
+          name: 'viewport',
+          content: 'width=device-width, initial-scale=1, viewport-fit=cover',
+        },
+        ...shared.meta,
+        { name: 'robots', content: 'noindex, nofollow' },
+        { name: 'application-name', content: 'Newfound' },
+        { name: 'apple-mobile-web-app-title', content: 'Newfound' },
+        { name: 'theme-color', content: '#09090b' },
+      ],
+      links: [
+        { rel: 'stylesheet', href: appCss },
+        { rel: 'stylesheet', href: extraCss },
+        {
+          rel: 'preload',
+          href: '/fonts/bricolage-grotesque.woff2',
+          as: 'font',
+          type: 'font/woff2',
+          crossOrigin: 'anonymous',
+        },
+        { rel: 'stylesheet', href: landingCss },
+        {
+          rel: 'icon',
+          type: 'image/svg+xml',
+          href: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23e2c588'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%2309090b'/%3E%3C/svg%3E",
+        },
+      ],
+    }
+  },
   shellComponent: RootDocument,
   component: RootComponent,
 })

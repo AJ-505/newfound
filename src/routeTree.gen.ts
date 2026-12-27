@@ -16,8 +16,10 @@ import { Route as RemovalRouteImport } from './routes/removal'
 import { Route as RulesRouteImport } from './routes/rules'
 import { Route as SsoCallbackRouteImport } from './routes/sso-callback'
 import { Route as StudioRouteImport } from './routes/studio'
+import { Route as CreatorCreatorIdRouteImport } from './routes/creator.$creatorId'
 import { Route as GiftCodeRouteImport } from './routes/gift.$code'
 import { Route as InviteCodeRouteImport } from './routes/invite.$code'
+import { Route as WorkWorkIdRouteImport } from './routes/work.$workId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -54,6 +56,11 @@ const StudioRoute = StudioRouteImport.update({
   path: '/studio',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CreatorCreatorIdRoute = CreatorCreatorIdRouteImport.update({
+  id: '/creator/$creatorId',
+  path: '/creator/$creatorId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GiftCodeRoute = GiftCodeRouteImport.update({
   id: '/gift/$code',
   path: '/gift/$code',
@@ -62,6 +69,11 @@ const GiftCodeRoute = GiftCodeRouteImport.update({
 const InviteCodeRoute = InviteCodeRouteImport.update({
   id: '/invite/$code',
   path: '/invite/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WorkWorkIdRoute = WorkWorkIdRouteImport.update({
+  id: '/work/$workId',
+  path: '/work/$workId',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -73,8 +85,10 @@ export interface FileRoutesByFullPath {
   '/rules': typeof RulesRoute
   '/sso-callback': typeof SsoCallbackRoute
   '/studio': typeof StudioRoute
+  '/creator/$creatorId': typeof CreatorCreatorIdRoute
   '/gift/$code': typeof GiftCodeRoute
   '/invite/$code': typeof InviteCodeRoute
+  '/work/$workId': typeof WorkWorkIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -84,8 +98,10 @@ export interface FileRoutesByTo {
   '/rules': typeof RulesRoute
   '/sso-callback': typeof SsoCallbackRoute
   '/studio': typeof StudioRoute
+  '/creator/$creatorId': typeof CreatorCreatorIdRoute
   '/gift/$code': typeof GiftCodeRoute
   '/invite/$code': typeof InviteCodeRoute
+  '/work/$workId': typeof WorkWorkIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -96,8 +112,10 @@ export interface FileRoutesById {
   '/rules': typeof RulesRoute
   '/sso-callback': typeof SsoCallbackRoute
   '/studio': typeof StudioRoute
+  '/creator/$creatorId': typeof CreatorCreatorIdRoute
   '/gift/$code': typeof GiftCodeRoute
   '/invite/$code': typeof InviteCodeRoute
+  '/work/$workId': typeof WorkWorkIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -109,8 +127,10 @@ export interface FileRouteTypes {
     | '/rules'
     | '/sso-callback'
     | '/studio'
+    | '/creator/$creatorId'
     | '/gift/$code'
     | '/invite/$code'
+    | '/work/$workId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -120,8 +140,10 @@ export interface FileRouteTypes {
     | '/rules'
     | '/sso-callback'
     | '/studio'
+    | '/creator/$creatorId'
     | '/gift/$code'
     | '/invite/$code'
+    | '/work/$workId'
   id:
     | '__root__'
     | '/'
@@ -131,8 +153,10 @@ export interface FileRouteTypes {
     | '/rules'
     | '/sso-callback'
     | '/studio'
+    | '/creator/$creatorId'
     | '/gift/$code'
     | '/invite/$code'
+    | '/work/$workId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -143,8 +167,10 @@ export interface RootRouteChildren {
   RulesRoute: typeof RulesRoute
   SsoCallbackRoute: typeof SsoCallbackRoute
   StudioRoute: typeof StudioRoute
+  CreatorCreatorIdRoute: typeof CreatorCreatorIdRoute
   GiftCodeRoute: typeof GiftCodeRoute
   InviteCodeRoute: typeof InviteCodeRoute
+  WorkWorkIdRoute: typeof WorkWorkIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -198,6 +224,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StudioRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/creator/$creatorId': {
+      id: '/creator/$creatorId'
+      path: '/creator/$creatorId'
+      fullPath: '/creator/$creatorId'
+      preLoaderRoute: typeof CreatorCreatorIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/gift/$code': {
       id: '/gift/$code'
       path: '/gift/$code'
@@ -212,6 +245,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof InviteCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/work/$workId': {
+      id: '/work/$workId'
+      path: '/work/$workId'
+      fullPath: '/work/$workId'
+      preLoaderRoute: typeof WorkWorkIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -223,8 +263,10 @@ const rootRouteChildren: RootRouteChildren = {
   RulesRoute: RulesRoute,
   SsoCallbackRoute: SsoCallbackRoute,
   StudioRoute: StudioRoute,
+  CreatorCreatorIdRoute: CreatorCreatorIdRoute,
   GiftCodeRoute: GiftCodeRoute,
   InviteCodeRoute: InviteCodeRoute,
+  WorkWorkIdRoute: WorkWorkIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
