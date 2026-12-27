@@ -51,6 +51,7 @@ export {
 export type {
   HotkeyIntent,
   HotkeyLike,
+  ListedRow,
   PaletteRow,
   PaletteSection,
   PaletteSectionsInput,

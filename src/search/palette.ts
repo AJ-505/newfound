@@ -1,10 +1,21 @@
 import { groupResults } from './rank'
 import type { FacetResult, SearchResult } from './rank'
 
+export interface ListedRow {
+  id: string
+  name: string
+  artForm: string
+  subGenre: string
+  country: string
+  city: string
+  why: string
+}
+
 export type PaletteRow =
   | { kind: 'result'; id: string; result: SearchResult }
   | { kind: 'recent'; id: string; query: string }
   | { kind: 'facet'; id: string; facet: FacetResult }
+  | { kind: 'listed'; id: string; hit: ListedRow }
 
 export interface PaletteSection {
   key: string
@@ -76,21 +87,36 @@ export interface PaletteSectionsInput {
   members: readonly SearchResult[]
   recentSearches: readonly string[]
   artforms: readonly FacetResult[]
+  listed?: readonly ListedRow[]
 }
 
 export function buildPaletteSections(
   input: PaletteSectionsInput,
 ): PaletteSection[] {
   if (input.query.trim().length > 0) {
-    return groupResults(input.results).map((group) => ({
-      key: group.key,
-      label: group.label,
-      rows: group.results.map((result) => ({
-        kind: 'result' as const,
-        id: result.id,
-        result,
-      })),
-    }))
+    const sections: PaletteSection[] = groupResults(input.results).map(
+      (group) => ({
+        key: group.key,
+        label: group.label,
+        rows: group.results.map((result) => ({
+          kind: 'result' as const,
+          id: result.id,
+          result,
+        })),
+      }),
+    )
+    if (input.listed && input.listed.length > 0) {
+      sections.push({
+        key: 'listed',
+        label: 'Found on the web',
+        rows: input.listed.map((hit) => ({
+          kind: 'listed' as const,
+          id: `listed:${hit.id}`,
+          hit,
+        })),
+      })
+    }
+    return sections
   }
   if (input.facet) {
     return groupResults(input.members).map((group) => ({

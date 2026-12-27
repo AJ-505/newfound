@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useQuery } from 'convex/react'
 import type { ReactNode } from 'react'
 import { useClerk } from '@clerk/tanstack-react-start'
 import { useLocation, useNavigate } from '@tanstack/react-router'
@@ -6,6 +7,7 @@ import { isSong } from '#/catalogue/catalogue'
 import { PREMIUM_MONTHLY, showNaira } from '../../convex/money'
 import type { PlacedWork } from '#/catalogue/catalogue'
 import { usePlayer } from '#/player/context'
+import { api } from '../../convex/_generated/api'
 import { SearchField, SearchPalette, useSearchHotkeys } from '#/search'
 import { closeTo, recommend } from '#/taste/recommend'
 import { CreatorView } from './CreatorView'
@@ -94,6 +96,8 @@ function DiscoverScreen({
   const [detailId, setDetailId] = useState<string | null>(workId ?? null)
   const [tasteOpen, setTasteOpen] = useState(false)
   const [paletteOpen, setPaletteOpen] = useState(false)
+  const [listedQuery, setListedQuery] = useState('')
+  const listedHits = useQuery(api.listed.search, { term: listedQuery })
   const mainRef = useRef<HTMLElement | null>(null)
   const small = useMediaQuery('(max-width: 980px)')
   const compact = useMediaQuery('(max-width: 1520px)')
@@ -460,6 +464,15 @@ function DiscoverScreen({
         onOpenCreator={(creator) => openCreator(creator.id)}
         onOpenWork={(work) => openWork(work)}
         onPlayWork={(song) => player.toggle(song)}
+        listed={listedHits ?? []}
+        onQueryChange={setListedQuery}
+        onOpenListed={(id) => {
+          setPaletteOpen(false)
+          void navigate({
+            to: '/listed/$listedId',
+            params: { listedId: id },
+          })
+        }}
       />
 
       {tasteOpen ? (

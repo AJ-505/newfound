@@ -27,7 +27,7 @@ import {
   nextIndex,
   resultOptionId,
 } from './palette'
-import type { PaletteRow } from './palette'
+import type { ListedRow, PaletteRow } from './palette'
 import {
   artformFacets,
   isFacetResult,
@@ -45,6 +45,9 @@ export interface SearchPaletteProps {
   onOpenWork: (work: PlacedWork) => void
   onPlayWork?: (work: Song) => void
   onBrowseFacet?: (facet: FacetResult) => void
+  listed?: readonly ListedRow[]
+  onOpenListed?: (id: string) => void
+  onQueryChange?: (query: string) => void
 }
 
 const FACET_MEMBER_LIMIT = 30
@@ -369,6 +372,9 @@ export function SearchPalette({
   onOpenWork,
   onPlayWork,
   onBrowseFacet,
+  listed,
+  onOpenListed,
+  onQueryChange,
 }: SearchPaletteProps) {
   const dialogRef = useRef<HTMLDialogElement | null>(null)
   const inputRef = useRef<HTMLInputElement | null>(null)
@@ -427,8 +433,9 @@ export function SearchPalette({
         members,
         recentSearches,
         artforms,
+        listed,
       }),
-    [artforms, facet, members, query, recentSearches, results],
+    [artforms, facet, listed, members, query, recentSearches, results],
   )
   const rows = useMemo(() => flattenSections(sections), [sections])
   const safeActive =
@@ -510,6 +517,12 @@ export function SearchPalette({
     }
     if (row.kind === 'facet') {
       chooseResult(row.facet)
+      return
+    }
+    if (row.kind === 'listed') {
+      recordQuery()
+      onOpenListed?.(row.hit.id)
+      onClose()
       return
     }
     chooseResult(row.result)
@@ -645,6 +658,38 @@ export function SearchPalette({
                 />
               )
             }
+            if (row.kind === 'listed') {
+              return (
+                <div
+                  key={row.id}
+                  id={resultOptionId(rowIndex)}
+                  role="option"
+                  aria-selected={isActive}
+                  data-row-index={rowIndex}
+                  className={`nf-row${isActive ? ' is-active' : ''}`}
+                  onMouseMove={onHover}
+                  onClick={() => chooseRow(row)}
+                >
+                  <span className="nf-thumb">
+                    <span className="nf-thumb-fallback">
+                      {row.hit.name.slice(0, 1).toUpperCase()}
+                    </span>
+                  </span>
+                  <span className="nf-row-words">
+                    <span className="nf-row-title">{row.hit.name}</span>
+                    <span className="nf-row-sub">
+                      Not on Newfound yet ·{' '}
+                      {[row.hit.artForm, row.hit.city || row.hit.country]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </span>
+                  </span>
+                  <span className="nf-row-go" aria-hidden="true">
+                    <PaletteIcon name="arrow-right" />
+                  </span>
+                </div>
+              )
+            }
             return (
               <ResultRow
                 key={row.id}
@@ -725,6 +770,7 @@ export function SearchPalette({
           onChange={(event) => {
             setQuery(event.target.value)
             setActive(0)
+            onQueryChange?.(event.target.value)
           }}
           autoComplete="off"
           autoCorrect="off"
