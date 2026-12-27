@@ -1,8 +1,23 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { useClerk } from '@clerk/tanstack-react-start'
 import { useLocation, useNavigate } from '@tanstack/react-router'
 import { isSong } from '#/catalogue/catalogue'
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  SidebarTrigger,
+} from '#/components/ui/sidebar'
 import { PREMIUM_MONTHLY, showNaira } from '../../convex/money'
 import type { PlacedWork } from '#/catalogue/catalogue'
 import { usePlayer } from '#/player/context'
@@ -352,98 +367,113 @@ function DiscoverScreen({
   }
 
   return (
-    <>
-      <header className="top glass">
-        <span className="brand">
-          <span className="mark" aria-hidden="true" />
-          <span className="word">Newfound</span>
-        </span>
-        <div className="side-group">
-          <p className="side-head">Browse</p>
-          <nav className="tabs" aria-label="Kinds of work">
-            {TABS.map((item) => (
-              <button
-                key={item}
-                className="tab"
-                type="button"
-                aria-current={
-                  tab === item && !query && !creatorId ? 'page' : undefined
-                }
-                onClick={() => goTab(item)}
-              >
-                {item}
-              </button>
-            ))}
-          </nav>
-        </div>
-        <div className="side-group">
-          <p className="side-head">Find</p>
-          <label className="search">
-            <Icon name="magnifying-glass" />
-            <span className="hidden-text">Search</span>
-            <input
-              type="search"
-              placeholder={compact ? 'Search' : 'Name, city or style'}
-              autoComplete="off"
-              spellCheck={false}
-              value={query}
-              onChange={(event) => {
-                if (creatorId) goTab('For you')
-                setQuery(event.target.value)
-                window.scrollTo(0, 0)
-              }}
-              onKeyDown={(event) => {
-                if (event.key !== 'Escape' || !query) return
-                event.preventDefault()
-                setQuery('')
-                window.scrollTo(0, 0)
-              }}
-            />
-          </label>
-        </div>
-        <div className="side-group side-foot">
-          <p className="side-head">Account</p>
-          <button
-            className="member"
-            type="button"
-            onClick={() => setTasteOpen(true)}
-          >
-            {compact ? 'You' : 'Your taste'}
-          </button>
-          <a className="member upload" href="/studio">
-            {compact ? 'Upload' : 'Upload your art'}
+    <SidebarProvider style={{ '--sidebar-width': '220px' } as CSSProperties}>
+      <Sidebar collapsible="offcanvas">
+        <SidebarHeader>
+          <a className="brand" href="/">
+            <span className="mark" aria-hidden="true" />
+            <span className="word">Newfound</span>
           </a>
-          <button
-            className="member membership"
-            type="button"
-            onClick={player.openPremium}
-          >
-            {player.premium === true ? 'Premium' : 'Membership'}
-          </button>
-        </div>
-        <div className="side-cta">
-          <p>New African music and art, found first.</p>
-          <button
-            className="main-action"
-            type="button"
-            onClick={player.openPremium}
-          >
-            {player.premium === true ? 'Premium is on' : 'Go Premium'}
-          </button>
-        </div>
-      </header>
+        </SidebarHeader>
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarGroupLabel>Browse</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {TABS.map((item) => (
+                  <SidebarMenuItem key={item}>
+                    <SidebarMenuButton
+                      isActive={tab === item && !query && !creatorId}
+                      onClick={() => goTab(item)}
+                    >
+                      <span>{item}</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+          <SidebarGroup>
+            <SidebarGroupLabel>Find</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <label className="search">
+                <Icon name="magnifying-glass" />
+                <span className="hidden-text">Search</span>
+                <input
+                  type="search"
+                  placeholder="Name, city or style"
+                  autoComplete="off"
+                  spellCheck={false}
+                  value={query}
+                  onChange={(event) => {
+                    if (creatorId) goTab('For you')
+                    setQuery(event.target.value)
+                    window.scrollTo(0, 0)
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key !== 'Escape' || !query) return
+                    event.preventDefault()
+                    setQuery('')
+                    window.scrollTo(0, 0)
+                  }}
+                />
+              </label>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        </SidebarContent>
+        <SidebarFooter>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton onClick={() => setTasteOpen(true)}>
+                <span>Your taste</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild>
+                <a href="/studio">Upload your art</a>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton onClick={player.openPremium}>
+                <span>
+                  {player.premium === true ? 'Premium' : 'Membership'}
+                </span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+          <div className="sidebar-cta">
+            <p>New African music and art, found first.</p>
+            <button
+              className="main-action"
+              type="button"
+              onClick={player.openPremium}
+            >
+              {player.premium === true ? 'Premium is on' : 'Go Premium'}
+            </button>
+          </div>
+        </SidebarFooter>
+      </Sidebar>
+      <SidebarInset>
+        <header className="mobile-bar">
+          <span className="brand">
+            <span className="mark" aria-hidden="true" />
+            <span className="word">Newfound</span>
+          </span>
+          <SidebarTrigger />
+        </header>
 
-      <main ref={mainRef}>
-        {content}
-        <footer>
-          Sample creators are invented examples and are marked sample. Real
-          creators confirm that their work is theirs. Listening and looking are
-          free with short ads. Premium removes ads for{' '}
-          {showNaira(PREMIUM_MONTHLY)} a month.{' '}
-          <a href="/rules">Rules and privacy</a>{' '}
-          <a href="/removal">Ask for a removal</a>
-        </footer>
-      </main>
+        <main ref={mainRef}>
+          {content}
+          <footer>
+            Sample creators are invented examples and are marked sample. Real
+            creators confirm that their work is theirs. Listening and looking
+            are free with short ads. Premium removes ads for{' '}
+            {showNaira(PREMIUM_MONTHLY)} a month.{' '}
+            <a href="/rules">Rules and privacy</a>{' '}
+            <a href="/removal">Ask for a removal</a>
+          </footer>
+        </main>
+      </SidebarInset>
 
       <WorkDialog
         work={detailWork}
@@ -475,6 +505,6 @@ function DiscoverScreen({
           }}
         />
       ) : null}
-    </>
+    </SidebarProvider>
   )
 }

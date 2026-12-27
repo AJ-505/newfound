@@ -1,4 +1,13 @@
 {
   "plugins": ["react", "typescript", "import", "oxc"],
-  "ignorePatterns": ["convex/_generated/**", "**/routeTree.gen.ts", "tools/**"]
+  "ignorePatterns": ["convex/_generated/**", "**/routeTree.gen.ts", "tools/**"],
+  "overrides": [
+    {
+      "files": ["src/components/ui/**", "src/hooks/use-mobile.ts"],
+      "rules": {
+        "react/purity": "off",
+        "react/set-state-in-effect": "off"
+      }
+    }
+  ]
 }

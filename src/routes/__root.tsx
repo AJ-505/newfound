@@ -10,6 +10,7 @@ import { ConvexProviderWithClerk } from 'convex/react-clerk'
 import { AuthGate } from '#/auth'
 import { PlayerProvider } from '#/player/PlayerProvider'
 import symbols from '#/shell/symbols.html?raw'
+import tailwindCss from '#/styles/tailwind.css?url'
 import appCss from '#/styles/app.css?url'
 import extraCss from '#/styles/extra.css?url'
 import landingCss from '#/styles/landing.css?url'
@@ -42,6 +43,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
       { name: 'theme-color', content: '#ffffff' },
     ],
     links: [
+      { rel: 'stylesheet', href: tailwindCss },
       { rel: 'stylesheet', href: appCss },
       { rel: 'stylesheet', href: extraCss },
       {
