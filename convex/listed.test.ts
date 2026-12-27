@@ -103,3 +103,97 @@ describe('found on the web', () => {
     expect(page.page).toHaveLength(0)
   })
 })
+
+describe('listed YouTube videos', () => {
+  test('caches feed videos and refreshes only after a day', async () => {
+    const t = convexTest(schema, modules)
+    await t.mutation(internal.listed.importBatch, {
+      items: [
+        {
+          ...item(
+            'Video Maker',
+            3,
+            'https://www.youtube.com/channel/UCabcdefghijklmnopqrstuvwx',
+          ),
+        },
+      ],
+      startAt: 1,
+    })
+    const row = await t.run((ctx) => ctx.db.query('listedCreators').first())
+    const listedId = row?.id ?? ''
+    const xml = `<feed><entry><yt:videoId>dQw4w9WgXcQ</yt:videoId><title>First &amp; Best</title></entry><entry><yt:videoId>aaaaaaaaaaa</yt:videoId><title>Second</title></entry></feed>`
+    const fetchMock = vi.fn(
+      async (_url: unknown) => new Response(xml, { status: 200 }),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    const found = await t.action(api.listed.videos, { listedId })
+    expect(found).toEqual([
+      { id: 'dQw4w9WgXcQ', title: 'First & Best' },
+      { id: 'aaaaaaaaaaa', title: 'Second' },
+    ])
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain(
+      'youtube.com/feeds/videos.xml?channel_id=UCabcdefghijklmnopqrstuvwx',
+    )
+    const cached = await t.action(api.listed.videos, { listedId })
+    expect(cached).toEqual(found)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    await t.run((ctx) =>
+      ctx.db
+        .query('listedCreators')
+        .collect()
+        .then((rows) =>
+          ctx.db.patch(rows[0]!._id, {
+            videosFetchedAt: Date.now() - 2 * 86_400_000,
+          }),
+        ),
+    )
+    await t.action(api.listed.videos, { listedId })
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
+  test('pages without a YouTube link cache an empty list without fetching', async () => {
+    const t = convexTest(schema, modules)
+    await t.mutation(internal.listed.importBatch, {
+      items: [
+        {
+          ...item('No Video', 4, 'https://instagram.com/novideo'),
+          otherUrls: [],
+        },
+      ],
+      startAt: 1,
+    })
+    const row = await t.run((ctx) => ctx.db.query('listedCreators').first())
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+    const found = await t.action(api.listed.videos, { listedId: row?.id ?? '' })
+    expect(found).toEqual([])
+    expect(fetchMock).not.toHaveBeenCalled()
+    const stored = await t.run((ctx) => ctx.db.query('listedCreators').first())
+    expect(stored?.videosFetchedAt).toEqual(expect.any(Number))
+    expect(stored?.videos).toEqual([])
+  })
+
+  test('a handle link resolves the channel id from the page then reads the feed', async () => {
+    const t = convexTest(schema, modules)
+    await t.mutation(internal.listed.importBatch, {
+      items: [item('Handle Maker', 4, 'https://www.youtube.com/@handlemaker')],
+      startAt: 1,
+    })
+    const row = await t.run((ctx) => ctx.db.query('listedCreators').first())
+    const fetchMock = vi.fn(async (url: string) => {
+      if (String(url).includes('/@handlemaker')) {
+        return new Response(
+          '<html>"channelId":"UCzyxwvutsrqponmlkjihgfedc"</html>',
+        )
+      }
+      return new Response(
+        '<feed><entry><yt:videoId>bbbbbbbbbbb</yt:videoId><title>Live</title></entry></feed>',
+      )
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    const found = await t.action(api.listed.videos, { listedId: row?.id ?? '' })
+    expect(found).toEqual([{ id: 'bbbbbbbbbbb', title: 'Live' }])
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+})

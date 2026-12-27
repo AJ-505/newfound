@@ -3,6 +3,7 @@ import { useAuth, useSignIn } from '@clerk/tanstack-react-start'
 import { useMutation, useQuery } from 'convex/react'
 import { api } from '../../convex/_generated/api'
 import { errorText } from '#/shell/errors'
+import { ListedVideos } from './ListedVideos'
 
 const FIELD: Record<string, string> = {
   music: 'Music',
@@ -227,6 +228,11 @@ export function ListedPage({
               </a>
             ))}
           </div>
+          <ListedVideos
+            listedId={page.id}
+            initialVideos={page.videos}
+            fetchedAt={page.videosFetchedAt}
+          />
           <div className="listed-claim">
             {sent || claimState ? (
               <p className="listed-claim-sent">

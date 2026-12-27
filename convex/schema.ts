@@ -274,6 +274,11 @@ export default defineSchema({
     otherUrls: v.array(v.string()),
     why: v.string(),
     searchText: v.string(),
+    youtubeChannelId: v.optional(v.string()),
+    videos: v.optional(
+      v.array(v.object({ id: v.string(), title: v.string() })),
+    ),
+    videosFetchedAt: v.optional(v.number()),
     status: v.union(v.literal('listed'), v.literal('hidden')),
     hiddenAt: v.optional(v.number()),
     createdAt: v.number(),
