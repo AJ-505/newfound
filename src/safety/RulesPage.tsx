@@ -35,9 +35,9 @@ export function RulesPage() {
         <p>
           {mode === 'live'
             ? 'Payments are live through Paystack.'
-            : mode === 'test'
-              ? 'Payments are in test mode now. No real money moves.'
-              : 'Payments are not open yet.'}
+            : mode === null
+              ? 'Payments are not open yet.'
+              : 'Payments are in test mode now. No real money moves.'}
         </p>
 
         <h2 id="gifts">Gifts</h2>
