@@ -38,7 +38,11 @@ export function WhopGiftForm({
   const personal = kind === 'personal' && creator.works.length > 0
   const canGiftWork = creator.works.length > 0
   const cents = parseUsdCents(amount)
-  const naira = cents === null ? null : showNaira(koboFromUsdCents(cents))
+  const inRange =
+    cents !== null &&
+    cents >= WHOP_GIFT_MIN_CENTS &&
+    cents <= WHOP_GIFT_MAX_CENTS
+  const naira = inRange ? showNaira(koboFromUsdCents(cents)) : null
   const { busy, error, pay } = useCheckout(() =>
     startWhopGift({
       creatorId: creator.id,
