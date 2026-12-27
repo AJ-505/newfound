@@ -44,9 +44,10 @@ export function RulesPage() {
         </p>
         <p>
           A fan can send a cash gift from ₦500, or gift one of the creator's
-          works with a name, a greeting and a link to share. Card gifts are
-          charged in US dollars on Whop, from $1 to $66.66. Naira gifts use
-          Paystack.
+          works with a name, a greeting and a link to share. Card and Naira
+          gifts are charged through Whop, from $1 to $66.66, with the price
+          shown in your local currency at checkout. Paystack Naira stays in test
+          mode.
         </p>
         <p>
           Newfound keeps {GIFT_SHARE.newfound}% of each gift and covers the

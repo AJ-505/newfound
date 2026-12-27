@@ -35,16 +35,14 @@ describe('gift payment readiness', () => {
       testPaystack: true,
     })
     expect(status.line).toBe(
-      'Card gifts are live through Whop. Naira payments on Paystack are in test mode.',
+      'Card and Naira gifts are live through Whop. Paystack is in test mode.',
     )
   })
 
   test('Whop live alone is open and live', () => {
     const status = giftStatus({ paystack: null, whop: whop('live') })
     expect(status).toMatchObject({ live: true, open: true })
-    expect(status.line).toBe(
-      'Card gifts are live through Whop. Paystack is not open yet.',
-    )
+    expect(status.line).toBe('Card and Naira gifts are live through Whop.')
   })
 
   test('Whop sandbox alone is test mode and closed is closed', () => {

@@ -30,7 +30,7 @@ Then run `pnpm dev`. Before you push, run `pnpm check`. A push to `main` deploys
 - Discover with a fair ranking: every new creator gets real listeners first, and nobody can pay to move up.
 - Search, circles, share cards and gift moments.
 - Gifts: a public fan landing page at `/gift`, a shareable creator gift link at `/gift/to/<creatorId>`, cash gifts and gifts of a work, a gift wall, and a studio ledger with the platform share and payment fee.
-- Whop is the live card gift rail in USD, with the signed `/whop` webhook settling gifts once. Paystack naira gifts stay in test mode until live keys are set. Read `docs/decisions/0037-whop-gift-rail.md`.
+- Whop is the live gift rail, with adaptive pricing on so buyers in Nigeria see Naira and local methods such as OPay and Nigerian Bank Transfer. The signed `/whop` webhook settles gifts once. Paystack naira gifts stay in test mode until live keys are set. Read `docs/decisions/0037-whop-gift-rail.md`.
 - 12 real licensed African songs (CC licence, with credit).
 - Founding Premium checkout on Whop.
 - Share image and home screen install (web app manifest).

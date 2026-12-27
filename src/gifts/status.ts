@@ -19,9 +19,9 @@ export function giftStatus(options: GiftOptionsView | null | undefined) {
     line = 'Gift payments are live through Whop and Paystack.'
   } else if (liveWhop && testPaystack) {
     line =
-      'Card gifts are live through Whop. Naira payments on Paystack are in test mode.'
+      'Card and Naira gifts are live through Whop. Paystack is in test mode.'
   } else if (liveWhop) {
-    line = 'Card gifts are live through Whop. Paystack is not open yet.'
+    line = 'Card and Naira gifts are live through Whop.'
   } else if (livePaystack && testWhop) {
     line =
       'Naira payments on Paystack are live. Whop sandbox gifts are in test mode.'
