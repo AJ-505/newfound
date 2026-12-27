@@ -52,6 +52,7 @@ async function forgetPayer(ctx: MutationCtx, userId: string) {
       userId: undefined,
       forName: undefined,
       greeting: undefined,
+      publicName: undefined,
       giftCode: undefined,
     })
   }

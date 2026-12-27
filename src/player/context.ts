@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react'
 import type { Song } from '#/catalogue/catalogue'
+import type { FinishedSong } from '#/gifts/rules'
 
 export interface PlayerValue {
   song: Song | null
@@ -12,6 +13,7 @@ export interface PlayerValue {
   ad: boolean
   adLeft: number
   featured: Song | null
+  lastFinished: FinishedSong | null
   setSongs: (songs: readonly Song[]) => void
   toggle: (work: Song) => void
   skip: (direction: 1 | -1) => void

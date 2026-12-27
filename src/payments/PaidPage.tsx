@@ -4,6 +4,7 @@ import type { FunctionReturnType } from 'convex/server'
 import { api } from '../../convex/_generated/api'
 import { errorText } from '#/shell/errors'
 import { PageFrame } from '#/shell/PageFrame'
+import { PAID } from '#/gifts/copy'
 import { TestNote } from './TestNote'
 
 type Payment = NonNullable<FunctionReturnType<typeof api.payments.confirm>>
@@ -35,7 +36,7 @@ function words(payment: Payment) {
   if (payment.kind === 'circle') {
     return `You joined the circle of ${payment.creatorName ?? 'a creator'}.`
   }
-  return `You paid ${payment.amount} to ${payment.creatorName ?? 'a creator'}.`
+  return PAID.words(payment.amount, payment.creatorName ?? 'a creator')
 }
 
 function GiftLink({ code }: { code: string }) {
@@ -97,6 +98,14 @@ export function PaidPage({ reference }: { reference: string }) {
           <>
             <h1>{TITLES[payment.status]}</h1>
             <p className="studio-lead">{words(payment)}</p>
+            {payment.thanksNote ? (
+              <p className="studio-lead">
+                {PAID.thanks(
+                  payment.creatorName ?? 'the creator',
+                  payment.thanksNote,
+                )}
+              </p>
+            ) : null}
             {payment.giftCode ? <GiftLink code={payment.giftCode} /> : null}
             {payment.status === 'started' ? again : null}
             {payment.mode === 'test' ? <TestNote /> : null}

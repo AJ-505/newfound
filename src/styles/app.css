@@ -422,3 +422,38 @@ dialog::backdrop { background: rgb(9 9 11 / .38); }
   .studio-fill-row { flex-direction: column; }
   .creator-links { margin-top: -14px; }
 }
+
+.gift-moment { position: fixed; z-index: 26; bottom: 104px; left: 50%; translate: -50% 0; width: min(560px, calc(100% - 24px)); border-radius: 22px; padding: 18px 22px; animation: rise .4s var(--settle) both; }
+.gift-moment-kicker { color: var(--gold); font-size: 11.5px; font-weight: 500; letter-spacing: .09em; text-transform: uppercase; }
+.gift-moment-body { margin: 6px 0 14px; font: 400 21px/1.25 var(--display); letter-spacing: -.005em; }
+.gift-moment-actions { display: flex; align-items: center; gap: 10px; }
+.gift-moment-actions .main-action, .gift-moment-actions .plain { flex: 1; justify-content: center; height: 42px; padding: 0 16px; font-size: 14.5px; text-align: center; }
+.gift-moment-more { margin-top: 10px; color: var(--quiet); font-size: 13px; }
+.gift-moment-more summary { cursor: pointer; }
+.gift-moment-menu { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.gift-moment-menu button { padding: 6px 11px; border-radius: 14px; background: rgb(255 255 255 / .08); color: var(--soft); font-size: 12.5px; }
+.gift-moment-menu button:hover { background: rgb(255 255 255 / .15); color: #fff; }
+.gift-moment-footer { margin-top: 12px; color: var(--quiet); font-size: 12px; }
+.gift-moment-footer a, .gift-toast a { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
+.gift-toast { position: fixed; z-index: 27; bottom: 104px; left: 50%; translate: -50% 0; width: min(560px, calc(100% - 24px)); margin: 0; padding: 12px 18px; border-radius: 16px; color: var(--soft); font-size: 13.5px; line-height: 1.4; }
+.gift-wall { margin: 0 0 28px; border-radius: var(--panel); padding: 26px 28px; }
+.gift-wall h2 { margin: 0 0 8px; font: 400 30px/1.12 var(--display); letter-spacing: -.008em; }
+.gift-wall-count { color: var(--quiet); font-size: 13px; }
+.gift-wall-note { margin-top: 10px; color: var(--gold); font-size: 15px; line-height: 1.45; }
+.gift-wall-first { margin-top: 10px; color: var(--soft); font-size: 13.5px; }
+.gift-wall-empty { margin-top: 10px; color: var(--quiet); font-size: 14.5px; }
+.gift-wall-list { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.gift-wall-row, .gift-name { padding: 8px 0; border-top: 1px solid var(--line); color: #dad9dd; font-size: 14.5px; }
+.gift-wall-mine { margin-top: 12px; color: var(--gold); font-size: 13.5px; }
+@media (max-width: 980px) {
+  .gift-moment { bottom: 84px; padding: 15px 16px; }
+  .gift-moment-body { font-size: 18px; }
+  .gift-toast { bottom: 84px; }
+  .gift-wall { padding: 20px 18px; }
+  .gift-wall h2 { font-size: 26px; }
+}
+
+.gift-moment-quiet { position: sticky; z-index: 18; top: 84px; bottom: auto; left: auto; translate: none; margin: 82px auto 0; }
+@media (max-width: 980px) {
+  .gift-moment-quiet { top: 88px; margin-top: 84px; }
+}

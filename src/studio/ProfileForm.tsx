@@ -8,6 +8,7 @@ import type { FillFields, ProfileLink } from '../../convex/links'
 import { linkLabel } from '#/discover/CreatorLinks'
 import { FillFromLink } from './FillFromLink'
 import type { Medium } from '#/catalogue/vocabulary'
+import { STUDIO } from '#/gifts/copy'
 import { errorText } from '#/shell/errors'
 import { label } from './label'
 import type { StudioCreator } from './studio'
@@ -30,6 +31,7 @@ export function ProfileForm({
   const [mood, setMood] = useState<string>(creator?.mood ?? MOODS[0])
   const [language, setLanguage] = useState(creator?.language ?? '')
   const [about, setAbout] = useState(creator?.about ?? '')
+  const [thanksNote, setThanksNote] = useState(creator?.thanksNote ?? '')
   const [links, setLinks] = useState<ProfileLink[]>(creator?.links ?? [])
   const [declare, setDeclare] = useState(false)
   const [code, setCode] = useState(inviteCode)
@@ -75,6 +77,7 @@ export function ProfileForm({
       language: language.trim() || undefined,
       about,
       links,
+      thanksNote: thanksNote.trim() || undefined,
     }
     try {
       if (creator) await updateCreator(profile)
@@ -199,6 +202,17 @@ export function ProfileForm({
           required
         />
       </label>
+      <label>
+        <span>{STUDIO.noteLabel}</span>
+        <textarea
+          value={thanksNote}
+          onChange={(event) => setThanksNote(event.target.value)}
+          maxLength={160}
+          rows={2}
+          placeholder={STUDIO.notePlaceholder}
+        />
+      </label>
+      <p className="form-note">{STUDIO.noteHelper}</p>
       {creator ? null : (
         <>
           <label>

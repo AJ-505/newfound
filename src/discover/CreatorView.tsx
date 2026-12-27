@@ -2,6 +2,7 @@ import { isSong } from '#/catalogue/catalogue'
 import type { Creator, Song } from '#/catalogue/catalogue'
 import { CirclePanel } from '#/circle/CirclePanel'
 import { CreatorLinks } from './CreatorLinks'
+import { GiftWall } from '#/gifts/GiftWall'
 import { GiveGift } from '#/payments/GiftForm'
 import { Report } from '#/safety/Report'
 import { kindLine } from './present'
@@ -13,11 +14,13 @@ export function CreatorView({
   song,
   small,
   actions,
+  openGift,
 }: {
   creator: Creator | undefined
   song: Song | null
   small: boolean
   actions: CardActions
+  openGift?: boolean
 }) {
   if (!creator) {
     return (
@@ -37,7 +40,16 @@ export function CreatorView({
       </div>
       <p className="creator-about">{creator.about}</p>
       <CreatorLinks links={creator.links ?? []} />
-      {creator.sample ? null : <GiveGift key={creator.id} creator={creator} />}
+      {creator.sample ? null : (
+        <GiveGift
+          key={`${creator.id}-${openGift ? 'open' : 'closed'}`}
+          creator={creator}
+          openGift={openGift}
+        />
+      )}
+      {creator.sample ? null : (
+        <GiftWall key={`wall-${creator.id}`} creator={creator} />
+      )}
       {creator.sample ? null : (
         <CirclePanel key={`circle-${creator.id}`} creator={creator} />
       )}

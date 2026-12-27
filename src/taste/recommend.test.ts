@@ -22,6 +22,7 @@ const feed: FeedData = {
       language: 'Berom',
       about: 'A newly joined creator.',
       links: [],
+      thanksNote: null,
       works: [
         {
           id: 'real-new-1',

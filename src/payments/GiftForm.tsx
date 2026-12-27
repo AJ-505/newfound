@@ -2,10 +2,11 @@ import { useState } from 'react'
 import { useAction, useQuery } from 'convex/react'
 import { api } from '../../convex/_generated/api'
 import type { Creator } from '#/catalogue/catalogue'
+import { FORM } from '#/gifts/copy'
 import { TestNote } from './TestNote'
 import { useCheckout } from './useCheckout'
 
-const AMOUNTS = ['500', '1,000', '2,000', '5,000']
+const AMOUNTS = ['500', '1,000', '2,000']
 
 type Kind = 'tip' | 'personal'
 
@@ -37,6 +38,8 @@ function Form({ creator, test }: { creator: Creator; test: boolean }) {
   const [workId, setWorkId] = useState(creator.works[0]?.id ?? '')
   const [forName, setForName] = useState('')
   const [greeting, setGreeting] = useState('')
+  const [showName, setShowName] = useState(false)
+  const [wallName, setWallName] = useState('')
   const personal = kind === 'personal'
   const { busy, error, pay } = useCheckout(() =>
     startGift({
@@ -44,6 +47,7 @@ function Form({ creator, test }: { creator: Creator; test: boolean }) {
       kind,
       amount,
       ...(personal ? { workId, forName, greeting } : {}),
+      ...(showName ? { publicName: wallName } : {}),
     }),
   )
 
@@ -69,8 +73,8 @@ function Form({ creator, test }: { creator: Creator; test: boolean }) {
       </div>
       <p className="studio-lead">
         {personal
-          ? `Pay for a work by ${creator.name} and send it with a greeting. You get a link to share.`
-          : `Say thank you to ${creator.name} with money.`}
+          ? FORM.personalLead(creator.name)
+          : FORM.tipLead(creator.name)}
       </p>
       {personal ? (
         <>
@@ -126,6 +130,28 @@ function Form({ creator, test }: { creator: Creator; test: boolean }) {
           onChange={(event) => setAmount(event.target.value)}
         />
       </label>
+      <label className="check">
+        <input
+          type="checkbox"
+          checked={showName}
+          onChange={(event) => setShowName(event.target.checked)}
+        />
+        <span>{FORM.nameLabel}</span>
+      </label>
+      <p className="form-note">{FORM.nameHelper(creator.name)}</p>
+      {showName ? (
+        <label>
+          <span>{FORM.nameFieldLabel}</span>
+          <input
+            value={wallName}
+            minLength={2}
+            maxLength={24}
+            required
+            placeholder={FORM.namePlaceholder}
+            onChange={(event) => setWallName(event.target.value)}
+          />
+        </label>
+      ) : null}
       {test ? <TestNote /> : null}
       {error ? <p className="form-error">{error}</p> : null}
       <div className="actions">
@@ -137,23 +163,30 @@ function Form({ creator, test }: { creator: Creator; test: boolean }) {
   )
 }
 
-export function GiveGift({ creator }: { creator: Creator }) {
+export function GiveGift({
+  creator,
+  openGift = false,
+}: {
+  creator: Creator
+  openGift?: boolean
+}) {
   const mode = useQuery(api.payments.openMode)
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(openGift === true)
   if (!mode) return null
   if (!open) {
     return (
       <button
         className="main-action give"
         type="button"
+        aria-label={FORM.button}
         onClick={() => setOpen(true)}
       >
-        Give a gift
+        {FORM.button}
       </button>
     )
   }
   return (
-    <section className="studio-card glass give" aria-label="Give a gift">
+    <section className="studio-card glass give" aria-label={FORM.button}>
       <Form creator={creator} test={mode === 'test'} />
       <button
         className="plain studio-cancel"
