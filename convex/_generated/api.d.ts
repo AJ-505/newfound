@@ -31,6 +31,7 @@ import type * as removals from "../removals.js";
 import type * as share from "../share.js";
 import type * as studio from "../studio.js";
 import type * as vocabulary from "../vocabulary.js";
+import type * as whop from "../whop.js";
 import type * as works from "../works.js";
 
 import type {
@@ -63,6 +64,7 @@ declare const fullApi: ApiFromModules<{
   share: typeof share;
   studio: typeof studio;
   vocabulary: typeof vocabulary;
+  whop: typeof whop;
   works: typeof works;
 }>;
 

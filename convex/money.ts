@@ -1,5 +1,6 @@
 export type Kobo = bigint
 
+export const KOBO_PER_USD_CENT: Kobo = 1_500n
 export const PREMIUM_MONTHLY: Kobo = 150_000n
 export const PREMIUM_YEARLY: Kobo = 1_000_000n
 export const MEMBERSHIP_PRICE = PREMIUM_MONTHLY
@@ -25,4 +26,8 @@ export function showNaira(amount: Kobo) {
   const naira = `₦${(amount / 100n).toLocaleString('en-US')}`
   const kobo = amount % 100n
   return kobo === 0n ? naira : `${naira}.${String(kobo).padStart(2, '0')}`
+}
+
+export function koboFromUsdCents(cents: Kobo): Kobo {
+  return cents * KOBO_PER_USD_CENT
 }

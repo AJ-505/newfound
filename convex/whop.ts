@@ -1,0 +1,283 @@
+import { v } from 'convex/values'
+import { internalMutation } from './_generated/server'
+import { PREMIUM_YEAR_TIME } from './membership'
+import { koboFromUsdCents, parseKobo } from './money'
+import { field, textField } from './paystack'
+
+const DAY = 24 * 60 * 60 * 1000
+const MAX_SKEW_SECONDS = 300
+
+export interface WhopHeaders {
+  id: string | null
+  timestamp: string | null
+  signature: string | null
+}
+
+function base64(bytes: ArrayBuffer) {
+  let binary = ''
+  for (const byte of new Uint8Array(bytes)) {
+    binary += String.fromCharCode(byte)
+  }
+  return btoa(binary)
+}
+
+function sameText(a: string, b: string) {
+  if (a.length !== b.length) return false
+  let diff = 0
+  for (let index = 0; index < a.length; index += 1) {
+    diff |= a.charCodeAt(index) ^ b.charCodeAt(index)
+  }
+  return diff === 0
+}
+
+export async function verifyWhopSignature(
+  rawBody: string,
+  headers: WhopHeaders,
+  secret: string,
+  nowMs = Date.now(),
+) {
+  if (!secret || !headers.id || !headers.timestamp || !headers.signature) {
+    return false
+  }
+  const seconds = Number(headers.timestamp)
+  if (!Number.isFinite(seconds)) return false
+  if (Math.abs(nowMs / 1000 - seconds) > MAX_SKEW_SECONDS) return false
+  const encoder = new TextEncoder()
+  const key = await crypto.subtle.importKey(
+    'raw',
+    encoder.encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign'],
+  )
+  const signed = `${headers.id}.${headers.timestamp}.${rawBody}`
+  const expected = base64(
+    await crypto.subtle.sign('HMAC', key, encoder.encode(signed)),
+  )
+  return headers.signature
+    .split(' ')
+    .map((part) => part.trim())
+    .filter((part) => part.startsWith('v1,'))
+    .some((part) => sameText(part.slice(3), expected))
+}
+
+function timeMs(value: unknown, fallback: number) {
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    return value > 1e12 ? value : value * 1000
+  }
+  if (typeof value === 'string') {
+    const parsed = Date.parse(value)
+    if (!Number.isNaN(parsed)) return parsed
+    const numeric = Number(value)
+    if (Number.isFinite(numeric)) {
+      return numeric > 1e12 ? numeric : numeric * 1000
+    }
+  }
+  return fallback
+}
+
+function koboOf(value: unknown) {
+  const cents = parseKobo(value ?? 0)
+  return koboFromUsdCents(cents ?? 0n)
+}
+
+export const whopEvent = v.object({
+  event: v.string(),
+  paymentId: v.union(v.string(), v.null()),
+  membershipId: v.union(v.string(), v.null()),
+  userId: v.union(v.string(), v.null()),
+  planId: v.union(v.string(), v.null()),
+  status: v.union(v.string(), v.null()),
+  amountKobo: v.int64(),
+  feeKobo: v.int64(),
+  paidAt: v.number(),
+})
+
+export type WhopEvent = {
+  event: string
+  paymentId: string | null
+  membershipId: string | null
+  userId: string | null
+  planId: string | null
+  status: string | null
+  amountKobo: bigint
+  feeKobo: bigint
+  paidAt: number
+}
+
+export function normalizeWhopEvent(
+  message: unknown,
+  nowMs = Date.now(),
+): WhopEvent | null {
+  const event =
+    textField(message, 'type') ??
+    textField(message, 'event') ??
+    textField(message, 'action') ??
+    textField(message, 'event_type')
+  if (!event) return null
+  const data = field(message, 'data') ?? message
+  const membership = field(data, 'membership')
+  const membershipObject =
+    typeof membership === 'object' && membership !== null ? membership : data
+  const isMembershipEvent = event.startsWith('membership.')
+  const isPaymentEvent = event.startsWith('payment.')
+  const membershipId = isMembershipEvent
+    ? (textField(data, 'id') ?? textField(data, 'membership_id'))
+    : (textField(data, 'membership_id') ??
+      (typeof membership === 'string' ? membership : null) ??
+      textField(membershipObject, 'id'))
+  const userId =
+    textField(membershipObject, 'metadata', 'userId') ??
+    textField(membershipObject, 'metadata', 'user_id') ??
+    textField(data, 'metadata', 'userId') ??
+    textField(data, 'metadata', 'user_id') ??
+    textField(membership, 'metadata', 'userId')
+  const planId =
+    textField(data, 'plan_id') ??
+    textField(data, 'variant_id') ??
+    textField(data, 'plan', 'id') ??
+    textField(membershipObject, 'plan_id') ??
+    textField(membershipObject, 'variant_id') ??
+    textField(membership, 'plan_id')
+  const paymentId = isPaymentEvent
+    ? (textField(data, 'id') ?? textField(data, 'payment_id'))
+    : null
+  const status = textField(data, 'status')
+  const paidAt = timeMs(
+    field(data, 'paid_at') ??
+      field(data, 'created_at') ??
+      field(data, 'createdAt'),
+    nowMs,
+  )
+  const amountKobo = isPaymentEvent
+    ? koboOf(
+        field(data, 'final_amount') ??
+          field(data, 'amount') ??
+          field(data, 'subtotal') ??
+          0,
+      )
+    : 0n
+  const feeKobo = isPaymentEvent
+    ? koboOf(
+        field(data, 'fee') ??
+          field(data, 'fees') ??
+          field(data, 'whop_fee') ??
+          0,
+      )
+    : 0n
+  return {
+    event,
+    paymentId,
+    membershipId,
+    userId,
+    planId,
+    status,
+    amountKobo,
+    feeKobo,
+    paidAt,
+  }
+}
+
+const STATUS_MAP: Record<string, 'active' | 'failing' | 'stopping' | 'ended'> =
+  {
+    active: 'active',
+    trialing: 'active',
+    past_due: 'failing',
+    unpaid: 'failing',
+    failing: 'failing',
+    canceled: 'stopping',
+    cancelled: 'stopping',
+    expired: 'ended',
+    ended: 'ended',
+  }
+
+export const applyEvent = internalMutation({
+  args: whopEvent.fields,
+  handler: async (ctx, args) => {
+    if (
+      args.event === 'membership.updated' ||
+      args.event === 'payment.failed'
+    ) {
+      if (!args.membershipId) return { handled: false }
+      const row = await ctx.db
+        .query('memberships')
+        .withIndex('by_customer', (q) =>
+          q.eq('customer', args.membershipId ?? ''),
+        )
+        .unique()
+      if (!row || row.mode !== 'live') return { handled: false }
+      if (args.event === 'payment.failed') {
+        if (row.status !== 'ended') {
+          await ctx.db.patch(row._id, { status: 'failing' })
+        }
+        return { handled: true }
+      }
+      const next = STATUS_MAP[args.status ?? '']
+      if (next && next !== row.status) {
+        await ctx.db.patch(row._id, { status: next })
+      }
+      return { handled: true }
+    }
+    if (
+      args.event !== 'membership.activated' &&
+      args.event !== 'payment.succeeded'
+    ) {
+      return { handled: false }
+    }
+    if (args.event === 'payment.succeeded' && args.paymentId) {
+      const existing = await ctx.db
+        .query('payments')
+        .withIndex('by_reference', (q) =>
+          q.eq('reference', args.paymentId ?? ''),
+        )
+        .unique()
+      if (existing) return { handled: false, duplicate: true }
+      await ctx.db.insert('payments', {
+        reference: args.paymentId,
+        kind: 'membership',
+        term: 'yearly',
+        status: 'paid',
+        mode: 'live',
+        userId: args.userId ?? undefined,
+        amount: args.amountKobo,
+        fee: args.feeKobo,
+        createdAt: Date.now(),
+        paidAt: args.paidAt,
+      })
+    }
+    if (!args.userId || !args.membershipId) return { handled: true }
+    const existing = await ctx.db
+      .query('memberships')
+      .withIndex('by_customer', (q) =>
+        q.eq('customer', args.membershipId ?? ''),
+      )
+      .unique()
+    if (
+      existing &&
+      existing.mode === 'live' &&
+      existing.status === 'active' &&
+      existing.paidUntil >= args.paidAt + PREMIUM_YEAR_TIME - DAY
+    ) {
+      return { handled: true, duplicate: true }
+    }
+    const from = existing
+      ? Math.max(existing.paidUntil, args.paidAt)
+      : args.paidAt
+    const paid = {
+      userId: args.userId,
+      subscription: args.membershipId,
+      status: 'active' as const,
+      paidUntil: from + PREMIUM_YEAR_TIME,
+    }
+    if (existing) {
+      await ctx.db.patch(existing._id, paid)
+    } else {
+      await ctx.db.insert('memberships', {
+        customer: args.membershipId,
+        mode: 'live',
+        ...paid,
+      })
+    }
+    return { handled: true }
+  },
+})

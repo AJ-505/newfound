@@ -3,6 +3,7 @@ import { internal } from './_generated/api'
 import { httpAction } from './_generated/server'
 import type { ActionCtx } from './_generated/server'
 import { parseKobo } from './money'
+import { normalizeWhopEvent, verifyWhopSignature } from './whop'
 import {
   field,
   readCharge,
@@ -77,6 +78,37 @@ http.route({
     const message: unknown = JSON.parse(body)
     const event = textField(message, 'event')
     if (event) await applyEvent(ctx, event, field(message, 'data'))
+    return new Response('ok')
+  }),
+})
+
+http.route({
+  path: '/whop',
+  method: 'POST',
+  handler: httpAction(async (ctx, request) => {
+    const raw = await request.text()
+    const secret = process.env.WHOP_WEBHOOK_SECRET ?? ''
+    const signed = await verifyWhopSignature(
+      raw,
+      {
+        id: request.headers.get('webhook-id'),
+        timestamp: request.headers.get('webhook-timestamp'),
+        signature: request.headers.get('webhook-signature'),
+      },
+      secret,
+    )
+    if (!signed) return new Response('Not signed by Whop', { status: 401 })
+    let payload: unknown
+    try {
+      payload = JSON.parse(raw)
+    } catch {
+      return new Response('Bad body', { status: 400 })
+    }
+    const event = normalizeWhopEvent(payload)
+    if (!event) return new Response('ok')
+    const plan = process.env.WHOP_FOUNDING_PLAN_ID ?? ''
+    if (plan && event.planId !== plan) return new Response('ok')
+    await ctx.runMutation(internal.whop.applyEvent, event)
     return new Response('ok')
   }),
 })
