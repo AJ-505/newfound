@@ -10,9 +10,16 @@ export interface ShareCard {
   title: string
   description: string
   image: string
+  imageWidth: number
+  imageHeight: number
+  imageAlt: string
   url: string
   type: string
 }
+
+const DEFAULT_WIDTH = 1200
+const DEFAULT_HEIGHT = 630
+const DEFAULT_ALT = 'Newfound: New African music and art, found first.'
 
 const FIELD: Record<string, string> = {
   music: 'Music',
@@ -47,12 +54,18 @@ const creatorCard = (data: {
   medium: string
   about: string
   image: string | null
+  width?: number | null
+  height?: number | null
 }): ShareCard => {
   const field = FIELD[data.medium] ?? data.medium
+  const hasImage = data.image !== null
   return {
     title: `${data.name}, ${field} in ${data.place} · Newfound`,
     description: firstSentence(data.about, data.name),
-    image: data.image ? absolute(data.image) : DEFAULT_IMAGE,
+    image: hasImage && data.image ? absolute(data.image) : DEFAULT_IMAGE,
+    imageWidth: hasImage && data.width ? data.width : DEFAULT_WIDTH,
+    imageHeight: hasImage && data.height ? data.height : DEFAULT_HEIGHT,
+    imageAlt: `${data.name}, ${field} in ${data.place}, on Newfound`,
     url: `${SITE_URL}/creator/${encodeURIComponent(data.id)}`,
     type: 'profile',
   }
@@ -63,13 +76,19 @@ const workCard = (data: {
   title: string
   kind: string
   image: string | null
+  width?: number | null
+  height?: number | null
   creatorName: string
 }): ShareCard => {
   const timed = data.kind === 'song' || data.kind === 'film'
+  const hasImage = data.image !== null
   return {
     title: `${data.title} by ${data.creatorName} · Newfound`,
     description: `${timed ? 'Hear' : 'See'} ${data.title} by ${data.creatorName} on Newfound, free.`,
-    image: data.image ? absolute(data.image) : DEFAULT_IMAGE,
+    image: hasImage && data.image ? absolute(data.image) : DEFAULT_IMAGE,
+    imageWidth: hasImage && data.width ? data.width : DEFAULT_WIDTH,
+    imageHeight: hasImage && data.height ? data.height : DEFAULT_HEIGHT,
+    imageAlt: `${data.title} by ${data.creatorName} on Newfound`,
     url: `${SITE_URL}/work/${encodeURIComponent(data.id)}`,
     type:
       data.kind === 'song'
@@ -111,6 +130,8 @@ export async function loadCreatorCard(id: string): Promise<ShareCard> {
     medium: string
     about: string
     image: string | null
+    width: number | null
+    height: number | null
   }>('share:creator', { id })
   if (remote) return creatorCard(remote)
   const sample = sampleCreator(id)
@@ -122,6 +143,8 @@ export async function loadCreatorCard(id: string): Promise<ShareCard> {
       medium: sample.medium,
       about: sample.about,
       image: sample.works[0]?.image ?? null,
+      width: sample.works[0]?.width ?? null,
+      height: sample.works[0]?.height ?? null,
     })
   }
   return defaultCard()
@@ -133,6 +156,8 @@ export async function loadWorkCard(id: string): Promise<ShareCard> {
     title: string
     kind: string
     image: string | null
+    width: number | null
+    height: number | null
     creatorName: string
   }>('share:work', { id })
   if (remote) return workCard(remote)
@@ -144,6 +169,8 @@ export async function loadWorkCard(id: string): Promise<ShareCard> {
         title: work.title,
         kind: work.kind ?? (work.audio ? 'song' : 'picture'),
         image: work.image ?? null,
+        width: work.width,
+        height: work.height,
         creatorName: creator.name,
       })
     }
@@ -156,6 +183,9 @@ export function defaultCard(): ShareCard {
     title: DEFAULT_TITLE,
     description: DEFAULT_DESCRIPTION,
     image: DEFAULT_IMAGE,
+    imageWidth: DEFAULT_WIDTH,
+    imageHeight: DEFAULT_HEIGHT,
+    imageAlt: DEFAULT_ALT,
     url: SITE_URL,
     type: 'website',
   }
@@ -171,6 +201,9 @@ export function shareHead(card: ShareCard) {
       { property: 'og:type', content: card.type },
       { property: 'og:url', content: card.url },
       { property: 'og:image', content: card.image },
+      { property: 'og:image:width', content: String(card.imageWidth) },
+      { property: 'og:image:height', content: String(card.imageHeight) },
+      { property: 'og:image:alt', content: card.imageAlt },
       { property: 'og:site_name', content: 'Newfound' },
       { property: 'og:locale', content: 'en_NG' },
       { name: 'twitter:card', content: 'summary_large_image' },

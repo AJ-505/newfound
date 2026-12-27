@@ -31,6 +31,8 @@ export const creator = query({
       genre: creator.genre,
       about: creator.about,
       image: image?.image ?? null,
+      width: image?.width ?? null,
+      height: image?.height ?? null,
     }
   },
 })
@@ -51,6 +53,8 @@ export const work = query({
       title: work.title,
       kind: work.kind,
       image: presented.image,
+      width: presented.width,
+      height: presented.height,
       creatorId: creator.id,
       creatorName: creator.name,
       place: creator.place,
