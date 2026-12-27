@@ -1,6 +1,5 @@
 #!/usr/bin/env node
 import { existsSync, readFileSync } from 'node:fs'
-import { basename } from 'node:path'
 import { spawnSync } from 'node:child_process'
 
 const FAMOUS = [
@@ -52,18 +51,26 @@ function whyLine(row) {
   return 'Found on the web.'
 }
 
-function toItem(row, isStarFile) {
+function priorityOf(row, key) {
+  const raw = String(row.priority ?? '').trim().toLowerCase()
+  if (raw === 'star' || FAMOUS.includes(key)) return { rank: 0, label: 'star' }
+  if (raw === 'rising') return { rank: 0.5, label: 'rising' }
+  if (/^\d+$/.test(raw)) return { rank: Number(raw), label: raw }
+  return { rank: 9, label: 'other' }
+}
+
+function toItem(row) {
   const name = String(row.name ?? '').trim().replace(/\s+/g, ' ')
   const profileUrl = String(row.profile_url ?? '').trim()
   if (!name || !/^https?:\/\//.test(profileUrl)) return null
-  const priority = Number.parseInt(String(row.priority ?? ''), 10)
   const key = name.toLowerCase()
-  const star = isStarFile || FAMOUS.includes(key)
+  const priority = priorityOf(row, key)
+  const star = priority.label === 'star'
   const other = [...new Set(urlsFrom(row.other_urls))].filter((url) => url !== profileUrl).slice(0, 6)
   const item = {
-    rank: star ? 0 : Number.isFinite(priority) ? priority : 9,
+    rank: priority.rank,
     star,
-    priority: Number.isFinite(priority) ? priority : 9,
+    priority: priority.rank,
     name: name.slice(0, 120),
     artForm: String(row.art_form ?? '').trim().toLowerCase().slice(0, 40) || 'other',
     subGenre: String(row.sub_genre ?? '').trim().slice(0, 80),
@@ -80,19 +87,16 @@ function collect(paths) {
   const byName = new Map()
   let total = 0
   for (const path of paths) {
-    const isStarFile = /\/stars\//.test(path) || basename(path).toLowerCase().includes('star')
     const table = parseCsv(readFileSync(path, 'utf8'))
     const header = table.shift().map((h) => h.trim())
     for (const cells of table) {
       total += 1
       const row = Object.fromEntries(header.map((h, i) => [h, cells[i] ?? '']))
-      const item = toItem(row, isStarFile)
+      const item = toItem(row)
       if (!item) continue
       const key = item.name.toLowerCase()
       const before = byName.get(key)
-      if (!before) { byName.set(key, item); continue }
-      const better = item.star !== before.star ? item.star : item.priority < before.priority
-      if (better) byName.set(key, item)
+      if (!before || item.rank < before.rank) byName.set(key, item)
     }
   }
   const items = [...byName.values()].sort(
