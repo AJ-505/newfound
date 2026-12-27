@@ -354,8 +354,10 @@ function DiscoverScreen({
   return (
     <>
       <header className="top glass">
-        <span className="mark" aria-hidden="true" />
-        <span className="word">Newfound</span>
+        <span className="brand">
+          <span className="mark" aria-hidden="true" />
+          <span className="word">Newfound</span>
+        </span>
         <nav className="tabs" aria-label="Kinds of work">
           {TABS.map((item) => (
             <button

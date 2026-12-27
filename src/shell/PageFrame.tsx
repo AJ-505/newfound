@@ -10,8 +10,10 @@ export function PageFrame({
   return (
     <>
       <header className="top glass">
-        <span className="mark" aria-hidden="true" />
-        <span className="word">Newfound</span>
+        <span className="brand">
+          <span className="mark" aria-hidden="true" />
+          <span className="word">Newfound</span>
+        </span>
         <a className="member push" href="/">
           Discover
         </a>
