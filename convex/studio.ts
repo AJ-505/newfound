@@ -11,6 +11,7 @@ import {
 } from './limits'
 import { optionalText, requireText, requireUserId, currentUserId } from './lib'
 import { presentWork } from './media'
+import { GIFT_RULES } from './giftRules'
 import { cleanLinks, profileLink } from './links'
 import { GENRES, MEDIA, MOODS } from './vocabulary'
 import type { Medium } from './vocabulary'
@@ -47,6 +48,7 @@ function validateProfile(args: {
   mood: string
   language?: string
   about: string
+  thanksNote?: string
 }) {
   if (!(MEDIA as readonly string[]).includes(args.medium)) {
     throw new ConvexError('Choose a kind of work')
@@ -66,6 +68,7 @@ function validateProfile(args: {
     mood: args.mood,
     language: optionalText(args.language, LIMITS.language),
     about: requireText(args.about, 'short description', LIMITS.about),
+    thanksNote: optionalText(args.thanksNote, GIFT_RULES.thanksNoteMax),
   }
 }
 
@@ -128,6 +131,7 @@ export const studioData = query({
         language: creator.language ?? '',
         about: creator.about,
         links: creator.links ?? [],
+        thanksNote: creator.thanksNote ?? '',
         hidden: creator.hiddenAt !== undefined,
       },
       works: await Promise.all(
@@ -175,6 +179,7 @@ export const createCreator = mutation({
     language: v.optional(v.string()),
     about: v.string(),
     links: v.optional(v.array(profileLink)),
+    thanksNote: v.optional(v.string()),
     declare: v.boolean(),
     inviteCode: v.optional(v.string()),
   },
@@ -231,6 +236,7 @@ export const updateCreator = mutation({
     language: v.optional(v.string()),
     about: v.string(),
     links: v.optional(v.array(profileLink)),
+    thanksNote: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const creator = await requireCreator(ctx)

@@ -3,6 +3,7 @@ import { useClerk, useUser } from '@clerk/tanstack-react-start'
 import { useAction, useMutation } from 'convex/react'
 import { api } from '../../convex/_generated/api'
 import { errorText } from '#/shell/errors'
+import { GiftSettings } from '#/gifts/GiftSettings'
 import { PageFrame } from '#/shell/PageFrame'
 import { removeSignIn } from './removeSignIn'
 
@@ -90,6 +91,7 @@ export function AccountPage() {
           Read <a href="/rules">what we save</a>.
         </p>
       </section>
+      <GiftSettings />
       <section className="studio-card glass">
         <h2>Delete your account</h2>
         <p className="studio-lead">

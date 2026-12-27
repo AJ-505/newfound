@@ -14,6 +14,8 @@ import type * as context from "../context.js";
 import type * as contextDev from "../contextDev.js";
 import type * as discover from "../discover.js";
 import type * as events from "../events.js";
+import type * as giftRules from "../giftRules.js";
+import type * as gifts from "../gifts.js";
 import type * as http from "../http.js";
 import type * as lib from "../lib.js";
 import type * as likes from "../likes.js";
@@ -47,6 +49,8 @@ declare const fullApi: ApiFromModules<{
   contextDev: typeof contextDev;
   discover: typeof discover;
   events: typeof events;
+  giftRules: typeof giftRules;
+  gifts: typeof gifts;
   http: typeof http;
   lib: typeof lib;
   likes: typeof likes;

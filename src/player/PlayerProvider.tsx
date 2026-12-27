@@ -3,6 +3,8 @@ import type { ReactNode } from 'react'
 import { useMutation, useQuery } from 'convex/react'
 import { api } from '../../convex/_generated/api'
 import type { Song } from '#/catalogue/catalogue'
+import { GiftMomentHost } from '#/gifts/GiftMomentHost'
+import type { FinishedSong } from '#/gifts/rules'
 import { MembershipDialog } from '#/membership/MembershipDialog'
 import { responseFor } from '#/taste/response'
 import type { Action } from '#/taste/response'
@@ -23,6 +25,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const [premiumOpen, setPremiumOpen] = useState(false)
   const [ad, setAd] = useState(false)
   const [adLeft, setAdLeft] = useState(AD_SECONDS)
+  const [lastFinished, setLastFinished] = useState<FinishedSong | null>(null)
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const heardRef = useRef(false)
   const startsRef = useRef(0)
@@ -125,6 +128,14 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     if (!song) return
     heardRef.current = true
     respond(song, 'finish')
+    setLastFinished({
+      creatorId: song.creator.id,
+      creatorName: song.creator.name,
+      workId: song.id,
+      workTitle: song.title,
+      at: Date.now(),
+      sample: song.creator.sample === true,
+    })
     start(neighbour(songs, song, 1))
   }, [respond, song, songs, start])
 
@@ -256,6 +267,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     ad,
     adLeft,
     featured,
+    lastFinished,
     setSongs,
     toggle,
     skip,
@@ -269,18 +281,20 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   return (
     <PlayerContext.Provider value={value}>
-      {children}
-      <audio
-        ref={audioRef}
-        preload="metadata"
-        src={song?.audio}
-        onTimeUpdate={(event) => setPosition(event.currentTarget.currentTime)}
-        onEnded={finish}
-      />
-      <PlayerBar />
-      {premiumOpen ? (
-        <MembershipDialog onClose={() => setPremiumOpen(false)} />
-      ) : null}
+      <GiftMomentHost>
+        {children}
+        <audio
+          ref={audioRef}
+          preload="metadata"
+          src={song?.audio}
+          onTimeUpdate={(event) => setPosition(event.currentTarget.currentTime)}
+          onEnded={finish}
+        />
+        <PlayerBar />
+        {premiumOpen ? (
+          <MembershipDialog onClose={() => setPremiumOpen(false)} />
+        ) : null}
+      </GiftMomentHost>
     </PlayerContext.Provider>
   )
 }

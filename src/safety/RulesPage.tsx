@@ -33,6 +33,33 @@ export function RulesPage() {
           this page before real payments open.
         </p>
 
+        <h2 id="gifts">Gifts</h2>
+        <p>You can give a gift to a creator from their page at any time.</p>
+        <p>
+          Newfound also asks at a few real moments, such as after you finish
+          three works by one creator in a week. These suggestions follow hard
+          limits:
+        </p>
+        <ul>
+          <li>At most two suggestions a week.</li>
+          <li>Never more than one a day.</li>
+          <li>No suggestions from 22:00 to 07:00 on your device.</li>
+          <li>
+            No suggestions for 72 hours after you give a gift, and none for that
+            creator for 14 days.
+          </li>
+          <li>Premium listeners are never asked.</li>
+          <li>You can turn suggestions off in Account at any time.</li>
+        </ul>
+        <p>
+          Your name shows on a creator's gift wall only if you choose to show
+          it. Amounts are never shown on a gift wall.
+        </p>
+        <p>
+          A gift is a payment to a creator. It is not a charity donation and it
+          does not buy a share of the work.
+        </p>
+
         <h2>What we save</h2>
         <ul>
           <li>
@@ -49,12 +76,16 @@ export function RulesPage() {
             Your payments: the amount, the date, who the gift was for, and the
             name and greeting that you write. We do not see your card number.
           </li>
+          <li>
+            The name you choose to show next to a gift, and the thank-you note a
+            creator writes.
+          </li>
         </ul>
         <p>
           We use this to sign you in, to choose what you see, and to count how
           many people found a creator. Creators see a number. They do not see
-          who you are. We do not show advertisements, and we do not sell this
-          data.
+          who you are, unless you choose to show your name next to a gift. We do
+          not show outside advertisements, and we do not sell this data.
         </p>
 
         <h2>Who keeps it for us</h2>

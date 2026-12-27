@@ -11,6 +11,7 @@ import {
 import type { ActionCtx, MutationCtx, QueryCtx } from './_generated/server'
 import type { Doc } from './_generated/dataModel'
 import { currentUserId, optionalText, requireText } from './lib'
+import { cleanPublicName } from './giftRules'
 import { LIMITS, MAX_STARTED_PAYMENTS } from './limits'
 import { presentWork } from './media'
 import { extendMembership, PREMIUM_YEAR_TIME, renewalOwner } from './membership'
@@ -98,6 +99,7 @@ export const openGift = internalMutation({
     workId: v.optional(v.string()),
     forName: v.optional(v.string()),
     greeting: v.optional(v.string()),
+    publicName: v.optional(v.string()),
   },
   handler: async (ctx, gift) => {
     const mode = requirePaymentMode()
@@ -108,6 +110,14 @@ export const openGift = internalMutation({
       throw new ConvexError('You cannot give a gift to yourself')
     }
     await refuseManyStarts(ctx, gift.userId)
+    let publicName: string | undefined
+    if (gift.publicName !== undefined && gift.publicName.trim()) {
+      const clean = cleanPublicName(gift.publicName)
+      if (!clean) {
+        throw new ConvexError('Write a name of 2 to 24 letters for the wall')
+      }
+      publicName = clean
+    }
 
     const row = {
       reference: `gift-${crypto.randomUUID()}`,
@@ -117,6 +127,7 @@ export const openGift = internalMutation({
       userId: gift.userId,
       creatorId: creator.id,
       amount,
+      publicName,
       createdAt: Date.now(),
     }
     if (gift.kind === 'tip') {
@@ -221,6 +232,7 @@ export const startGift = action({
     workId: v.optional(v.string()),
     forName: v.optional(v.string()),
     greeting: v.optional(v.string()),
+    publicName: v.optional(v.string()),
   },
   handler: async (ctx, gift): Promise<Checkout> => {
     const { userId, email } = await requirePayer(ctx)
@@ -370,6 +382,7 @@ export const ownPayment = internalQuery({
       mode: payment.mode,
       amount: showNaira(payment.amount),
       creatorName: creator?.name ?? null,
+      thanksNote: creator?.thanksNote ?? null,
       giftCode: payment.status === 'paid' ? (payment.giftCode ?? null) : null,
     }
   },
@@ -382,6 +395,7 @@ type OwnPayment = {
   mode: Doc<'payments'>['mode']
   amount: string
   creatorName: string | null
+  thanksNote: string | null
   giftCode: string | null
 }
 
@@ -460,6 +474,7 @@ export const earnings = query({
       gifts: gifts.slice(0, LISTED_GIFTS).map((gift) => ({
         id: gift._id,
         kind: gift.kind,
+        name: gift.publicName ?? null,
         amount: showNaira(gift.amount),
         returned: gift.refunded ? showNaira(gift.refunded) : null,
         at: gift.paidAt ?? gift.createdAt,

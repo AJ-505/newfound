@@ -1,5 +1,6 @@
 import { useQuery } from 'convex/react'
 import { api } from '../../convex/_generated/api'
+import { STUDIO } from '#/gifts/copy'
 
 const day = (at: number) =>
   new Date(at).toLocaleDateString('en-GB', {
@@ -15,6 +16,7 @@ export function Earnings() {
     <section className="studio-card glass">
       <p className="studio-kicker">Gifts from people</p>
       <h2>{earnings.total}</h2>
+      <p className="studio-lead">{STUDIO.ledgerHelper}</p>
       <p className="studio-lead">
         {earnings.test
           ? 'These are test payments. They are not real money.'
@@ -27,7 +29,8 @@ export function Earnings() {
           {earnings.gifts.map((gift) => (
             <li key={gift.id}>
               <span>
-                {gift.kind === 'personal' ? 'Personal gift' : 'Gift'},{' '}
+                {gift.name ?? 'A supporter'} ·{' '}
+                {gift.kind === 'personal' ? 'Personal gift' : 'Gift'} ·{' '}
                 {day(gift.at)}
               </span>
               <span>

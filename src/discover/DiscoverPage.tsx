@@ -50,14 +50,21 @@ const tabOf = (hash: string): Tab =>
 export function DiscoverPage({
   creatorId,
   workId,
+  openGift,
 }: {
   creatorId?: string
   workId?: string
+  openGift?: boolean
 }) {
   const discover = useDiscover()
   if (!discover) return <div className="loading-screen">Loading…</div>
   return (
-    <DiscoverScreen discover={discover} creatorId={creatorId} workId={workId} />
+    <DiscoverScreen
+      discover={discover}
+      creatorId={creatorId}
+      workId={workId}
+      openGift={openGift}
+    />
   )
 }
 
@@ -65,10 +72,12 @@ function DiscoverScreen({
   discover,
   creatorId,
   workId,
+  openGift,
 }: {
   discover: Discover
   creatorId?: string
   workId?: string
+  openGift?: boolean
 }) {
   const { catalogue, taste, moment, interests, liked } = discover
   const { respond, saveInterests, toggleLike } = discover
@@ -159,6 +168,7 @@ function DiscoverScreen({
         song={player.playing ? player.song : null}
         small={small}
         actions={actions}
+        openGift={openGift}
       />
     )
   } else if (query.trim()) {

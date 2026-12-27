@@ -1,6 +1,7 @@
 import { query } from './_generated/server'
 import type { QueryCtx } from './_generated/server'
 import type { Doc } from './_generated/dataModel'
+import { GIFT_RULES } from './giftRules'
 import { currentUserId } from './lib'
 import { presentWork } from './media'
 
@@ -26,6 +27,7 @@ async function realCreators(ctx: QueryCtx) {
         language: creator.language ?? null,
         about: creator.about,
         links: creator.links ?? [],
+        thanksNote: creator.thanksNote ?? null,
         works: await Promise.all(visible.map((work) => presentWork(ctx, work))),
       }
     }),
@@ -109,7 +111,7 @@ export const viewer = query({
   handler: async (ctx) => {
     const userId = await currentUserId(ctx)
     if (!userId) return null
-    const [interests, likes, events] = await Promise.all([
+    const [interests, likes, events, own, paymentRows] = await Promise.all([
       ctx.db
         .query('interests')
         .withIndex('by_user', (q) => q.eq('userId', userId))
@@ -123,8 +125,33 @@ export const viewer = query({
         .withIndex('by_user', (q) => q.eq('userId', userId))
         .order('desc')
         .take(500),
+      ctx.db
+        .query('creators')
+        .withIndex('by_owner', (q) => q.eq('ownerId', userId))
+        .unique(),
+      ctx.db
+        .query('payments')
+        .withIndex('by_user', (q) => q.eq('userId', userId))
+        .order('desc')
+        .take(100),
     ])
+    const gifts = paymentRows
+      .filter(
+        (row) =>
+          (row.kind === 'tip' || row.kind === 'personal') &&
+          (row.status === 'paid' || row.status === 'refunded') &&
+          row.creatorId !== undefined,
+      )
+      .sort((a, b) => (b.paidAt ?? b.createdAt) - (a.paidAt ?? a.createdAt))
+      .slice(0, GIFT_RULES.giftListMax)
+      .map((row) => ({
+        creatorId: row.creatorId as string,
+        kind: row.kind as 'tip' | 'personal',
+        paidAt: row.paidAt ?? row.createdAt,
+      }))
     return {
+      ownCreatorId: own?.id ?? null,
+      gifts,
       likes: likes.map((like) => like.workId),
       interests: {
         medium: interests?.medium ?? [],

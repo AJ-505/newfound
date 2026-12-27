@@ -31,6 +31,7 @@ export interface CreatorEntry {
   language?: string
   about: string
   links?: ProfileLink[]
+  thanksNote?: string
   shown: number
   finished: number
   returned: number

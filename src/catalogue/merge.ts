@@ -44,6 +44,7 @@ function realCreator(
     language: creator.language ?? undefined,
     about: creator.about,
     links: creator.links,
+    thanksNote: creator.thanksNote ?? undefined,
     shown: counts?.shown ?? 0,
     finished: counts?.finished ?? 0,
     returned: counts?.returned ?? 0,
