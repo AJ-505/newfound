@@ -4,6 +4,11 @@ import { useSignIn } from '@clerk/tanstack-react-start'
 import { isClerkAPIResponseError } from '@clerk/tanstack-react-start/errors'
 import { PREMIUM_MONTHLY, PREMIUM_YEARLY, showNaira } from '../../convex/money'
 import { SAMPLE_CREATORS } from '#/catalogue/catalogue'
+import {
+  FOUNDING_CARD_NOTE,
+  FOUNDING_PRICE_TEXT,
+  WHOP_FOUNDING_URL,
+} from '#/share/links'
 
 interface ShownWork {
   id: string
@@ -524,7 +529,7 @@ export function LandingPage() {
               </li>
               <li>
                 <Check />
-                Paid in naira through Paystack.
+                Monthly in naira through Paystack, or USD 7 once on Whop.
               </li>
               <li>
                 <Check />A fee that helps keep Newfound open for new African
@@ -551,12 +556,20 @@ export function LandingPage() {
             <span className="landing-offer-glow" aria-hidden="true" />
             <p className="landing-offer-tag">Founding Premium</p>
             <p className="landing-offer-price">
-              <span className="landing-price-main">
-                {showNaira(PREMIUM_YEARLY)}
-              </span>
-              <span className="landing-price-term">
-                for 12 months, paid once
-              </span>
+              <span className="landing-price-main">USD 7</span>
+            </p>
+            <p className="landing-offer-save">{FOUNDING_PRICE_TEXT}</p>
+            <a
+              className="main-action landing-primary landing-founding"
+              href={WHOP_FOUNDING_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Get Founding Premium
+              <Arrow />
+            </a>
+            <p className="landing-offer-note landing-card-note">
+              {FOUNDING_CARD_NOTE}
             </p>
             <p className="landing-offer-save">
               Save {showNaira(PREMIUM_MONTHLY * 12n - PREMIUM_YEARLY)} against

@@ -1276,3 +1276,12 @@
     transform: none;
   }
 }
+
+.landing-founding {
+  margin-top: 18px;
+  width: 100%;
+}
+
+.landing-card-note {
+  margin-top: 10px;
+}

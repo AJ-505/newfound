@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
+import { useAuth } from '@clerk/tanstack-react-start'
 import { useAction, useMutation, useQuery } from 'convex/react'
 import type { FunctionReturnType } from 'convex/server'
 import { api } from '../../convex/_generated/api'
@@ -7,6 +8,11 @@ import { PREMIUM_MONTHLY, PREMIUM_YEARLY, showNaira } from '../../convex/money'
 import { TestNote } from '#/payments/TestNote'
 import { useCheckout } from '#/payments/useCheckout'
 import { errorText } from '#/shell/errors'
+import {
+  FOUNDING_CARD_NOTE,
+  FOUNDING_PRICE_TEXT,
+  foundingUrl,
+} from '#/share/links'
 
 type Membership = NonNullable<FunctionReturnType<typeof api.membership.mine>>
 
@@ -62,32 +68,28 @@ function CountMe() {
 }
 
 function Join({ test }: { test: boolean }) {
+  const { userId } = useAuth()
   const startMembership = useAction(api.payments.startMembership)
-  const yearly = useCheckout(() => startMembership({ term: 'yearly' }))
   const monthly = useCheckout(() => startMembership({ term: 'monthly' }))
-  const busy = yearly.busy || monthly.busy
-  const error = yearly.error || monthly.error
   return (
     <Panel
-      words="No ads. Pay once for a full year, or pay each month. You can stop a monthly plan at any time."
-      error={error}
+      words="No ads. Go Founding for a full year, or pay each month. You can stop a monthly plan at any time."
+      error={monthly.error}
     >
       {test ? <TestNote /> : null}
       <div className="premium-terms">
-        <button
+        <a
           className="main-action"
-          type="button"
-          disabled={busy}
-          onClick={() => void yearly.pay()}
+          href={foundingUrl(userId)}
+          target="_blank"
+          rel="noopener noreferrer"
         >
-          {yearly.busy
-            ? 'Opening Paystack…'
-            : `Go Yearly · ${showNaira(PREMIUM_YEARLY)}`}
-        </button>
+          Founding Premium · USD 7
+        </a>
         <button
           className="plain"
           type="button"
-          disabled={busy}
+          disabled={monthly.busy}
           onClick={() => void monthly.pay()}
         >
           {monthly.busy
@@ -96,9 +98,9 @@ function Join({ test }: { test: boolean }) {
         </button>
       </div>
       <p className="premium-note">
-        Yearly: 12 months for the price of under 7. The founding price, paid
-        once.
+        {FOUNDING_PRICE_TEXT}. Yearly: 12 months for the price of under 7.
       </p>
+      <p className="premium-note">{FOUNDING_CARD_NOTE}</p>
     </Panel>
   )
 }
@@ -172,8 +174,8 @@ export function MembershipDialog({ onClose }: { onClose: () => void }) {
       <p className="premium-kicker">Newfound Premium</p>
       <div className="price">{showNaira(PREMIUM_MONTHLY)}</div>
       <p>
-        A month, or {showNaira(PREMIUM_YEARLY)} once for a full year. Premium
-        removes all ads. Free listening stays free with short ads.
+        A month, or USD 7 once for 12 months (about {showNaira(PREMIUM_YEARLY)}
+        ). Premium removes all ads. Free listening stays free with short ads.
       </p>
       <PremiumState />
       <div className="dialog-actions">
