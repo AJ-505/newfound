@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 import { PREMIUM_MONTHLY, showNaira } from '../../convex/money'
-import { Icon, WorkPicture } from '#/discover/WorkCards'
+import { Icon, WorkPicture, songCredit } from '#/discover/WorkCards'
 import { clock } from './clock'
 import { usePlayer } from './context'
 
@@ -109,6 +109,9 @@ export function PlayerBar() {
           <span className="words">
             <span className="name">{song.title}</span>
             <span className="kind">{song.creator.name}</span>
+            {songCredit(song) ? (
+              <span className="kind song-credit">{songCredit(song)}</span>
+            ) : null}
           </span>
         </div>
         <div className="keys">

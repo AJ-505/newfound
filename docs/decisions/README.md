@@ -56,3 +56,4 @@ This repository is public. Do not write phone numbers, email addresses, password
 | [0031](0031-context-dev.md) | Context.dev fills profiles and finds creators | decided |
 | [0032](0032-premium-whop-circles-and-share-cards.md) | Premium price, Whop Founding link, circles, share cards and the payment seam | decided |
 | [0033](0033-gift-moments.md) | Gift moments in the player | decided |
+| [0034](0034-sample-songs-real-cc.md) | Sample songs are real CC recordings with credit | decided |

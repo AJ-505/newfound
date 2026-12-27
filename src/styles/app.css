@@ -457,3 +457,9 @@ dialog::backdrop { background: rgb(9 9 11 / .38); }
 @media (max-width: 980px) {
   .gift-moment-quiet { top: 88px; margin-top: 84px; }
 }
+
+.song-credit { font-size: 11.5px; color: var(--quiet); }
+.now .song-credit { display: none; }
+@media (min-width: 981px) {
+  .now .song-credit { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 34ch; }
+}

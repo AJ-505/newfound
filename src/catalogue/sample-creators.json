@@ -20,10 +20,16 @@
         "height": 1050,
         "focus": "65% 60%",
         "tone": "#9e6036",
-        "audio": "/audio/ogbete.mp3",
+        "audio": "/audio/imela.mp3",
         "seconds": 34,
         "pictureBy": "Priscilla Du Preez",
-        "pictureUrl": "https://images.unsplash.com/photo-1547357812-4a336d835928"
+        "pictureUrl": "https://images.unsplash.com/photo-1547357812-4a336d835928",
+        "songTitle": "Imela",
+        "songArtist": "Ugo Mbaise",
+        "songCountry": "Nigeria",
+        "songUrl": "https://freemusicarchive.org/music/ugo-mbaise/ekene/imela/",
+        "songLicence": "CC BY 4.0",
+        "songLicenceUrl": "https://creativecommons.org/licenses/by/4.0/"
       },
       {
         "id": "damilola-2",
@@ -33,10 +39,16 @@
         "height": 520,
         "focus": "50% 50%",
         "tone": "#9e6742",
-        "audio": "/audio/aunty.mp3",
-        "seconds": 32,
+        "audio": "/audio/kojupere.mp3",
+        "seconds": 34,
         "pictureBy": "Priscilla Du Preez",
-        "pictureUrl": "https://images.unsplash.com/photo-1547357812-4a336d835928"
+        "pictureUrl": "https://images.unsplash.com/photo-1547357812-4a336d835928",
+        "songTitle": "kojupere",
+        "songArtist": "Youssouf Karembe",
+        "songCountry": "Mali",
+        "songUrl": "https://archive.org/details/jamendo-120585",
+        "songLicence": "CC BY-SA 3.0",
+        "songLicenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
       }
     ]
   },
@@ -61,10 +73,16 @@
         "height": 467,
         "focus": "50% 45%",
         "tone": "#6b6b6b",
-        "audio": "/audio/aunty.mp3",
-        "seconds": 32,
+        "audio": "/audio/imela.mp3",
+        "seconds": 34,
         "pictureBy": "Ariyo Aanu",
-        "pictureUrl": "https://images.unsplash.com/photo-1605618692258-6a0bf2dc44cd"
+        "pictureUrl": "https://images.unsplash.com/photo-1605618692258-6a0bf2dc44cd",
+        "songTitle": "Imela",
+        "songArtist": "Ugo Mbaise",
+        "songCountry": "Nigeria",
+        "songUrl": "https://freemusicarchive.org/music/ugo-mbaise/ekene/imela/",
+        "songLicence": "CC BY 4.0",
+        "songLicenceUrl": "https://creativecommons.org/licenses/by/4.0/"
       },
       {
         "id": "kelechi-2",
@@ -74,10 +92,16 @@
         "height": 520,
         "focus": "50% 50%",
         "tone": "#6b6b6b",
-        "audio": "/audio/ogbete.mp3",
+        "audio": "/audio/soobindoor.mp3",
         "seconds": 34,
         "pictureBy": "Ariyo Aanu",
-        "pictureUrl": "https://images.unsplash.com/photo-1605618692258-6a0bf2dc44cd"
+        "pictureUrl": "https://images.unsplash.com/photo-1605618692258-6a0bf2dc44cd",
+        "songTitle": "Soobindoor",
+        "songArtist": "Jali Musa Jawara, recorded by Thomas Ladonne",
+        "songCountry": "Guinea",
+        "songUrl": "https://archive.org/details/ThomasLadonne_Guinea_Traditional",
+        "songLicence": "CC BY-SA 2.5",
+        "songLicenceUrl": "https://creativecommons.org/licenses/by-sa/2.5/"
       }
     ]
   },
@@ -101,10 +125,16 @@
         "height": 1200,
         "focus": "50% 45%",
         "tone": "#1c659e",
-        "audio": "/audio/ogbete.mp3",
+        "audio": "/audio/kigoma.mp3",
         "seconds": 34,
         "pictureBy": "Gracious Adebayo",
-        "pictureUrl": "https://images.unsplash.com/photo-1634509507978-237c1dbc1505"
+        "pictureUrl": "https://images.unsplash.com/photo-1634509507978-237c1dbc1505",
+        "songTitle": "Kigoma (Lumba Afro Song)",
+        "songArtist": "Kesipa",
+        "songCountry": "Uganda",
+        "songUrl": "https://archive.org/details/jamendo-234984",
+        "songLicence": "CC BY-SA 3.0",
+        "songLicenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
       },
       {
         "id": "tamunoemi-2",
@@ -114,10 +144,16 @@
         "height": 520,
         "focus": "50% 50%",
         "tone": "#1c769e",
-        "audio": "/audio/last-bus.mp3",
-        "seconds": 39,
+        "audio": "/audio/ewurama.mp3",
+        "seconds": 34,
         "pictureBy": "Gracious Adebayo",
-        "pictureUrl": "https://images.unsplash.com/photo-1634509507978-237c1dbc1505"
+        "pictureUrl": "https://images.unsplash.com/photo-1634509507978-237c1dbc1505",
+        "songTitle": "Ewurama",
+        "songArtist": "Efam",
+        "songCountry": "Ghana",
+        "songUrl": "https://archive.org/details/jamendo-248063",
+        "songLicence": "CC BY 3.0",
+        "songLicenceUrl": "https://creativecommons.org/licenses/by/3.0/"
       }
     ]
   },
@@ -142,10 +178,16 @@
         "height": 1050,
         "focus": "60% 55%",
         "tone": "#9e4d3b",
-        "audio": "/audio/small-change.mp3",
-        "seconds": 41,
+        "audio": "/audio/peace.mp3",
+        "seconds": 34,
         "pictureBy": "benjamin lehman",
-        "pictureUrl": "https://images.unsplash.com/photo-1629907451365-6731862a0d32"
+        "pictureUrl": "https://images.unsplash.com/photo-1629907451365-6731862a0d32",
+        "songTitle": "Peace",
+        "songArtist": "Lordmoon",
+        "songCountry": "Nigeria",
+        "songUrl": "https://freemusicarchive.org/music/lordmoon/sorry-im-different/peace-3/",
+        "songLicence": "CC BY-SA 4.0",
+        "songLicenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
       }
     ]
   },
@@ -170,10 +212,16 @@
         "height": 534,
         "focus": "52% 45%",
         "tone": "#7e7f9e",
-        "audio": "/audio/small-change.mp3",
-        "seconds": 41,
+        "audio": "/audio/peace.mp3",
+        "seconds": 34,
         "pictureBy": "Paul Zoetemeijer",
-        "pictureUrl": "https://images.unsplash.com/photo-1530917203633-106d4a1a0967"
+        "pictureUrl": "https://images.unsplash.com/photo-1530917203633-106d4a1a0967",
+        "songTitle": "Peace",
+        "songArtist": "Lordmoon",
+        "songCountry": "Nigeria",
+        "songUrl": "https://freemusicarchive.org/music/lordmoon/sorry-im-different/peace-3/",
+        "songLicence": "CC BY-SA 4.0",
+        "songLicenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
       },
       {
         "id": "terna-2",
@@ -183,10 +231,16 @@
         "height": 520,
         "focus": "50% 50%",
         "tone": "#9e6f5b",
-        "audio": "/audio/last-bus.mp3",
-        "seconds": 39,
+        "audio": "/audio/hre.mp3",
+        "seconds": 34,
         "pictureBy": "Paul Zoetemeijer",
-        "pictureUrl": "https://images.unsplash.com/photo-1530917203633-106d4a1a0967"
+        "pictureUrl": "https://images.unsplash.com/photo-1530917203633-106d4a1a0967",
+        "songTitle": "My City (HRE)",
+        "songArtist": "Tadz",
+        "songCountry": "Zimbabwe",
+        "songUrl": "https://freemusicarchive.org/music/tadz/the-1985-high-on-life-ep/my-city-hre/",
+        "songLicence": "CC0 1.0",
+        "songLicenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
       }
     ]
   },
@@ -211,10 +265,16 @@
         "height": 467,
         "focus": "33% 40%",
         "tone": "#9e7468",
-        "audio": "/audio/aunty.mp3",
-        "seconds": 32,
+        "audio": "/audio/hakupindwi.mp3",
+        "seconds": 34,
         "pictureBy": "Luz Mendoza",
-        "pictureUrl": "https://images.unsplash.com/photo-1537930385926-b88db6f104a1"
+        "pictureUrl": "https://images.unsplash.com/photo-1537930385926-b88db6f104a1",
+        "songTitle": "Hakupindwi",
+        "songArtist": "Lindi Marc ft Kross Marc",
+        "songCountry": "Zimbabwe",
+        "songUrl": "https://archive.org/details/jamendo-252530",
+        "songLicence": "CC BY 3.0",
+        "songLicenceUrl": "https://creativecommons.org/licenses/by/3.0/"
       }
     ]
   },
@@ -239,10 +299,16 @@
         "height": 467,
         "focus": "70% 60%",
         "tone": "#6b6b6b",
-        "audio": "/audio/corner.mp3",
-        "seconds": 35,
+        "audio": "/audio/ongena-mali.mp3",
+        "seconds": 34,
         "pictureBy": "WolffStudios W!",
-        "pictureUrl": "https://images.unsplash.com/photo-1776073250790-d2e46f516a08"
+        "pictureUrl": "https://images.unsplash.com/photo-1776073250790-d2e46f516a08",
+        "songTitle": "Ongena Mali",
+        "songArtist": "Tiga Maine",
+        "songCountry": "South Africa",
+        "songUrl": "https://freemusicarchive.org/music/tiga-maine/single/ongena-mali-ft-mshizil-sa-x-mseventy-deetee-sihle-da-poet/",
+        "songLicence": "CC BY 4.0",
+        "songLicenceUrl": "https://creativecommons.org/licenses/by/4.0/"
       }
     ]
   },
@@ -267,10 +333,16 @@
         "height": 935,
         "focus": "50% 45%",
         "tone": "#9e937d",
-        "audio": "/audio/gogo.mp3",
-        "seconds": 36,
+        "audio": "/audio/la-rafale.mp3",
+        "seconds": 34,
         "pictureBy": "Łukasz Rawa",
-        "pictureUrl": "https://images.unsplash.com/photo-1612549354052-a91bd7d0bff6"
+        "pictureUrl": "https://images.unsplash.com/photo-1612549354052-a91bd7d0bff6",
+        "songTitle": "LA RAFALE_Trop de tises-bê",
+        "songArtist": "toli blast",
+        "songCountry": "Gabon",
+        "songUrl": "https://archive.org/details/jamendo-149152",
+        "songLicence": "CC BY-SA 3.0",
+        "songLicenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
       }
     ]
   },
@@ -295,10 +367,16 @@
         "height": 497,
         "focus": "50% 45%",
         "tone": "#9e5137",
-        "audio": "/audio/gogo.mp3",
-        "seconds": 36,
+        "audio": "/audio/shintja-lento.mp3",
+        "seconds": 34,
         "pictureBy": "Seven Colors",
-        "pictureUrl": "https://images.unsplash.com/photo-1671108801041-8d3c4f1bed77"
+        "pictureUrl": "https://images.unsplash.com/photo-1671108801041-8d3c4f1bed77",
+        "songTitle": "shintja lento_Musicalsa",
+        "songArtist": "Tino-Tex RSA",
+        "songCountry": "South Africa",
+        "songUrl": "https://archive.org/details/jamendo-450172",
+        "songLicence": "CC BY 3.0",
+        "songLicenceUrl": "https://creativecommons.org/licenses/by/3.0/"
       },
       {
         "id": "achieng-2",
@@ -308,10 +386,16 @@
         "height": 520,
         "focus": "50% 50%",
         "tone": "#9e4b31",
-        "audio": "/audio/corner.mp3",
-        "seconds": 35,
+        "audio": "/audio/ongena-mali.mp3",
+        "seconds": 34,
         "pictureBy": "Seven Colors",
-        "pictureUrl": "https://images.unsplash.com/photo-1671108801041-8d3c4f1bed77"
+        "pictureUrl": "https://images.unsplash.com/photo-1671108801041-8d3c4f1bed77",
+        "songTitle": "Ongena Mali",
+        "songArtist": "Tiga Maine",
+        "songCountry": "South Africa",
+        "songUrl": "https://freemusicarchive.org/music/tiga-maine/single/ongena-mali-ft-mshizil-sa-x-mseventy-deetee-sihle-da-poet/",
+        "songLicence": "CC BY 4.0",
+        "songLicenceUrl": "https://creativecommons.org/licenses/by/4.0/"
       }
     ]
   },
@@ -336,10 +420,16 @@
         "height": 467,
         "focus": "38% 50%",
         "tone": "#521c9e",
-        "audio": "/audio/last-bus.mp3",
-        "seconds": 39,
+        "audio": "/audio/hre.mp3",
+        "seconds": 34,
         "pictureBy": "LT Ngema",
-        "pictureUrl": "https://images.unsplash.com/photo-1606943537055-6cef4e5d3b68"
+        "pictureUrl": "https://images.unsplash.com/photo-1606943537055-6cef4e5d3b68",
+        "songTitle": "My City (HRE)",
+        "songArtist": "Tadz",
+        "songCountry": "Zimbabwe",
+        "songUrl": "https://freemusicarchive.org/music/tadz/the-1985-high-on-life-ep/my-city-hre/",
+        "songLicence": "CC0 1.0",
+        "songLicenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
       },
       {
         "id": "zainab-2",
@@ -349,10 +439,16 @@
         "height": 520,
         "focus": "50% 50%",
         "tone": "#511c9e",
-        "audio": "/audio/small-change.mp3",
-        "seconds": 41,
+        "audio": "/audio/hakupindwi.mp3",
+        "seconds": 34,
         "pictureBy": "LT Ngema",
-        "pictureUrl": "https://images.unsplash.com/photo-1606943537055-6cef4e5d3b68"
+        "pictureUrl": "https://images.unsplash.com/photo-1606943537055-6cef4e5d3b68",
+        "songTitle": "Hakupindwi",
+        "songArtist": "Lindi Marc ft Kross Marc",
+        "songCountry": "Zimbabwe",
+        "songUrl": "https://archive.org/details/jamendo-252530",
+        "songLicence": "CC BY 3.0",
+        "songLicenceUrl": "https://creativecommons.org/licenses/by/3.0/"
       }
     ]
   },
@@ -377,10 +473,16 @@
         "height": 1050,
         "focus": "50% 45%",
         "tone": "#6f8a9e",
-        "audio": "/audio/corner.mp3",
-        "seconds": 35,
+        "audio": "/audio/shintja-lento.mp3",
+        "seconds": 34,
         "pictureBy": "Redd Francisco",
-        "pictureUrl": "https://images.unsplash.com/photo-1561264974-153c4dacddd2"
+        "pictureUrl": "https://images.unsplash.com/photo-1561264974-153c4dacddd2",
+        "songTitle": "shintja lento_Musicalsa",
+        "songArtist": "Tino-Tex RSA",
+        "songCountry": "South Africa",
+        "songUrl": "https://archive.org/details/jamendo-450172",
+        "songLicence": "CC BY 3.0",
+        "songLicenceUrl": "https://creativecommons.org/licenses/by/3.0/"
       }
     ]
   },
@@ -405,10 +507,16 @@
         "height": 467,
         "focus": "45% 50%",
         "tone": "#9e8b59",
-        "audio": "/audio/last-bus.mp3",
-        "seconds": 39,
+        "audio": "/audio/bamoun.mp3",
+        "seconds": 34,
         "pictureBy": "Albert Luphahla",
-        "pictureUrl": "https://images.unsplash.com/photo-1789028344548-e40b322361e3"
+        "pictureUrl": "https://images.unsplash.com/photo-1789028344548-e40b322361e3",
+        "songTitle": "Bamoun Cameroon",
+        "songArtist": "Thomas Ladonne field recording",
+        "songCountry": "Cameroon",
+        "songUrl": "https://archive.org/details/ThomasLadonne_Cameroon_Traditional",
+        "songLicence": "CC BY-SA 2.5",
+        "songLicenceUrl": "https://creativecommons.org/licenses/by-sa/2.5/"
       },
       {
         "id": "ochanya-2",
@@ -418,10 +526,16 @@
         "height": 520,
         "focus": "50% 50%",
         "tone": "#9e7324",
-        "audio": "/audio/gogo.mp3",
-        "seconds": 36,
+        "audio": "/audio/bamoun.mp3",
+        "seconds": 34,
         "pictureBy": "Albert Luphahla",
-        "pictureUrl": "https://images.unsplash.com/photo-1789028344548-e40b322361e3"
+        "pictureUrl": "https://images.unsplash.com/photo-1789028344548-e40b322361e3",
+        "songTitle": "Bamoun Cameroon",
+        "songArtist": "Thomas Ladonne field recording",
+        "songCountry": "Cameroon",
+        "songUrl": "https://archive.org/details/ThomasLadonne_Cameroon_Traditional",
+        "songLicence": "CC BY-SA 2.5",
+        "songLicenceUrl": "https://creativecommons.org/licenses/by-sa/2.5/"
       }
     ]
   },

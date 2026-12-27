@@ -144,6 +144,26 @@ export function WorkDialog({
                       Unsplash
                     </a>
                     .
+                    {work.audio && work.songTitle ? (
+                      <>
+                        {' '}
+                        Song: &ldquo;{work.songTitle}&rdquo; by{' '}
+                        {work.songArtist} ({work.songCountry}),{' '}
+                        {work.songLicence}. Cut and faded for this preview.{' '}
+                        <a href={work.songUrl} target="_blank" rel="noreferrer">
+                          Original
+                        </a>{' '}
+                        ·{' '}
+                        <a
+                          href={work.songLicenceUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          Licence
+                        </a>
+                        .
+                      </>
+                    ) : null}
                   </>
                 ) : (
                   <>

@@ -89,14 +89,37 @@ Replace these sample pictures with work from real creators before the product op
 
 ## Sound
 
-| File | Source | Licence |
-| --- | --- | --- |
-| `audio/aunty.mp3` | Made in code with the Web Audio API by `tools/compose-loops.js`. No samples and no recordings. | Original work of this project. No third party licence. |
-| `audio/corner.mp3` | Made in code with the Web Audio API by `tools/compose-loops.js`. No samples and no recordings. | Original work of this project. No third party licence. |
-| `audio/gogo.mp3` | Made in code with the Web Audio API by `tools/compose-loops.js`. No samples and no recordings. | Original work of this project. No third party licence. |
-| `audio/last-bus.mp3` | Made in code with the Web Audio API by `tools/compose-loops.js`. No samples and no recordings. | Original work of this project. No third party licence. |
-| `audio/ogbete.mp3` | Made in code with the Web Audio API by `tools/compose-loops.js`. No samples and no recordings. | Original work of this project. No third party licence. |
-| `audio/small-change.mp3` | Made in code with the Web Audio API by `tools/compose-loops.js`. No samples and no recordings. | Original work of this project. No third party licence. |
+The six synth loops made by `tools/compose-loops.js` were replaced on 27 December 2026 by 12 real recordings from real African artists. Each recording is cut to a 30 to 45 second preview, with a fade in and a fade out, mono at 64 kbps. The change is noted in the last column. The previews are marked "sample" in the app. The invented sample creators did not make these songs.
+
+The full list of 51 checked tracks, with licence proof, is kept outside this public repository at `/home/abasiono/code/artifacts/newfound-win/music-samples/tracks.csv` and is not part of the site.
+
+| File | Title | Artist | Country | Source | Licence | Change |
+| --- | --- | --- | --- | --- | --- | --- |
+| `audio/imela.mp3` | Imela | Ugo Mbaise | Nigeria | https://freemusicarchive.org/music/ugo-mbaise/ekene/imela/ | CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ | Cut to 0:20 to 0:54, faded, mono 64 kbps |
+| `audio/peace.mp3` | Peace | Lordmoon | Nigeria | https://freemusicarchive.org/music/lordmoon/sorry-im-different/peace-3/ | CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/ | Cut to 0:15 to 0:49, faded, mono 64 kbps. Preview file is CC BY-SA 4.0 |
+| `audio/hre.mp3` | My City (HRE) | Tadz | Zimbabwe | https://freemusicarchive.org/music/tadz/the-1985-high-on-life-ep/my-city-hre/ | CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/ | Cut to 0:06 to 0:40, faded, mono 64 kbps |
+| `audio/hakupindwi.mp3` | Hakupindwi | Lindi Marc ft Kross Marc | Zimbabwe | https://archive.org/details/jamendo-252530 | CC BY 3.0, https://creativecommons.org/licenses/by/3.0/ | Cut to 0:30 to 1:04, faded, mono 64 kbps |
+| `audio/ongena-mali.mp3` | Ongena Mali | Tiga Maine | South Africa | https://freemusicarchive.org/music/tiga-maine/single/ongena-mali-ft-mshizil-sa-x-mseventy-deetee-sihle-da-poet/ | CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ | Cut to 0:25 to 0:59, faded, mono 64 kbps |
+| `audio/shintja-lento.mp3` | shintja lento_Musicalsa | Tino-Tex RSA | South Africa | https://archive.org/details/jamendo-450172 | CC BY 3.0, https://creativecommons.org/licenses/by/3.0/ | Cut to 0:30 to 1:04, faded, mono 64 kbps |
+| `audio/kigoma.mp3` | Kigoma (Lumba Afro Song) | Kesipa | Uganda | https://archive.org/details/jamendo-234984 | CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/ | Cut to 0:10 to 0:44, faded, mono 64 kbps. Preview file is CC BY-SA 3.0 |
+| `audio/ewurama.mp3` | Ewurama | Efam | Ghana | https://archive.org/details/jamendo-248063 | CC BY 3.0, https://creativecommons.org/licenses/by/3.0/ | Cut to 0:15 to 0:49, faded, mono 64 kbps |
+| `audio/la-rafale.mp3` | LA RAFALE_Trop de tises-bê | toli blast | Gabon | https://archive.org/details/jamendo-149152 | CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/ | Cut to 0:20 to 0:54, faded, mono 64 kbps. Preview file is CC BY-SA 3.0 |
+| `audio/kojupere.mp3` | kojupere | Youssouf Karembe | Mali | https://archive.org/details/jamendo-120585 | CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/ | Cut to 0:20 to 0:54, faded, mono 64 kbps. Preview file is CC BY-SA 3.0 |
+| `audio/soobindoor.mp3` | Soobindoor | Jali Musa Jawara, recorded by Thomas Ladonne | Guinea | https://archive.org/details/ThomasLadonne_Guinea_Traditional | CC BY-SA 2.5, https://creativecommons.org/licenses/by-sa/2.5/ | Cut to 0:35 to 1:09, faded, mono 64 kbps. Preview file is CC BY-SA 2.5 |
+| `audio/bamoun.mp3` | Bamoun Cameroon | Thomas Ladonne field recording | Cameroon | https://archive.org/details/ThomasLadonne_Cameroon_Traditional | CC BY-SA 2.5, https://creativecommons.org/licenses/by-sa/2.5/ | Cut to 0:25 to 0:59, faded, mono 64 kbps. Preview file is CC BY-SA 2.5 |
+
+### Licence duties for the Sound section
+
+- CC0 1.0 has no conditions. We still give credit.
+- CC BY needs credit, a link to the licence, and a note that the file was changed. The rows above give all three.
+- CC BY-SA needs the same, and the changed preview file itself must stay under the same CC BY-SA licence. The licence column states this for each CC BY-SA row.
+- The Internet Archive hosts CC-licensed Jamendo tracks. The licence link is on the Internet Archive item page (the `Source` link above). The Jamendo album link is in the notes of `tracks.csv`.
+- CC BY and CC BY-SA allow commercial use, also on Jamendo. The FMA FAQ says CC BY and CC BY-SA allow commercial use: https://freemusicarchive.org/FAQ_For_Musicians. Jamendo's own commercial service is a separate deal. The CC licence shown on the track is what we rely on.
+
+### Files to check before public launch
+
+- The five Thomas Ladonne field recording albums were uploaded to the Internet Archive by a third party (`sean.zuzu@gmail.com`), and the uploader chose CC BY-SA 2.5. Nothing on the item page proves the uploader speaks for the recordist. Ask the uploader or find Thomas Ladonne before a public launch. If that fails, replace rows 11 and 12 with `tracks.csv` rows 41 to 42 (`Nkunzemnyama`, South Africa traditional, CC BY 3.0) and row 49 (`Arch-Angel Raphael the Artist`, Igbo traditional, CC BY-SA 4.0).
+- Row 4 is a Jamendo track hosted by the Internet Archive. Keep the item page link in `SOURCES.md`.
 
 ## Fonts
 

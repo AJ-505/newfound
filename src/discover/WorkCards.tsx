@@ -4,6 +4,11 @@ import type { Creator, PlacedWork, Song, Work } from '#/catalogue/catalogue'
 import { clock } from '#/player/clock'
 import type { Pick } from '#/taste/recommend'
 import { kindLine, rowGroups } from './present'
+
+export const songCredit = (work: Work) =>
+  work.sample && work.songTitle
+    ? `Song: ${work.songTitle} by ${work.songArtist}, ${work.songLicence}`
+    : null
 import type { becauseSectionView } from './present'
 
 export function Icon({ name }: { name: string }) {
@@ -119,6 +124,9 @@ export function SongCard({
           <span className="kind">
             {work.creator.name} · {work.creator.sample ? 'Sample' : 'Creator'}
           </span>
+          {songCredit(work) ? (
+            <span className="kind song-credit">{songCredit(work)}</span>
+          ) : null}
         </button>
       </div>
     </article>
@@ -248,6 +256,9 @@ export function TrackRow({
       >
         <span className="name">{work.title}</span>
         <span className="kind">{work.creator.name}</span>
+        {songCredit(work) ? (
+          <span className="kind song-credit">{songCredit(work)}</span>
+        ) : null}
       </button>
       <span className="kind">
         {work.creator.place}, {work.creator.genre}

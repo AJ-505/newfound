@@ -19,6 +19,12 @@ export interface Work {
   sample?: boolean
   pictureBy?: string
   pictureUrl?: string
+  songTitle?: string
+  songArtist?: string
+  songCountry?: string
+  songUrl?: string
+  songLicence?: string
+  songLicenceUrl?: string
 }
 
 export interface CreatorEntry {
