@@ -36,11 +36,7 @@ import {
   requirePaymentMode,
   textField,
 } from './paystack'
-import {
-  checkoutUrl,
-  createWhopGiftCheckout,
-  giftLedgerMode,
-} from './provider'
+import { checkoutUrl, createWhopGiftCheckout, giftLedgerMode } from './provider'
 import { whopGiftConfig, whopGiftSetup } from './whop'
 import { extendCircleMembership } from './circle'
 import { giftKind, paymentMode as modeField, premiumTerm } from './schema'
