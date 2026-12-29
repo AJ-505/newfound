@@ -59,13 +59,18 @@ describe('gift copy', () => {
     expect(text).not.toContain('\u2014')
     expect(text).not.toMatch(BANNED)
     expect(FORM.share('Ada')).toBe(
-      'Newfound keeps 20% and covers the payment fee. Ada keeps 80%.',
+      "Newfound's fee is 5% of each gift. The fan also pays the payment fee. Ada keeps 100% of the gift.",
     )
+    expect(FORM.giftBreakdown('$5', '$0.25', '$0.57', '$5.82')).toBe(
+      'Gift $5. Newfound fee $0.25. Payment fee about $0.57. Total $5.82.',
+    )
+    expect(FORM.whopSubmit('$5.82')).toBe('Pay $5.82 with Whop')
+    expect(FORM.whopSubmit('')).toBe('Pay with Whop')
     expect(SHARE.creatorMessage('https://newfound.app/gift/to/a')).toContain(
       'https://newfound.app/gift/to/a',
     )
-    expect(GIFT_HOME.creatorBody).toContain('80%')
-    expect(GIFT_PITCH.lead).toContain('80%')
+    expect(GIFT_HOME.creatorBody).toContain('100%')
+    expect(GIFT_PITCH.lead).toContain('100%')
     expect(FORM.whopTestNote).toBe('Whop sandbox. No real money moves.')
     expect(FORM.paystackChoice(true)).toContain('test mode')
     expect(PAID.whopStarted).toContain('Whop')

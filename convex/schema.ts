@@ -183,6 +183,7 @@ export default defineSchema({
     referrer: v.optional(v.string()),
     giftCode: v.optional(v.string()),
     amount: v.int64(),
+    chargeAmount: v.optional(v.int64()),
     fee: v.optional(v.int64()),
     commission: v.optional(v.int64()),
     creatorShare: v.optional(v.int64()),

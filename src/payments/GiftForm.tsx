@@ -1,6 +1,13 @@
 import { useState } from 'react'
 import { useAction } from 'convex/react'
 import { api } from '../../convex/_generated/api'
+import {
+  LARGEST_GIFT,
+  parseNaira,
+  paystackGiftCharge,
+  showNaira,
+  SMALLEST_GIFT,
+} from '../../convex/money'
 import { FORM } from '#/gifts/copy'
 import { Choice } from './Choice'
 import { TestNote } from './TestNote'
@@ -35,6 +42,11 @@ export function GiftForm({
   const [wallName, setWallName] = useState('')
   const personal = kind === 'personal' && creator.works.length > 0
   const canGiftWork = creator.works.length > 0
+  const gift = parseNaira(amount)
+  const quote =
+    gift !== null && gift >= SMALLEST_GIFT && gift <= LARGEST_GIFT
+      ? { gift, ...paystackGiftCharge(gift) }
+      : null
   const { busy, error, pay } = useCheckout(() =>
     startGift({
       creatorId: creator.id,
@@ -119,7 +131,7 @@ export function GiftForm({
         ))}
       </div>
       <label>
-        <span>Amount in naira</span>
+        <span>Gift amount in naira</span>
         <input
           value={amount}
           inputMode="decimal"
@@ -127,6 +139,16 @@ export function GiftForm({
           onChange={(event) => setAmount(event.target.value)}
         />
       </label>
+      {quote ? (
+        <p className="form-note">
+          {FORM.giftBreakdown(
+            showNaira(quote.gift),
+            showNaira(quote.platformFee),
+            showNaira(quote.estimatedFee),
+            showNaira(quote.charge),
+          )}
+        </p>
+      ) : null}
       <label className="check">
         <input
           type="checkbox"

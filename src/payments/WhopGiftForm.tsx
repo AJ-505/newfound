@@ -10,6 +10,7 @@ import {
   WHOP_GIFT_MAX_CENTS,
   WHOP_GIFT_MIN_CENTS,
   WHOP_GIFT_PRESETS,
+  whopGiftCharge,
 } from '../../convex/money'
 import { FORM } from '#/gifts/copy'
 import { Choice } from './Choice'
@@ -38,11 +39,13 @@ export function WhopGiftForm({
   const personal = kind === 'personal' && creator.works.length > 0
   const canGiftWork = creator.works.length > 0
   const cents = parseUsdCents(amount)
-  const inRange =
+  const quote =
     cents !== null &&
     cents >= WHOP_GIFT_MIN_CENTS &&
     cents <= WHOP_GIFT_MAX_CENTS
-  const naira = inRange ? showNaira(koboFromUsdCents(cents)) : null
+      ? whopGiftCharge(cents)
+      : null
+  const naira = quote ? showNaira(koboFromUsdCents(quote.giftCents)) : null
   const { busy, error, pay } = useCheckout(() =>
     startWhopGift({
       creatorId: creator.id,
@@ -143,6 +146,16 @@ export function WhopGiftForm({
               showUsd(WHOP_GIFT_MAX_CENTS),
             )}
       </p>
+      {quote ? (
+        <p className="form-note">
+          {FORM.giftBreakdown(
+            showUsd(quote.giftCents),
+            showUsd(quote.platformCents),
+            showUsd(quote.feeCents),
+            showUsd(quote.chargeCents),
+          )}
+        </p>
+      ) : null}
       <label className="check">
         <input
           type="checkbox"
@@ -171,7 +184,9 @@ export function WhopGiftForm({
       {error ? <p className="form-error">{error}</p> : null}
       <div className="actions">
         <button className="main-action" type="submit" disabled={busy}>
-          {busy ? FORM.whopBusy : FORM.whopSubmit}
+          {busy
+            ? FORM.whopBusy
+            : FORM.whopSubmit(quote ? showUsd(quote.chargeCents) : '')}
         </button>
       </div>
     </form>

@@ -1,8 +1,8 @@
 import type { MomentId } from '../../convex/giftRules'
-import { commissionPercent } from '../../convex/money'
+import { platformFeePercent } from '../../convex/money'
 
-const NEWFOUND_PERCENT = commissionPercent()
-const CREATOR_PERCENT = 100 - NEWFOUND_PERCENT
+const NEWFOUND_PERCENT = platformFeePercent()
+const CREATOR_PERCENT = 100
 
 export const GIFT_SHARE = {
   newfound: NEWFOUND_PERCENT,
@@ -111,7 +111,14 @@ export const FORM = {
   personalLead: (creator: string) =>
     `Pay for a work by ${creator} and send it with a greeting. You get a link to share.`,
   share: (creator: string) =>
-    `Newfound keeps ${NEWFOUND_PERCENT}% and covers the payment fee. ${creator} keeps ${CREATOR_PERCENT}%.`,
+    `Newfound's fee is ${NEWFOUND_PERCENT}% of each gift. The fan also pays the payment fee. ${creator} keeps ${CREATOR_PERCENT}% of the gift.`,
+  giftBreakdown: (
+    gift: string,
+    platform: string,
+    payment: string,
+    total: string,
+  ) =>
+    `Gift ${gift}. Newfound fee ${platform}. Payment fee about ${payment}. Total ${total}.`,
   nameLabel: 'Show my name next to this gift',
   nameHelper: (creator: string) =>
     `Your name will show on ${creator}'s page. Leave it off to give as A supporter.`,
@@ -125,11 +132,12 @@ export const FORM = {
   whopLead:
     'Whop shows the price in your local currency and takes cards, OPay and Nigerian bank transfer. Newfound never sees your card.',
   whopTestNote: 'Whop sandbox. No real money moves.',
-  whopAmountLabel: 'Amount in US dollars',
-  whopAmountHelper: (naira: string) => `About ${naira} at ₦1,500 for $1.`,
+  whopAmountLabel: 'Gift amount in US dollars',
+  whopAmountHelper: (naira: string) => `Gift about ${naira} at ₦1,500 for $1.`,
   whopRange: (min: string, max: string) =>
     `Give from ${min} to ${max} on Whop.`,
-  whopSubmit: 'Pay with Whop',
+  whopSubmit: (total: string) =>
+    total ? `Pay ${total} with Whop` : 'Pay with Whop',
   whopBusy: 'Opening Whop…',
 }
 
@@ -161,7 +169,7 @@ export const GIFT_HOME = {
   workBody:
     'Pay for one work and send it with a name, a greeting and a private link.',
   creatorTitle: 'For creators',
-  creatorBody: `Make your page, copy your gift link and share it with your fans. You keep ${CREATOR_PERCENT}% of each gift.`,
+  creatorBody: `Make your page, copy your gift link and share it with your fans. You keep ${CREATOR_PERCENT}% of every gift. The fan pays Newfound's ${NEWFOUND_PERCENT}% fee and the payment fee.`,
   chooseTitle: 'Choose a creator',
   choosePlaceholder: 'Search by name, place or style',
   chooseEmpty: 'No creator pages to gift yet.',
@@ -188,7 +196,7 @@ export const GIFT_HOME = {
 
 export const GIFT_PITCH = {
   title: 'Send a gift to a creator you love.',
-  lead: `Fans can send a cash gift or gift a work. Creators share one gift link with their fans, and keep ${CREATOR_PERCENT}% of each gift.`,
+  lead: `Fans can send a cash gift or gift a work. Creators share one gift link with their fans, and keep ${CREATOR_PERCENT}% of each gift. The fan pays Newfound's ${NEWFOUND_PERCENT}% fee and the payment fee.`,
   fanTitle: 'For fans',
   fanCash: 'Cash gift: send from ₦500 to say thank you.',
   fanWork: 'Gift a work: pay for one work and send it with a greeting.',
@@ -253,12 +261,12 @@ export const STUDIO = {
   ledgerHelper:
     'Only names that people chose to show appear here. Other gifts show as A supporter.',
   keepLead: (creatorPercent: number, newfoundPercent: number) =>
-    `You keep ${creatorPercent}% of each gift. Newfound keeps ${newfoundPercent}% and covers the payment fee.`,
+    `You keep ${creatorPercent}% of every gift. The fan pays Newfound's ${newfoundPercent}% fee and the payment fee.`,
   testNote: 'These are test payments. They are not real money.',
   payoutNote: 'Payouts are not open yet. This ledger records your share.',
   summaryGross: 'Gifts received',
   summaryCommission: (percent: number) => `Newfound share (${percent}%)`,
-  summaryFee: 'Payment fee (paid by Newfound)',
+  summaryFee: 'Payment fee (paid by the fan)',
   via: (referrer: string) => ` · from ${referrer}`,
 }
 
@@ -267,7 +275,7 @@ export const RULES_GIFTS = {
   lines: [
     'You can give a gift to a creator from their page, or from their gift link at /gift. A creator can share one gift link with their fans.',
     'A fan can send a cash gift from ₦500, or gift one of the creator works with a name, a greeting and a link to share.',
-    `Newfound keeps ${NEWFOUND_PERCENT}% of each gift and covers the payment fee. The creator keeps ${CREATOR_PERCENT}%.`,
+    `The fan pays Newfound's ${NEWFOUND_PERCENT}% fee and the payment fee. The creator keeps ${CREATOR_PERCENT}% of the gift.`,
     'Newfound also asks at a few real moments, such as after you finish three works by one creator in a week. These suggestions follow hard limits:',
     'At most two suggestions a week.',
     'Never more than one a day.',

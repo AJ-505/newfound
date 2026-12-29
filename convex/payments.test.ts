@@ -3,16 +3,18 @@ import type { TestConvex } from 'convex-test'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { api, internal } from './_generated/api'
 import {
-  commissionOf,
-  creatorShareOf,
-  GIFT_COMMISSION_BPS,
-  giftShares,
+  legacyGiftShares,
   parseKobo,
   parseNaira,
   parseUsdCents,
+  paystackGiftCharge,
+  platformFeeOf,
+  refundedGiftShares,
+  settledGiftShares,
   showNaira,
   showUsd,
   usdPrice,
+  whopGiftCharge,
 } from './money'
 import schema from './schema'
 
@@ -53,7 +55,7 @@ async function hook(t: Tester, event: string, data: object, secret = SECRET) {
 const charge = (reference: string, amount: string, more: object = {}) => ({
   reference,
   amount: JSON.parse(amount),
-  fees: 1500,
+  fees: 14792,
   currency: 'NGN',
   paid_at: new Date().toISOString(),
   customer: { customer_code: 'CUS_one' },
@@ -129,9 +131,45 @@ test('money has one parser and keeps kobo', () => {
   expect(showUsd(500n)).toBe('$5')
   expect(showUsd(555n)).toBe('$5.55')
   expect(usdPrice(500n)).toBe(5)
-  expect(giftShares(100_000n)).toEqual({
+  expect(legacyGiftShares(100_000n)).toEqual({
     commission: 20_000n,
     creatorShare: 80_000n,
+  })
+  expect(platformFeeOf(100_000n)).toBe(5_000n)
+  expect(paystackGiftCharge(100_000n)).toEqual({
+    charge: 119_792n,
+    platformFee: 5_000n,
+    estimatedFee: 14_792n,
+  })
+  expect(whopGiftCharge(200n)).toEqual({
+    giftCents: 200n,
+    chargeCents: 252n,
+    platformCents: 10n,
+    feeCents: 42n,
+  })
+  expect(whopGiftCharge(500n)).toEqual({
+    giftCents: 500n,
+    chargeCents: 582n,
+    platformCents: 25n,
+    feeCents: 57n,
+  })
+  expect(whopGiftCharge(1_000n).chargeCents).toBe(1_131n)
+  expect(whopGiftCharge(6_666n).chargeCents).toBe(7_362n)
+  expect(settledGiftShares(750_000n, 873_000n, 81_000n)).toEqual({
+    commission: 37_500n,
+    creatorShare: 754_500n,
+  })
+  expect(settledGiftShares(750_000n, 873_000n, 54_000n)).toEqual({
+    commission: 37_500n,
+    creatorShare: 781_500n,
+  })
+  expect(refundedGiftShares(750_000n, 873_000n, 81_000n, 291_000n)).toEqual({
+    commission: 23_858n,
+    creatorShare: 477_142n,
+  })
+  expect(refundedGiftShares(750_000n, 873_000n, 81_000n, 873_000n)).toEqual({
+    commission: 0n,
+    creatorShare: 0n,
   })
 })
 
@@ -139,7 +177,7 @@ describe('Paystack messages', () => {
   test('only a message with the right signature changes a payment', async () => {
     const t = convexTest(schema, modules)
     const { reference } = await openTip(t, await creatorPage(t))
-    const paid = charge(reference, '100000')
+    const paid = charge(reference, '119792')
 
     expect(await hook(t, 'charge.success', paid, 'another secret')).toBe(401)
     expect((await payments(t))[0]?.status).toBe('started')
@@ -161,12 +199,12 @@ describe('Paystack messages', () => {
   test('a refund lowers what the creator earned', async () => {
     const t = convexTest(schema, modules)
     const { reference } = await openTip(t, await creatorPage(t))
-    await hook(t, 'charge.success', charge(reference, '100000'))
+    await hook(t, 'charge.success', charge(reference, '119792'))
     const back = { transaction_reference: reference, amount: '40000' }
     await hook(t, 'refund.processed', back)
     await hook(t, 'refund.processed', back)
-    expect((await earnings(t))?.total).toBe('₦600')
-    await hook(t, 'refund.processed', { ...back, amount: '100000' })
+    expect((await earnings(t))?.total).toBe('₦619.04')
+    await hook(t, 'refund.processed', { ...back, amount: '119792' })
     expect((await earnings(t))?.total).toBe('₦0')
     expect((await payments(t))[0]?.status).toBe('refunded')
   })
@@ -287,7 +325,7 @@ describe('gifts', () => {
     })
     const code = (await payments(t))[0]?.giftCode ?? ''
     expect(await t.query(api.payments.giftPage, { code })).toBeNull()
-    await hook(t, 'charge.success', charge(reference, '200000'))
+    await hook(t, 'charge.success', charge(reference, '229167'))
     expect(await t.query(api.payments.giftPage, { code })).toMatchObject({
       forName: 'Bola',
       greeting: 'Happy birthday',
@@ -301,16 +339,13 @@ describe('gifts', () => {
     const creatorId = await creatorPage(t)
     const before = await asGiver.query(api.discover.feed, {})
     const { reference } = await openTip(t, creatorId)
-    await hook(t, 'charge.success', charge(reference, '100000'))
+    await hook(t, 'charge.success', charge(reference, '119792'))
     expect(await asGiver.query(api.discover.feed, {})).toEqual(before)
   })
 })
 
 describe('gift commission and links', () => {
   test('one config value sets the share, recorded on the payment and the ledger', async () => {
-    expect(GIFT_COMMISSION_BPS).toBe(2_000n)
-    expect(commissionOf(100_000n)).toBe(20_000n)
-    expect(creatorShareOf(100_000n)).toBe(80_000n)
     const t = convexTest(schema, modules)
     const creatorId = await creatorPage(t)
     const { reference } = await t.mutation(internal.payments.openGift, {
@@ -321,27 +356,29 @@ describe('gift commission and links', () => {
       referrer: 'Fan_Page-NG',
     })
     expect((await payments(t))[0]?.referrer).toBe('fan_page-ng')
-    await hook(t, 'charge.success', charge(reference, '100000'))
+    await hook(t, 'charge.success', charge(reference, '119792'))
     const paid = (await payments(t))[0]
-    expect(paid?.commission).toBe(20_000n)
-    expect(paid?.creatorShare).toBe(80_000n)
+    expect(paid?.amount).toBe(100_000n)
+    expect(paid?.chargeAmount).toBe(119_792n)
+    expect(paid?.commission).toBe(5_000n)
+    expect(paid?.creatorShare).toBe(100_000n)
     expect(await earnings(t)).toMatchObject({
       total: '₦1,000',
       gross: '₦1,000',
-      fee: '₦15',
-      commission: '₦200',
-      creatorShare: '₦800',
+      fee: '₦147.92',
+      commission: '₦50',
+      creatorShare: '₦1,000',
     })
     const back = { transaction_reference: reference, amount: '40000' }
     await hook(t, 'refund.processed', back)
     expect(await earnings(t)).toMatchObject({
-      gross: '₦600',
-      commission: '₦120',
-      creatorShare: '₦480',
+      gross: '₦619.04',
+      commission: '₦30.96',
+      creatorShare: '₦619.04',
     })
     const after = (await payments(t))[0]
-    expect(after?.commission).toBe(12_000n)
-    expect(after?.creatorShare).toBe(48_000n)
+    expect(after?.commission).toBe(3_096n)
+    expect(after?.creatorShare).toBe(61_904n)
   })
 
   test('a bad referrer is ignored and gift pages hide hidden creators', async () => {
@@ -403,7 +440,7 @@ describe('checkout', () => {
       if (init.method === 'POST') {
         const body = JSON.parse(String(init.body))
         reference = body.reference
-        expect(body).toMatchObject({ email: giver.email, amount: '100000' })
+        expect(body).toMatchObject({ email: giver.email, amount: '119792' })
         return Response.json({
           status: true,
           data: { authorization_url: 'https://checkout.example/one' },
@@ -414,7 +451,7 @@ describe('checkout', () => {
         data: {
           status: 'success',
           domain: 'test',
-          ...charge(reference, '100000'),
+          ...charge(reference, '119792'),
         },
       })
     })
@@ -463,7 +500,7 @@ describe('checkout', () => {
 test('deleting an account keeps the amount and removes the person', async () => {
   const t = convexTest(schema, modules)
   const { reference } = await openTip(t, await creatorPage(t))
-  await hook(t, 'charge.success', charge(reference, '100000'))
+  await hook(t, 'charge.success', charge(reference, '119792'))
   const asGiver = t.withIdentity(giver)
   while (!(await asGiver.mutation(api.account.deleteEverything, {})).finished);
   const [payment] = await payments(t)

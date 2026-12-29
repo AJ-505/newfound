@@ -358,8 +358,8 @@ export function LandingPage() {
               <h3>{GIFT_PITCH.creatorTitle}</h3>
               <p>{GIFT_PITCH.creatorBody}</p>
               <p>
-                You keep {GIFT_SHARE.creator}% of each gift. Newfound keeps{' '}
-                {GIFT_SHARE.newfound}% and covers the payment fee.
+                You keep {GIFT_SHARE.creator}% of every gift. The fan pays
+                Newfound's {GIFT_SHARE.newfound}% fee and the payment fee.
               </p>
             </article>
           </div>
@@ -544,7 +544,9 @@ export function LandingPage() {
                     <h4>Share your gift link.</h4>
                     <p>
                       Copy your link in the studio. Fans can send a cash gift or
-                      gift a work, and you keep {GIFT_SHARE.creator}%.
+                      gift a work, and you keep {GIFT_SHARE.creator}% of the
+                      gift. The fan pays Newfound's {GIFT_SHARE.newfound}% fee
+                      and the payment fee.
                     </p>
                   </div>
                 </li>

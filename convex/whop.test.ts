@@ -256,7 +256,7 @@ async function creatorPage(t: Tester) {
   return id
 }
 
-const giftPaid = (reference: string, amount = 500, fee = 44) => ({
+const giftPaid = (reference: string, amount = 582, fee = 54) => ({
   type: 'payment.succeeded',
   data: {
     id: 'pay_gift_one',
@@ -305,7 +305,7 @@ describe('Whop gift checkout', () => {
       variant: {
         product_id: PRODUCT,
         billing_type: 'one_time',
-        initial_price: 5,
+        initial_price: 5.82,
         currency: 'usd',
         title: 'Gift to Test maker',
         visibility: 'hidden',
@@ -325,6 +325,7 @@ describe('Whop gift checkout', () => {
       provider: 'whop',
       usdCents: 500n,
       amount: 750_000n,
+      chargeAmount: 873_000n,
       creatorId,
       userId: 'giver',
       referrer: 'fan_page',
@@ -355,6 +356,7 @@ describe('Whop gift checkout', () => {
       mode: 'test',
       usdCents: 200n,
       amount: 300_000n,
+      chargeAmount: 378_000n,
     })
     for (const [amount, message] of [
       ['0.5', 'at least $1'],
@@ -420,9 +422,10 @@ describe('Whop gift checkout', () => {
       provider: 'whop',
       whopPaymentId: 'pay_gift_one',
       amount: 750_000n,
-      fee: 66_000n,
-      commission: 150_000n,
-      creatorShare: 600_000n,
+      chargeAmount: 873_000n,
+      fee: 81_000n,
+      commission: 37_500n,
+      creatorShare: 754_500n,
       referrer: 'fan_page',
     })
     expect(rows[0]?.paidAt).toBe(Date.parse('2026-12-27T01:00:00.000Z'))
@@ -440,16 +443,46 @@ describe('Whop gift checkout', () => {
       .query(api.payments.earnings, {})
     expect(ledger).toMatchObject({
       test: false,
-      total: '₦7,500',
-      gross: '₦7,500',
-      commission: '₦1,500',
-      creatorShare: '₦6,000',
-      fee: '₦660',
+      total: '₦7,545',
+      gross: '₦7,545',
+      commission: '₦375',
+      creatorShare: '₦7,545',
+      fee: '₦810',
     })
     expect(ledger?.gifts[0]).toMatchObject({
       kind: 'tip',
       referrer: 'fan_page',
       amount: '₦7,500',
+    })
+  })
+
+  test('a gift opened before the fan-fee change settles with the old share', async () => {
+    const t = convexTest(schema, modules)
+    const creatorId = await creatorPage(t)
+    await t.run((ctx) =>
+      ctx.db.insert('payments', {
+        reference: 'whopgift-legacy',
+        kind: 'tip',
+        status: 'started',
+        mode: 'live',
+        provider: 'whop',
+        usdCents: 500n,
+        userId: 'giver',
+        creatorId,
+        amount: 750_000n,
+        createdAt: 1,
+      }),
+    )
+    expect(
+      await deliver(t, giftPaid('whopgift-legacy', 500, 44), {
+        id: 'msg_legacy',
+      }),
+    ).toBe(200)
+    expect((await payments(t))[0]).toMatchObject({
+      status: 'paid',
+      fee: 66_000n,
+      commission: 150_000n,
+      creatorShare: 600_000n,
     })
   })
 

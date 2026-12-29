@@ -16,18 +16,22 @@ import { LIMITS, MAX_STARTED_PAYMENTS } from './limits'
 import { presentWork } from './media'
 import { extendMembership, PREMIUM_YEAR_TIME, renewalOwner } from './membership'
 import {
-  giftShares,
   koboFromUsdCents,
   LARGEST_GIFT,
+  legacyGiftShares,
+  paystackGiftCharge,
   PREMIUM_MONTHLY,
   PREMIUM_YEARLY,
+  refundedGiftShares,
   SMALLEST_GIFT,
   parseNaira,
   parseUsdCents,
+  settledGiftShares,
   showNaira,
   showUsd,
   WHOP_GIFT_MAX_CENTS,
   WHOP_GIFT_MIN_CENTS,
+  whopGiftCharge,
 } from './money'
 import {
   callPaystack,
@@ -203,6 +207,7 @@ export const openGift = internalMutation({
   handler: async (ctx, gift) => {
     const mode = requirePaymentMode()
     const amount = giftAmount(gift.amount)
+    const { charge } = paystackGiftCharge(amount)
     const details = await giftDetails(ctx, gift)
     const reference = `gift-${crypto.randomUUID()}`
     await ctx.db.insert('payments', {
@@ -213,12 +218,13 @@ export const openGift = internalMutation({
       userId: gift.userId,
       creatorId: details.creator.id,
       amount,
+      chargeAmount: charge,
       publicName: details.publicName,
       ...(details.referrer ? { referrer: details.referrer } : {}),
       ...giftWorkFields(details),
       createdAt: Date.now(),
     })
-    return { reference, amount }
+    return { reference, amount: charge }
   },
 })
 
@@ -251,6 +257,8 @@ export const openWhopGift = internalMutation({
         `Give between ${showNaira(SMALLEST_GIFT)} and ${showNaira(LARGEST_GIFT)}`,
       )
     }
+    const { chargeCents } = whopGiftCharge(cents)
+    const chargeAmount = koboFromUsdCents(chargeCents)
     const details = await giftDetails(ctx, gift)
     const reference = `whopgift-${crypto.randomUUID()}`
     await ctx.db.insert('payments', {
@@ -263,6 +271,7 @@ export const openWhopGift = internalMutation({
       userId: gift.userId,
       creatorId: details.creator.id,
       amount,
+      chargeAmount,
       publicName: details.publicName,
       ...(details.referrer ? { referrer: details.referrer } : {}),
       ...giftWorkFields(details),
@@ -270,7 +279,7 @@ export const openWhopGift = internalMutation({
     })
     return {
       reference,
-      cents,
+      cents: chargeCents,
       creatorName: details.creator.name,
     }
   },
@@ -478,8 +487,9 @@ export const settle = internalMutation({
     if (payment.status === 'paid' || payment.status === 'refunded') {
       return payment.status
     }
+    const expected = payment.chargeAmount ?? payment.amount
     const asAgreed =
-      payment.amount === charge.amount &&
+      expected === charge.amount &&
       payment.mode === charge.mode &&
       charge.currency === 'NGN'
     if (!asAgreed) {
@@ -488,7 +498,9 @@ export const settle = internalMutation({
     }
     const shares =
       payment.kind === 'tip' || payment.kind === 'personal'
-        ? giftShares(payment.amount)
+        ? payment.chargeAmount === undefined
+          ? legacyGiftShares(payment.amount)
+          : settledGiftShares(payment.amount, payment.chargeAmount, charge.fee)
         : null
     await ctx.db.patch(payment._id, {
       status: 'paid',
@@ -520,11 +532,19 @@ export const recordRefund = internalMutation({
     if (!payment || payment.status === 'started') return
     const before = payment.refunded ?? 0n
     const refunded = amount > before ? amount : before
-    const whole = refunded >= payment.amount
-    const kept = payment.amount - refunded
+    const total = payment.chargeAmount ?? payment.amount
+    const whole = refunded >= total
+    const kept = payment.amount > refunded ? payment.amount - refunded : 0n
     const shares =
       payment.kind === 'tip' || payment.kind === 'personal'
-        ? giftShares(kept)
+        ? payment.chargeAmount === undefined
+          ? legacyGiftShares(kept)
+          : refundedGiftShares(
+              payment.amount,
+              payment.chargeAmount,
+              payment.fee ?? 0n,
+              refunded,
+            )
         : null
     await ctx.db.patch(payment._id, {
       refunded,
@@ -649,12 +669,18 @@ export const earnings = query({
         row.mode === mode &&
         (row.status === 'paid' || row.status === 'refunded'),
     )
-    const kept = (gift: Doc<'payments'>) => gift.amount - (gift.refunded ?? 0n)
+    const kept = (gift: Doc<'payments'>) =>
+      gift.amount > (gift.refunded ?? 0n)
+        ? gift.amount - (gift.refunded ?? 0n)
+        : 0n
+    const legacyFor = (gift: Doc<'payments'>) => legacyGiftShares(kept(gift))
     const commissionFor = (gift: Doc<'payments'>) =>
-      gift.commission ?? giftShares(kept(gift)).commission
+      gift.commission ?? legacyFor(gift).commission
     const shareFor = (gift: Doc<'payments'>) =>
-      gift.creatorShare ?? kept(gift) - commissionFor(gift)
-    const gross = gifts.reduce((sum, gift) => sum + kept(gift), 0n)
+      gift.creatorShare ?? legacyFor(gift).creatorShare
+    const giftFor = (gift: Doc<'payments'>) =>
+      gift.chargeAmount === undefined ? kept(gift) : shareFor(gift)
+    const gross = gifts.reduce((sum, gift) => sum + giftFor(gift), 0n)
     const fees = gifts.reduce((sum, gift) => sum + (gift.fee ?? 0n), 0n)
     const commission = gifts.reduce(
       (sum, gift) => sum + commissionFor(gift),
