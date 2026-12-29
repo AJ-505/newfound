@@ -25,21 +25,26 @@ function words(payment: Payment) {
     return 'Nothing was taken. You can go back and try again.'
   }
   if (payment.status === 'refunded') {
+    const returned = payment.refunded ?? payment.charged
     return payment.provider === 'whop'
-      ? PAID.whopRefunded(payment.amount)
-      : PAID.paystackRefunded(payment.amount)
+      ? PAID.whopRefunded(returned)
+      : PAID.paystackRefunded(returned)
   }
   if (payment.kind === 'membership') {
     const term =
       payment.term === 'yearly'
         ? ' You are Premium for 12 months.'
         : ' You are Premium.'
-    return `You paid ${payment.amount}.${term}`
+    return `You paid ${payment.charged}.${term}`
   }
   if (payment.kind === 'circle') {
     return `You joined the circle of ${payment.creatorName ?? 'a creator'}.`
   }
-  return PAID.words(payment.amount, payment.creatorName ?? 'a creator')
+  return PAID.words(
+    payment.amount,
+    payment.creatorName ?? 'a creator',
+    payment.charged,
+  )
 }
 
 function GiftLink({ code }: { code: string }) {

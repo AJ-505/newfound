@@ -52,6 +52,9 @@ describe('gift copy', () => {
     expect(FORM.tipLead('Ada')).toBe('Say thank you to Ada with a gift.')
     expect(FORM.tipLead('Ada')).not.toContain('money')
     expect(PAID.words('₦1,000', 'Ada')).toBe('You gave ₦1,000 to Ada.')
+    expect(PAID.words('₦1,000', 'Ada', '₦1,197.92')).toBe(
+      'You gave ₦1,000 to Ada. You paid ₦1,197.92 with the fee.',
+    )
   })
 
   test('gift link, landing and studio copy stay plain and show the share', () => {

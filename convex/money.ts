@@ -68,20 +68,15 @@ export function settledGiftShares(gift: Kobo, charge: Kobo, fee: Kobo) {
 }
 
 export function refundedGiftShares(
-  gift: Kobo,
-  charge: Kobo,
-  fee: Kobo,
+  settled: { creatorShare: Kobo; commission: Kobo },
   refunded: Kobo,
 ) {
-  const kept = charge > refunded ? charge - refunded : 0n
-  const platformFee = platformFeeOf(gift)
-  const available = kept - fee
-  const base = gift + platformFee
-  if (available <= 0n || base <= 0n) {
-    return { commission: 0n, creatorShare: 0n }
-  }
-  const creatorShare = (available * gift) / base
-  return { commission: available - creatorShare, creatorShare }
+  const total = settled.creatorShare + settled.commission
+  if (refunded <= 0n) return settled
+  const kept = total > refunded ? total - refunded : 0n
+  if (total === 0n) return { commission: 0n, creatorShare: 0n }
+  const creatorShare = (settled.creatorShare * kept) / total
+  return { commission: kept - creatorShare, creatorShare }
 }
 
 export function parseKobo(value: unknown): Kobo | null {

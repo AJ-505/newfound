@@ -540,9 +540,11 @@ export const recordRefund = internalMutation({
         ? payment.chargeAmount === undefined
           ? legacyGiftShares(kept)
           : refundedGiftShares(
-              payment.amount,
-              payment.chargeAmount,
-              payment.fee ?? 0n,
+              settledGiftShares(
+                payment.amount,
+                payment.chargeAmount,
+                payment.fee ?? 0n,
+              ),
               refunded,
             )
         : null
@@ -579,6 +581,8 @@ export const ownPayment = internalQuery({
       mode: payment.mode,
       provider: payment.provider ?? 'paystack',
       amount: showNaira(payment.amount),
+      charged: showNaira(payment.chargeAmount ?? payment.amount),
+      refunded: payment.refunded ? showNaira(payment.refunded) : null,
       creatorId: creator?.id ?? null,
       creatorName: creator?.name ?? null,
       thanksNote: creator?.thanksNote ?? null,
@@ -594,6 +598,8 @@ type OwnPayment = {
   mode: Doc<'payments'>['mode']
   provider: 'paystack' | 'whop'
   amount: string
+  charged: string
+  refunded: string | null
   creatorId: string | null
   creatorName: string | null
   thanksNote: string | null

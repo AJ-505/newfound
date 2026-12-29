@@ -163,13 +163,25 @@ test('money has one parser and keeps kobo', () => {
     commission: 37_500n,
     creatorShare: 781_500n,
   })
-  expect(refundedGiftShares(750_000n, 873_000n, 81_000n, 291_000n)).toEqual({
-    commission: 23_858n,
-    creatorShare: 477_142n,
+  const settled = { commission: 37_500n, creatorShare: 754_500n }
+  expect(refundedGiftShares(settled, 0n)).toEqual(settled)
+  expect(refundedGiftShares(settled, 1n)).toEqual({
+    commission: 37_500n,
+    creatorShare: 754_499n,
   })
-  expect(refundedGiftShares(750_000n, 873_000n, 81_000n, 873_000n)).toEqual({
+  expect(refundedGiftShares(settled, 291_000n)).toEqual({
+    commission: 23_722n,
+    creatorShare: 477_278n,
+  })
+  expect(refundedGiftShares(settled, 873_000n)).toEqual({
     commission: 0n,
     creatorShare: 0n,
+  })
+  const overrun = settledGiftShares(750_000n, 873_000n, 100_000n)
+  expect(overrun).toEqual({ commission: 23_000n, creatorShare: 750_000n })
+  expect(refundedGiftShares(overrun, 1n)).toEqual({
+    commission: 23_000n,
+    creatorShare: 749_999n,
   })
 })
 
@@ -345,7 +357,7 @@ describe('gifts', () => {
 })
 
 describe('gift commission and links', () => {
-  test('one config value sets the share, recorded on the payment and the ledger', async () => {
+  test('the fan covers the fee and the creator keeps the gift', async () => {
     const t = convexTest(schema, modules)
     const creatorId = await creatorPage(t)
     const { reference } = await t.mutation(internal.payments.openGift, {
@@ -465,8 +477,26 @@ describe('checkout', () => {
     ).toBeNull()
     expect(
       await asGiver.action(api.payments.confirm, { reference }),
-    ).toMatchObject({ status: 'paid', amount: '₦1,000' })
+    ).toMatchObject({
+      status: 'paid',
+      amount: '₦1,000',
+      charged: '₦1,197.92',
+      refunded: null,
+    })
     expect(sent).toHaveLength(2)
+
+    await hook(t, 'refund.processed', {
+      transaction_reference: reference,
+      amount: '119792',
+    })
+    expect(
+      await asGiver.action(api.payments.confirm, { reference }),
+    ).toMatchObject({
+      status: 'refunded',
+      amount: '₦1,000',
+      charged: '₦1,197.92',
+      refunded: '₦1,197.92',
+    })
   })
 
   test('a refused checkout is saved as failed', async () => {
