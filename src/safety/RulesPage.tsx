@@ -50,8 +50,8 @@ export function RulesPage() {
           mode.
         </p>
         <p>
-          Newfound keeps {GIFT_SHARE.newfound}% of each gift and covers the
-          payment fee. The creator keeps {GIFT_SHARE.creator}%.
+          The fan pays Newfound's {GIFT_SHARE.newfound}% fee and the payment
+          fee. The creator keeps {GIFT_SHARE.creator}% of the gift.
         </p>
         <p>
           Newfound also asks at a few real moments, such as after you finish

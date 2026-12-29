@@ -15,24 +15,39 @@ export function Earnings() {
   const options = useQuery(api.payments.giftOptions)
   if (!earnings) return null
   const status = giftStatus(options)
+  const mixed = earnings.legacy && earnings.current
+  const legacyOnly = earnings.legacy && !earnings.current
+  const lead = mixed
+    ? STUDIO.mixedLead
+    : legacyOnly
+      ? STUDIO.legacyLead
+      : STUDIO.keepLead(GIFT_SHARE.creator, GIFT_SHARE.newfound)
+  const percent = mixed
+    ? null
+    : legacyOnly
+      ? GIFT_SHARE.legacyNewfound
+      : GIFT_SHARE.newfound
+  const feeLabel = mixed
+    ? STUDIO.summaryFeeMixed
+    : legacyOnly
+      ? STUDIO.summaryFeeLegacy
+      : STUDIO.summaryFee
   return (
     <section className="studio-card glass">
       <p className="studio-kicker">Gifts from people</p>
       <h2>{earnings.creatorShare}</h2>
-      <p className="studio-lead">
-        {STUDIO.keepLead(GIFT_SHARE.creator, GIFT_SHARE.newfound)}
-      </p>
+      <p className="studio-lead">{lead}</p>
       <dl className="earnings-summary">
         <div>
           <dt>{STUDIO.summaryGross}</dt>
           <dd>{earnings.gross}</dd>
         </div>
         <div>
-          <dt>{STUDIO.summaryCommission(GIFT_SHARE.newfound)}</dt>
+          <dt>{STUDIO.summaryCommission(percent)}</dt>
           <dd>{earnings.commission}</dd>
         </div>
         <div>
-          <dt>{STUDIO.summaryFee}</dt>
+          <dt>{feeLabel}</dt>
           <dd>{earnings.fee}</dd>
         </div>
       </dl>

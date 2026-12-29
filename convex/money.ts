@@ -6,33 +6,81 @@ export const PREMIUM_YEARLY: Kobo = 1_000_000n
 export const MEMBERSHIP_PRICE = PREMIUM_MONTHLY
 export const SMALLEST_GIFT: Kobo = 50_000n
 export const LARGEST_GIFT: Kobo = 10_000_000n
-export const GIFT_COMMISSION_BPS = 2_000n
+export const GIFT_PLATFORM_BPS = 500n
+export const WHOP_FEE_BPS = 450n
+export const WHOP_FEE_FIXED_CENTS: Kobo = 30n
+export const PAYSTACK_FEE_BPS = 400n
+export const PAYSTACK_FEE_FIXED: Kobo = 10_000n
+export const LEGACY_GIFT_COMMISSION_BPS = 2_000n
 export const WHOP_GIFT_MIN_CENTS: Kobo = 100n
 export const WHOP_GIFT_MAX_CENTS: Kobo = 6_666n
 export const WHOP_GIFT_PRESETS = ['2', '5', '10'] as const
 export const WHOP_GIFT_DEFAULT = '5'
 
-export function commissionOf(
-  amount: Kobo,
-  basisPoints: Kobo = GIFT_COMMISSION_BPS,
-): Kobo {
-  return (amount * basisPoints) / 10_000n
+const BPS = 10_000n
+
+function ceilDiv(value: Kobo, unit: Kobo) {
+  return (value + unit - 1n) / unit
 }
 
-export function creatorShareOf(
-  amount: Kobo,
-  basisPoints: Kobo = GIFT_COMMISSION_BPS,
-): Kobo {
-  return amount - commissionOf(amount, basisPoints)
+export function platformFeeOf(gift: Kobo): Kobo {
+  return ceilDiv(gift * GIFT_PLATFORM_BPS, BPS)
 }
 
-export function commissionPercent(basisPoints: Kobo = GIFT_COMMISSION_BPS) {
-  return Number(basisPoints) / 100
+export function giftCharge(gift: Kobo, feeBps: Kobo, fixedFee: Kobo) {
+  const platformFee = platformFeeOf(gift)
+  const charge = ceilDiv((gift + platformFee + fixedFee) * BPS, BPS - feeBps)
+  return { charge, platformFee, estimatedFee: charge - gift - platformFee }
 }
 
-export function giftShares(amount: Kobo) {
-  const commission = commissionOf(amount)
+export function whopGiftCharge(giftCents: Kobo) {
+  const quote = giftCharge(giftCents, WHOP_FEE_BPS, WHOP_FEE_FIXED_CENTS)
+  return {
+    giftCents,
+    chargeCents: quote.charge,
+    platformCents: quote.platformFee,
+    feeCents: quote.estimatedFee,
+  }
+}
+
+export function paystackGiftCharge(gift: Kobo) {
+  return giftCharge(gift, PAYSTACK_FEE_BPS, PAYSTACK_FEE_FIXED)
+}
+
+export function platformFeePercent() {
+  return Number(GIFT_PLATFORM_BPS) / 100
+}
+
+export function legacyGiftPercent() {
+  return Number(LEGACY_GIFT_COMMISSION_BPS) / 100
+}
+
+export function legacyGiftShares(amount: Kobo) {
+  const commission = (amount * LEGACY_GIFT_COMMISSION_BPS) / BPS
   return { commission, creatorShare: amount - commission }
+}
+
+export function settledGiftShares(gift: Kobo, charge: Kobo, fee: Kobo) {
+  const platformFee = platformFeeOf(gift)
+  const afterFee = charge - fee
+  if (afterFee <= 0n) return { commission: 0n, creatorShare: 0n }
+  if (afterFee <= gift) return { commission: 0n, creatorShare: afterFee }
+  if (afterFee <= gift + platformFee) {
+    return { commission: afterFee - gift, creatorShare: gift }
+  }
+  return { commission: platformFee, creatorShare: afterFee - platformFee }
+}
+
+export function refundedGiftShares(
+  settled: { creatorShare: Kobo; commission: Kobo },
+  refunded: Kobo,
+) {
+  const total = settled.creatorShare + settled.commission
+  if (refunded <= 0n) return settled
+  const kept = total > refunded ? total - refunded : 0n
+  if (total === 0n) return { commission: 0n, creatorShare: 0n }
+  const creatorShare = (settled.creatorShare * kept) / total
+  return { commission: kept - creatorShare, creatorShare }
 }
 
 export function parseKobo(value: unknown): Kobo | null {

@@ -40,7 +40,7 @@ Then run `pnpm dev`. Before you push, run `pnpm check`. A push to `main` deploys
 1. "Found on the web" pages for real creators who have not joined. Read `docs/decisions/0035-found-on-the-web.md` first. Link out only. Never copy their songs or pictures.
 2. Official YouTube embeds, so top artists can play inside the app legally.
 3. Owner steps on Whop: `WHOP_API_KEY`, `WHOP_ACCOUNT_ID`, `WHOP_GIFT_PRODUCT_ID`, `WHOP_WEBHOOK_SECRET`, `WHOP_FOUNDING_PLAN_ID` on Convex production. Webhook is `https://famous-elephant-913.convex.site/whop`. Connect the Whop account in TrustMRR and add the TrustMRR link on hackmas.dev.
-4. Owner steps on Paystack: business KYC, live secret key, `PAYMENTS_LIVE=yes` and the `/paystack` webhook on the Convex site address. Confirm `GIFT_COMMISSION_BPS` (see 0036).
+4. Owner steps on Paystack: business KYC, live secret key, `PAYMENTS_LIVE=yes` and the `/paystack` webhook on the Convex site address. The fan covers the 5% Newfound fee and the payment fee (see 0038).
 5. Launch film and the Whop cover images.
 
 ## 5. Where to read more

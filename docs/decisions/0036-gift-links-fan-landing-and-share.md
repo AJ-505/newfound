@@ -1,6 +1,7 @@
 # 0036. Gift links, fan landing and one gift share setting
 
 - Status: decided
+- Changed by: [0038-fan-covers-gift-fee.md](0038-fan-covers-gift-fee.md)
 - Date: 2026-12-27
 
 ## Decision

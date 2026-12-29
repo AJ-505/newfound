@@ -1,7 +1,12 @@
 import { v } from 'convex/values'
 import { internalMutation } from './_generated/server'
 import { PREMIUM_YEAR_TIME } from './membership'
-import { giftShares, koboFromUsdCents, parseKobo } from './money'
+import {
+  koboFromUsdCents,
+  legacyGiftShares,
+  parseKobo,
+  settledGiftShares,
+} from './money'
 import { field, textField } from './paystack'
 
 export function whopGiftMode() {
@@ -262,11 +267,15 @@ export const applyGiftEvent = internalMutation({
     if (payment.status !== 'started' || !args.paymentId) {
       return { handled: false }
     }
-    if (args.amountKobo !== payment.amount) {
+    const expected = payment.chargeAmount ?? payment.amount
+    if (args.amountKobo !== expected) {
       console.error('gift payment does not match', args.giftReference)
       return { handled: false }
     }
-    const shares = giftShares(payment.amount)
+    const shares =
+      payment.chargeAmount === undefined
+        ? legacyGiftShares(payment.amount)
+        : settledGiftShares(payment.amount, payment.chargeAmount, args.feeKobo)
     await ctx.db.patch(payment._id, {
       status: 'paid',
       fee: args.feeKobo,
