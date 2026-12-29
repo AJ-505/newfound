@@ -26,7 +26,7 @@ describe('gift payment readiness', () => {
     })
   })
 
-  test('Whop live with Paystack test names both rails', () => {
+  test('Whop live with Paystack test keeps the Whop line only', () => {
     const status = giftStatus({ paystack: 'test', whop: whop('live') })
     expect(status).toMatchObject({
       live: true,
@@ -34,9 +34,7 @@ describe('gift payment readiness', () => {
       liveWhop: true,
       testPaystack: true,
     })
-    expect(status.line).toBe(
-      'Card and Naira gifts are live through Whop. Paystack is in test mode.',
-    )
+    expect(status.line).toBe('Card and Naira gifts are live through Whop.')
   })
 
   test('Whop live alone is open and live', () => {
