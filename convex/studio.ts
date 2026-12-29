@@ -157,14 +157,23 @@ export const inviteInfo = query({
       .query('invites')
       .withIndex('by_code', (q) => q.eq('code', code))
       .unique()
-    if (!invite) return { status: 'missing' as const, inviterName: null }
+    if (!invite) {
+      return { status: 'missing' as const, inviterName: null, creatorId: null }
+    }
     const inviter = await ctx.db
       .query('creators')
       .withIndex('by_owner', (q) => q.eq('ownerId', invite.createdBy))
       .unique()
+    const invited = invite.usedBy
+      ? await ctx.db
+          .query('creators')
+          .withIndex('by_owner', (q) => q.eq('ownerId', invite.usedBy ?? ''))
+          .unique()
+      : null
     return {
       status: invite.usedBy ? ('used' as const) : ('open' as const),
       inviterName: inviter?.name ?? 'A Newfound creator',
+      creatorId: invited?.id ?? null,
     }
   },
 })
