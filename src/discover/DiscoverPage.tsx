@@ -164,6 +164,15 @@ function DiscoverScreen({
   const detailWork = detailId
     ? (catalogue.workById.get(detailId) ?? null)
     : null
+  const detailGallery = useMemo(
+    () =>
+      detailWork
+        ? detailWork.creator.works.filter(
+            (entry) => isSong(detailWork) || !isSong(entry),
+          )
+        : [],
+    [detailWork],
+  )
 
   let content: ReactNode
   if (creatorId) {
@@ -442,6 +451,7 @@ function DiscoverScreen({
 
       <WorkDialog
         work={detailWork}
+        gallery={detailGallery}
         reason={
           detailWork
             ? pickReason(picks.get(detailWork.creator.id), taste, catalogue)
@@ -454,6 +464,7 @@ function DiscoverScreen({
         actions={actions}
         onClose={() => setDetailId(null)}
         onCreator={openCreator}
+        onSelect={openWork}
         onWatch={respond}
       />
 
