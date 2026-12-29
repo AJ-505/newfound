@@ -246,6 +246,7 @@ describe('accounts, likes, interests and creator profiles', () => {
     const bola = await asBola.query(api.studio.studioData, {})
     if (!bola?.creator) throw new Error('invited creator profile missing')
     expect(bola.creator.name).toBe('Bola Test')
+    expect(used.creatorId).toBe(bola.creator.id)
   })
 
   test('a creator does not raise the numbers of their own page', async () => {
