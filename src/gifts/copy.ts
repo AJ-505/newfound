@@ -233,10 +233,18 @@ export const WALL = {
 }
 
 export const PAID = {
-  words: (amount: string, creatorName: string, charged = amount) =>
-    charged === amount
-      ? `You gave ${amount} to ${creatorName}.`
-      : `You gave ${amount} to ${creatorName}. You paid ${charged} in total, including fees.`,
+  words: (
+    amount: string,
+    creatorName: string,
+    charged = amount,
+    refunded: string | null = null,
+  ) => {
+    const base =
+      charged === amount
+        ? `You gave ${amount} to ${creatorName}.`
+        : `You gave ${amount} to ${creatorName}. You paid ${charged} in total, including fees.`
+    return refunded ? `${base} ${refunded} was returned to you.` : base
+  },
   thanks: (creatorName: string, note: string) => `From ${creatorName}: ${note}`,
   another: 'Send another gift',
   tryAgain: 'Try again',

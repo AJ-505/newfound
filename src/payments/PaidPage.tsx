@@ -44,6 +44,7 @@ function words(payment: Payment) {
     payment.amount,
     payment.creatorName ?? 'a creator',
     payment.charged,
+    payment.refunded,
   )
 }
 

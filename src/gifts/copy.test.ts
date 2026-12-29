@@ -55,6 +55,9 @@ describe('gift copy', () => {
     expect(PAID.words('₦1,000', 'Ada', '₦1,197.92')).toBe(
       'You gave ₦1,000 to Ada. You paid ₦1,197.92 in total, including fees.',
     )
+    expect(PAID.words('₦1,000', 'Ada', '₦1,197.92', '₦400')).toBe(
+      'You gave ₦1,000 to Ada. You paid ₦1,197.92 in total, including fees. ₦400 was returned to you.',
+    )
   })
 
   test('gift link, landing and studio copy stay plain and show the share', () => {

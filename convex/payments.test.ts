@@ -416,6 +416,19 @@ describe('gift commission and links', () => {
         paidAt: 1,
       }),
     )
+    await t.run((ctx) =>
+      ctx.db.insert('payments', {
+        reference: 'circle-paid',
+        kind: 'circle',
+        status: 'paid',
+        mode: 'test',
+        userId: 'giver',
+        creatorId,
+        amount: 150_000n,
+        createdAt: 2,
+        paidAt: 2,
+      }),
+    )
     const { reference } = await openTip(t, creatorId)
     await hook(t, 'charge.success', charge(reference, '119792'))
     expect(await earnings(t)).toMatchObject({
@@ -523,6 +536,18 @@ describe('checkout', () => {
     })
     expect(sent).toHaveLength(2)
 
+    await hook(t, 'refund.processed', {
+      transaction_reference: reference,
+      amount: '40000',
+    })
+    expect(
+      await asGiver.action(api.payments.confirm, { reference }),
+    ).toMatchObject({
+      status: 'paid',
+      amount: '₦1,000',
+      charged: '₦1,197.92',
+      refunded: '₦400',
+    })
     await hook(t, 'refund.processed', {
       transaction_reference: reference,
       amount: '119792',

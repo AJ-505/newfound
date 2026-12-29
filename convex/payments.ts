@@ -673,6 +673,7 @@ export const earnings = query({
     const gifts = rows.filter(
       (row) =>
         row.mode === mode &&
+        (row.kind === 'tip' || row.kind === 'personal') &&
         (row.status === 'paid' || row.status === 'refunded'),
     )
     const kept = (gift: Doc<'payments'>) =>
