@@ -8,9 +8,9 @@
 
 - The creator keeps 100% of the gift. The fan pays a Newfound fee of 5% of the gift, plus the payment fee.
 - Whop and Paystack checkout charge the fan a grossed-up total: gift, plus the 5% Newfound fee, plus a fee estimate. The Whop estimate uses 4.5% + $0.30 as the rate buffer. The Paystack estimate uses 4% + NGN 100 as the rate buffer. The fan sees the breakdown before paying.
-- A payment row stores the gift in `amount` and the total charged to the fan in `chargeAmount`. For Whop, `usdCents` remains the gift in US cents. `chargeAmount` is absent only on rows opened before this change.
+- A gift payment row stores the gift in `amount` and the total charged to the fan in `chargeAmount`. For Whop, `usdCents` remains the gift in US cents. Membership and circle rows do not use either gift field. Gift rows opened before this change have no `chargeAmount`.
 - On settlement the actual rail fee is stored in `fee`. Newfound's share is the 5% fee of the gift. Any part of the fee estimate not used goes to the creator. If the actual fee is higher than the estimate, Newfound covers the gap before the creator share drops.
-- A refund recomputes the creator share and the Newfound share from the amount kept, after the stored fee. The creator share falls in proportion to the original gift and platform fee.
+- A refund recomputes the creator share and the Newfound share from the settled split. The amount kept after the stored fee is split in proportion to the settled creator share and Newfound share. A refund never raises the Newfound share above its settled value. The studio ledger states the old rule, the new rule, or both when old and new gifts are present.
 - A started row with no `chargeAmount` settles with the old 20% share, because the fan paid only the gift amount for that row.
 - Payouts are manual for now. The plan is one payout each month, with a minimum of NGN 1,000.
 - Gift limits stay as they are: Whop $1 to $66.66, Paystack from NGN 500.

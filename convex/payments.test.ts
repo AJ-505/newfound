@@ -183,6 +183,10 @@ test('money has one parser and keeps kobo', () => {
     commission: 23_000n,
     creatorShare: 749_999n,
   })
+  expect(settledGiftShares(750_000n, 873_000n, 150_000n)).toEqual({
+    commission: 0n,
+    creatorShare: 723_000n,
+  })
 })
 
 describe('Paystack messages', () => {
@@ -391,6 +395,40 @@ describe('gift commission and links', () => {
     const after = (await payments(t))[0]
     expect(after?.commission).toBe(3_096n)
     expect(after?.creatorShare).toBe(61_904n)
+  })
+
+  test('the ledger flags legacy and new gifts and sums each share', async () => {
+    const t = convexTest(schema, modules)
+    const creatorId = await creatorPage(t)
+    await t.run((ctx) =>
+      ctx.db.insert('payments', {
+        reference: 'legacy-paid',
+        kind: 'tip',
+        status: 'paid',
+        mode: 'test',
+        userId: 'giver',
+        creatorId,
+        amount: 100_000n,
+        fee: 1_500n,
+        commission: 20_000n,
+        creatorShare: 80_000n,
+        createdAt: 1,
+        paidAt: 1,
+      }),
+    )
+    const { reference } = await openTip(t, creatorId)
+    await hook(t, 'charge.success', charge(reference, '119792'))
+    expect(await earnings(t)).toMatchObject({
+      legacy: true,
+      current: true,
+      total: '₦1,800',
+      gross: '₦1,800',
+      commission: '₦250',
+      creatorShare: '₦1,800',
+      fee: '₦162.92',
+    })
+    const rows = (await earnings(t))?.gifts ?? []
+    expect(rows.map((row) => row.amount)).toEqual(['₦1,000', '₦800'])
   })
 
   test('a bad referrer is ignored and gift pages hide hidden creators', async () => {

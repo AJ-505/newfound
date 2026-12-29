@@ -135,6 +135,7 @@ export function WhopGiftForm({
           value={amount}
           inputMode="decimal"
           required
+          aria-describedby={quote ? 'whop-quote' : undefined}
           onChange={(event) => setAmount(event.target.value)}
         />
       </label>
@@ -147,7 +148,7 @@ export function WhopGiftForm({
             )}
       </p>
       {quote ? (
-        <p className="form-note">
+        <p className="form-note" id="whop-quote" aria-live="polite">
           {FORM.giftBreakdown(
             showUsd(quote.giftCents),
             showUsd(quote.platformCents),

@@ -53,7 +53,7 @@ describe('gift copy', () => {
     expect(FORM.tipLead('Ada')).not.toContain('money')
     expect(PAID.words('₦1,000', 'Ada')).toBe('You gave ₦1,000 to Ada.')
     expect(PAID.words('₦1,000', 'Ada', '₦1,197.92')).toBe(
-      'You gave ₦1,000 to Ada. You paid ₦1,197.92 with the fee.',
+      'You gave ₦1,000 to Ada. You paid ₦1,197.92 in total, including fees.',
     )
   })
 
@@ -69,6 +69,11 @@ describe('gift copy', () => {
     )
     expect(FORM.whopSubmit('$5.82')).toBe('Pay $5.82 with Whop')
     expect(FORM.whopSubmit('')).toBe('Pay with Whop')
+    expect(FORM.paystackSubmit('₦1,197.92')).toBe('Pay ₦1,197.92 with Paystack')
+    expect(FORM.paystackSubmit('')).toBe('Pay with Paystack')
+    expect(STUDIO.legacyLead).toContain('80%')
+    expect(STUDIO.mixedLead).toContain('100%')
+    expect(STUDIO.summaryCommission(null)).toBe('Newfound share')
     expect(SHARE.creatorMessage('https://newfound.app/gift/to/a')).toContain(
       'https://newfound.app/gift/to/a',
     )

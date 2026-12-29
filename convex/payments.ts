@@ -684,9 +684,7 @@ export const earnings = query({
       gift.commission ?? legacyFor(gift).commission
     const shareFor = (gift: Doc<'payments'>) =>
       gift.creatorShare ?? legacyFor(gift).creatorShare
-    const giftFor = (gift: Doc<'payments'>) =>
-      gift.chargeAmount === undefined ? kept(gift) : shareFor(gift)
-    const gross = gifts.reduce((sum, gift) => sum + giftFor(gift), 0n)
+    const gross = gifts.reduce((sum, gift) => sum + shareFor(gift), 0n)
     const fees = gifts.reduce((sum, gift) => sum + (gift.fee ?? 0n), 0n)
     const commission = gifts.reduce(
       (sum, gift) => sum + commissionFor(gift),
@@ -700,12 +698,14 @@ export const earnings = query({
       fee: showNaira(fees),
       commission: showNaira(commission),
       creatorShare: showNaira(creatorShare),
+      legacy: gifts.some((gift) => gift.chargeAmount === undefined),
+      current: gifts.some((gift) => gift.chargeAmount !== undefined),
       gifts: gifts.slice(0, LISTED_GIFTS).map((gift) => ({
         id: gift._id,
         kind: gift.kind,
         name: gift.publicName ?? null,
         referrer: gift.referrer ?? null,
-        amount: showNaira(giftFor(gift)),
+        amount: showNaira(shareFor(gift)),
         returned: gift.refunded ? showNaira(gift.refunded) : null,
         at: gift.paidAt ?? gift.createdAt,
       })),

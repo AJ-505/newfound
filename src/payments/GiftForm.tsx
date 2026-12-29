@@ -136,11 +136,12 @@ export function GiftForm({
           value={amount}
           inputMode="decimal"
           required
+          aria-describedby={quote ? 'gift-quote' : undefined}
           onChange={(event) => setAmount(event.target.value)}
         />
       </label>
       {quote ? (
-        <p className="form-note">
+        <p className="form-note" id="gift-quote" aria-live="polite">
           {FORM.giftBreakdown(
             showNaira(quote.gift),
             showNaira(quote.platformFee),
@@ -176,7 +177,9 @@ export function GiftForm({
       {error ? <p className="form-error">{error}</p> : null}
       <div className="actions">
         <button className="main-action" type="submit" disabled={busy}>
-          {busy ? 'Opening Paystack…' : 'Pay with Paystack'}
+          {busy
+            ? 'Opening Paystack…'
+            : FORM.paystackSubmit(quote ? showNaira(quote.charge) : '')}
         </button>
       </div>
     </form>

@@ -51,6 +51,10 @@ export function platformFeePercent() {
   return Number(GIFT_PLATFORM_BPS) / 100
 }
 
+export function legacyGiftPercent() {
+  return Number(LEGACY_GIFT_COMMISSION_BPS) / 100
+}
+
 export function legacyGiftShares(amount: Kobo) {
   const commission = (amount * LEGACY_GIFT_COMMISSION_BPS) / BPS
   return { commission, creatorShare: amount - commission }

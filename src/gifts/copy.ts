@@ -1,12 +1,16 @@
 import type { MomentId } from '../../convex/giftRules'
-import { platformFeePercent } from '../../convex/money'
+import { legacyGiftPercent, platformFeePercent } from '../../convex/money'
 
 const NEWFOUND_PERCENT = platformFeePercent()
 const CREATOR_PERCENT = 100
+const LEGACY_NEWFOUND_PERCENT = legacyGiftPercent()
+const LEGACY_CREATOR_PERCENT = 100 - LEGACY_NEWFOUND_PERCENT
 
 export const GIFT_SHARE = {
   newfound: NEWFOUND_PERCENT,
   creator: CREATOR_PERCENT,
+  legacyNewfound: LEGACY_NEWFOUND_PERCENT,
+  legacyCreator: LEGACY_CREATOR_PERCENT,
 }
 
 const KICKERS: Record<MomentId, Record<number, string>> = {
@@ -139,6 +143,8 @@ export const FORM = {
   whopSubmit: (total: string) =>
     total ? `Pay ${total} with Whop` : 'Pay with Whop',
   whopBusy: 'Opening Whop…',
+  paystackSubmit: (total: string) =>
+    total ? `Pay ${total} with Paystack` : 'Pay with Paystack',
 }
 
 export const SHARE = {
@@ -230,7 +236,7 @@ export const PAID = {
   words: (amount: string, creatorName: string, charged = amount) =>
     charged === amount
       ? `You gave ${amount} to ${creatorName}.`
-      : `You gave ${amount} to ${creatorName}. You paid ${charged} with the fee.`,
+      : `You gave ${amount} to ${creatorName}. You paid ${charged} in total, including fees.`,
   thanks: (creatorName: string, note: string) => `From ${creatorName}: ${note}`,
   another: 'Send another gift',
   tryAgain: 'Try again',
@@ -264,11 +270,16 @@ export const STUDIO = {
     'Only names that people chose to show appear here. Other gifts show as A supporter.',
   keepLead: (creatorPercent: number, newfoundPercent: number) =>
     `You keep ${creatorPercent}% of every gift. The fan pays Newfound's ${newfoundPercent}% fee and the payment fee.`,
+  legacyLead: `You keep ${LEGACY_CREATOR_PERCENT}% of each gift. Newfound keeps ${LEGACY_NEWFOUND_PERCENT}% and covers the payment fee.`,
+  mixedLead: `These gifts use two share rules. Gifts from 29 December 2026 keep 100% of the gift. Older gifts keep ${LEGACY_CREATOR_PERCENT}%.`,
   testNote: 'These are test payments. They are not real money.',
   payoutNote: 'Payouts are not open yet. This ledger records your share.',
-  summaryGross: 'Gifts received',
-  summaryCommission: (percent: number) => `Newfound share (${percent}%)`,
+  summaryGross: 'Your share',
+  summaryCommission: (percent: number | null) =>
+    percent === null ? 'Newfound share' : `Newfound share (${percent}%)`,
   summaryFee: 'Payment fee (paid by the fan)',
+  summaryFeeLegacy: 'Payment fee (paid by Newfound)',
+  summaryFeeMixed: 'Payment fee',
   via: (referrer: string) => ` · from ${referrer}`,
 }
 
