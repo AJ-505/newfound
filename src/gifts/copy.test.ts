@@ -83,7 +83,6 @@ describe('gift copy', () => {
     expect(GIFT_HOME.creatorBody).toContain('100%')
     expect(GIFT_PITCH.lead).toContain('100%')
     expect(FORM.whopTestNote).toBe('Whop sandbox. No real money moves.')
-    expect(FORM.paystackChoice(true)).toContain('test mode')
     expect(PAID.whopStarted).toContain('Whop')
     expect(PAID.whopRefunded('$5')).toBe('Whop returned $5 to you.')
   })

@@ -128,11 +128,6 @@ export const FORM = {
     `Your name will show on ${creator}'s page. Leave it off to give as A supporter.`,
   nameFieldLabel: 'Name on the wall',
   namePlaceholder: 'First name is fine',
-  providerLabel: 'How to pay',
-  whopChoice: 'Whop card or Naira',
-  whopTestChoice: 'Whop sandbox in USD',
-  paystackChoice: (test: boolean) =>
-    test ? 'Paystack naira in test mode' : 'Paystack naira',
   whopLead:
     'Whop shows the price in your local currency and takes cards, OPay and Nigerian bank transfer. Newfound never sees your card.',
   whopTestNote: 'Whop sandbox. No real money moves.',
@@ -211,8 +206,7 @@ export const GIFT_PITCH = {
     'Open your studio, copy your gift link and share it with your fans.',
   ctaFan: 'Send a gift',
   ctaCreator: 'Get your gift link',
-  liveNote:
-    'Card and Naira gifts are live through Whop. Paystack stays in test mode.',
+  liveNote: 'Card and Naira gifts are live through Whop.',
   testNote: 'Gifts are in test mode today. No real money moves yet.',
   closed: 'Gifts are not open yet.',
 }
