@@ -705,7 +705,7 @@ export const earnings = query({
         kind: gift.kind,
         name: gift.publicName ?? null,
         referrer: gift.referrer ?? null,
-        amount: showNaira(gift.amount),
+        amount: showNaira(giftFor(gift)),
         returned: gift.refunded ? showNaira(gift.refunded) : null,
         at: gift.paidAt ?? gift.createdAt,
       })),

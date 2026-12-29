@@ -452,7 +452,7 @@ describe('Whop gift checkout', () => {
     expect(ledger?.gifts[0]).toMatchObject({
       kind: 'tip',
       referrer: 'fan_page',
-      amount: '₦7,500',
+      amount: '₦7,545',
     })
   })
 
