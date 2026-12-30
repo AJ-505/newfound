@@ -68,26 +68,55 @@ function GiftLink({ code }: { code: string }) {
   )
 }
 
-export function PaidPage({ reference }: { reference: string }) {
+export function PaidPage({
+  reference,
+  paymentId,
+}: {
+  reference: string
+  paymentId?: string
+}) {
   const confirm = useAction(api.payments.confirm)
   const [payment, setPayment] = useState<Payment | null>()
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
+  const [busy, setBusy] = useState(true)
 
   useEffect(() => {
-    confirm({ reference }).then(setPayment, (caught: unknown) =>
-      setError(errorText(caught)),
+    let live = true
+    confirm({
+      reference,
+      ...(paymentId ? { paymentId } : {}),
+    }).then(
+      (next) => {
+        if (!live) return
+        setPayment(next)
+        setBusy(false)
+      },
+      (caught: unknown) => {
+        if (!live) return
+        setError(errorText(caught))
+        setBusy(false)
+      },
     )
-  }, [confirm, reference, attempt])
+    return () => {
+      live = false
+    }
+  }, [confirm, paymentId, reference, attempt])
 
   const checkAgain = () => {
     setError('')
+    setBusy(true)
     setAttempt((count) => count + 1)
   }
 
   const again = (
-    <button className="plain" type="button" onClick={checkAgain}>
-      Check again
+    <button
+      className="plain"
+      type="button"
+      onClick={checkAgain}
+      disabled={busy}
+    >
+      {busy ? 'Checking…' : 'Check again'}
     </button>
   )
   return (

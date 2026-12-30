@@ -109,9 +109,53 @@ function timeMs(value: unknown, fallback: number) {
   return fallback
 }
 
-function koboOf(value: unknown) {
-  const cents = parseKobo(value ?? 0)
-  return koboFromUsdCents(cents ?? 0n)
+function decimalCents(text: string, decimals: number) {
+  const match = /^(\d+)(?:\.(\d+))?$/.exec(text)
+  if (!match) return null
+  const whole = BigInt(match[1] ?? '0')
+  const fraction = (match[2] ?? '').slice(0, decimals).padEnd(decimals, '0')
+  return whole * 10n ** BigInt(decimals) + BigInt(fraction || '0')
+}
+
+function usdCentsOf(value: unknown): bigint | null {
+  if (typeof value === 'object' && value !== null) {
+    const currency = textField(value, 'currency')
+    if (currency && currency.toLowerCase() !== 'usd') return null
+    const amount = field(value, 'amount')
+    if (typeof amount !== 'string' && typeof amount !== 'number') return null
+    const precision = field(value, 'decimals')
+    const decimals =
+      typeof precision === 'number' &&
+      Number.isInteger(precision) &&
+      precision >= 0 &&
+      precision <= 6
+        ? precision
+        : 2
+    return decimalCents(String(amount), decimals)
+  }
+  return parseKobo(value)
+}
+
+function amountCentsOf(data: unknown) {
+  return (
+    usdCentsOf(field(data, 'total')) ??
+    usdCentsOf(field(data, 'final_amount')) ??
+    usdCentsOf(field(data, 'amount')) ??
+    usdCentsOf(field(data, 'subtotal')) ??
+    0n
+  )
+}
+
+function feeCentsOf(data: unknown) {
+  const total = usdCentsOf(field(data, 'total'))
+  const kept = usdCentsOf(field(data, 'amount_after_fees'))
+  if (total !== null && kept !== null && total >= kept) return total - kept
+  return (
+    usdCentsOf(field(data, 'fee')) ??
+    usdCentsOf(field(data, 'fees')) ??
+    usdCentsOf(field(data, 'whop_fee')) ??
+    0n
+  )
 }
 
 export const whopEvent = v.object({
@@ -194,22 +238,8 @@ export function normalizeWhopEvent(
       field(data, 'createdAt'),
     nowMs,
   )
-  const amountKobo = isPaymentEvent
-    ? koboOf(
-        field(data, 'final_amount') ??
-          field(data, 'amount') ??
-          field(data, 'subtotal') ??
-          0,
-      )
-    : 0n
-  const feeKobo = isPaymentEvent
-    ? koboOf(
-        field(data, 'fee') ??
-          field(data, 'fees') ??
-          field(data, 'whop_fee') ??
-          0,
-      )
-    : 0n
+  const amountKobo = isPaymentEvent ? koboFromUsdCents(amountCentsOf(data)) : 0n
+  const feeKobo = isPaymentEvent ? koboFromUsdCents(feeCentsOf(data)) : 0n
   return {
     event,
     paymentId,
@@ -222,6 +252,27 @@ export function normalizeWhopEvent(
     feeKobo,
     paidAt,
   }
+}
+
+function paymentEventOf(payment: unknown) {
+  const status = textField(payment, 'status')
+  const substatus = textField(payment, 'substatus')
+  if (status === 'paid' || substatus === 'succeeded') return 'payment.succeeded'
+  if (
+    status === 'void' ||
+    status === 'uncollectible' ||
+    substatus === 'failed'
+  ) {
+    return 'payment.failed'
+  }
+  return 'payment.pending'
+}
+
+export function normalizeWhopPayment(payment: unknown, nowMs = Date.now()) {
+  return normalizeWhopEvent(
+    { type: paymentEventOf(payment), data: payment },
+    nowMs,
+  )
 }
 
 const STATUS_MAP: Record<string, 'active' | 'failing' | 'stopping' | 'ended'> =

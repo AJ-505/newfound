@@ -1,5 +1,5 @@
 import { ConvexError } from 'convex/values'
-import { callPaystack, paymentMode, textField } from './paystack'
+import { callPaystack, field, paymentMode, textField } from './paystack'
 import type { PaymentMode } from './paystack'
 import { usdPrice } from './money'
 import type { Kobo } from './money'
@@ -45,18 +45,31 @@ export interface WhopGiftRequest {
   cents: Kobo
 }
 
+function whopBase() {
+  return (process.env.WHOP_API_URL ?? WHOP_API_BASE).replace(/\/+$/, '')
+}
+
+function whopHeaders(apiKey: string) {
+  return {
+    authorization: `Bearer ${apiKey}`,
+    'Api-Version-Date': WHOP_API_VERSION,
+  }
+}
+
+function whopError(answer: unknown) {
+  return textField(answer, 'error', 'message') ?? textField(answer, 'message')
+}
+
 export async function createWhopGiftCheckout(
   request: WhopGiftRequest,
 ): Promise<string> {
   const config = whopGiftConfig()
   if (!config) throw new ConvexError('Whop gifts are not open yet')
-  const base = (process.env.WHOP_API_URL ?? WHOP_API_BASE).replace(/\/+$/, '')
-  const response = await fetch(`${base}/checkout_configurations`, {
+  const response = await fetch(`${whopBase()}/checkout_configurations`, {
     method: 'POST',
     headers: {
-      authorization: `Bearer ${config.apiKey}`,
+      ...whopHeaders(config.apiKey),
       'content-type': 'application/json',
-      'Api-Version-Date': WHOP_API_VERSION,
     },
     body: JSON.stringify({
       account_id: config.accountId,
@@ -81,12 +94,47 @@ export async function createWhopGiftCheckout(
     textField(answer, 'purchase_url') ??
     textField(answer, 'data', 'purchase_url')
   if (!response.ok || !url || !/^https:\/\//.test(url)) {
-    console.error(
-      'whop checkout',
-      response.status,
-      textField(answer, 'message') ?? textField(answer, 'error', 'message'),
-    )
+    console.error('whop checkout', response.status, whopError(answer))
     throw new ConvexError('Whop did not open. Try again.')
   }
   return url
+}
+
+export async function getWhopPayment(id: string) {
+  const config = whopGiftConfig()
+  if (!config) throw new ConvexError('Whop gifts are not open yet')
+  if (!/^pay_[A-Za-z0-9_-]+$/.test(id)) return null
+  const response = await fetch(
+    `${whopBase()}/payments/${encodeURIComponent(id)}`,
+    { headers: whopHeaders(config.apiKey) },
+  )
+  const answer: unknown = await response.json().catch(() => null)
+  if (response.status === 404) return null
+  if (!response.ok) {
+    console.error('whop payment', response.status, whopError(answer))
+    throw new ConvexError('Whop did not answer. Try again.')
+  }
+  return answer
+}
+
+export async function listRecentWhopGiftPayments(since: number) {
+  const config = whopGiftConfig()
+  if (!config) throw new ConvexError('Whop gifts are not open yet')
+  const query = new URLSearchParams({
+    account_id: config.accountId,
+    product_id: config.productId,
+    status: 'paid',
+    created_after: new Date(since).toISOString(),
+    first: '100',
+  })
+  const response = await fetch(`${whopBase()}/payments?${query.toString()}`, {
+    headers: whopHeaders(config.apiKey),
+  })
+  const answer: unknown = await response.json().catch(() => null)
+  if (!response.ok) {
+    console.error('whop payments', response.status, whopError(answer))
+    throw new ConvexError('Whop did not answer. Try again.')
+  }
+  const rows = field(answer, 'data')
+  return Array.isArray(rows) ? rows : []
 }

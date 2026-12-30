@@ -1,7 +1,7 @@
 # 0037. Whop gift checkout and the TrustMRR rail
 
 - Status: decided
-- Changed by: [0038-fan-covers-gift-fee.md](0038-fan-covers-gift-fee.md)
+- Changed by: [0038-fan-covers-gift-fee.md](0038-fan-covers-gift-fee.md), [0039-whop-payment-check-and-money-fields.md](0039-whop-payment-check-and-money-fields.md)
 - Date: 2026-12-27
 
 ## Decision

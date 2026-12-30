@@ -61,3 +61,4 @@ This repository is public. Do not write phone numbers, email addresses, password
 | [0036](0036-gift-links-fan-landing-and-share.md) | Gift links, fan landing and one gift share setting | decided |
 | [0037](0037-whop-gift-rail.md) | Whop gift checkout and the TrustMRR rail | decided |
 | [0038](0038-fan-covers-gift-fee.md) | The fan covers the gift fee | decided |
+| [0039](0039-whop-payment-check-and-money-fields.md) | Whop payment check and money fields | decided |
