@@ -269,6 +269,49 @@ const giftPaid = (reference: string, amount = 582, fee = 54) => ({
   },
 })
 
+const modernGiftPaid = (
+  reference: string,
+  extra: Record<string, unknown> = {},
+) => ({
+  type: 'payment.succeeded',
+  data: {
+    id: 'pay_modern_gift',
+    account_id: 'biz_test',
+    product_id: PRODUCT,
+    status: 'paid',
+    substatus: 'succeeded',
+    currency: 'usd',
+    created_at: '2026-12-27T01:00:00.000Z',
+    paid_at: '2026-12-27T01:00:00.000Z',
+    total: {
+      amount: '5.82',
+      currency: 'usd',
+      decimals: 2,
+      display_decimals: 2,
+    },
+    amount_after_fees: {
+      amount: '5.28',
+      currency: 'usd',
+      decimals: 2,
+      display_decimals: 2,
+    },
+    presentment_total: {
+      amount: '8500.00',
+      currency: 'ngn',
+      decimals: 2,
+      display_decimals: 2,
+    },
+    amount_charged: {
+      amount: '8600.00',
+      currency: 'ngn',
+      decimals: 2,
+      display_decimals: 2,
+    },
+    metadata: { kind: 'gift', reference },
+    ...extra,
+  },
+})
+
 describe('Whop gift checkout', () => {
   test('a fan gets a Whop checkout and the row records creator, amount and referrer', async () => {
     const t = convexTest(schema, modules)
@@ -510,6 +553,148 @@ describe('Whop gift checkout', () => {
       .withIdentity({ subject: 'maker' })
       .query(api.payments.earnings, {})
     expect(ledger?.total).toBe('₦0')
+  })
+
+  test('a payment.succeeded with Money objects settles from total and amount_after_fees', async () => {
+    const t = convexTest(schema, modules)
+    const creatorId = await creatorPage(t)
+    const opened = await t.mutation(internal.payments.openWhopGift, {
+      userId: 'giver',
+      creatorId,
+      kind: 'tip',
+      amount: '5',
+    })
+    expect(
+      await deliver(t, modernGiftPaid(opened.reference), { id: 'msg_modern' }),
+    ).toBe(200)
+    const rows = await payments(t)
+    expect(rows).toHaveLength(1)
+    expect(rows[0]).toMatchObject({
+      reference: opened.reference,
+      status: 'paid',
+      provider: 'whop',
+      whopPaymentId: 'pay_modern_gift',
+      amount: 750_000n,
+      chargeAmount: 873_000n,
+      fee: 81_000n,
+      commission: 37_500n,
+      creatorShare: 754_500n,
+    })
+    expect(rows[0]?.paidAt).toBe(Date.parse('2026-12-27T01:00:00.000Z'))
+  })
+
+  test('check again looks up the Whop payment when the webhook is late', async () => {
+    const t = convexTest(schema, modules)
+    const creatorId = await creatorPage(t)
+    const opened = await t.mutation(internal.payments.openWhopGift, {
+      userId: 'giver',
+      creatorId,
+      kind: 'tip',
+      amount: '5',
+    })
+    const sent: { url: string; headers: Record<string, string> }[] = []
+    vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+      sent.push({ url, headers: init.headers as Record<string, string> })
+      return Response.json(modernGiftPaid(opened.reference).data)
+    })
+    const result = await t.withIdentity(giver).action(api.payments.confirm, {
+      reference: opened.reference,
+      paymentId: 'pay_modern_gift',
+    })
+    expect(sent).toHaveLength(1)
+    expect(sent[0]?.url).toBe(
+      'https://api.whop.com/api/v1/payments/pay_modern_gift',
+    )
+    expect(sent[0]?.headers).toMatchObject({
+      authorization: 'Bearer api_test',
+      'Api-Version-Date': '2026-12-23',
+    })
+    expect(result).toMatchObject({
+      status: 'paid',
+      amount: '₦7,500',
+      charged: '₦8,730',
+    })
+    expect((await payments(t))[0]).toMatchObject({
+      status: 'paid',
+      fee: 81_000n,
+      commission: 37_500n,
+      creatorShare: 754_500n,
+    })
+  })
+
+  test('check again can find the payment by reference when the link has no payment id', async () => {
+    const t = convexTest(schema, modules)
+    const creatorId = await creatorPage(t)
+    const opened = await t.mutation(internal.payments.openWhopGift, {
+      userId: 'giver',
+      creatorId,
+      kind: 'tip',
+      amount: '5',
+    })
+    const sent: string[] = []
+    vi.stubGlobal('fetch', async (url: string) => {
+      sent.push(url)
+      return Response.json({
+        data: [modernGiftPaid(opened.reference).data],
+        page_info: {},
+      })
+    })
+    const result = await t.withIdentity(giver).action(api.payments.confirm, {
+      reference: opened.reference,
+    })
+    expect(sent[0]).toContain('https://api.whop.com/api/v1/payments?')
+    expect(sent[0]).toContain('product_id=prod_test_gifts')
+    expect(sent[0]).toContain('created_after=')
+    expect(result).toMatchObject({ status: 'paid' })
+    expect((await payments(t))[0]).toMatchObject({
+      status: 'paid',
+      whopPaymentId: 'pay_modern_gift',
+    })
+  })
+
+  test('check again ignores a Whop payment for another reference', async () => {
+    const t = convexTest(schema, modules)
+    const creatorId = await creatorPage(t)
+    const opened = await t.mutation(internal.payments.openWhopGift, {
+      userId: 'giver',
+      creatorId,
+      kind: 'tip',
+      amount: '5',
+    })
+    vi.stubGlobal('fetch', async () =>
+      Response.json(modernGiftPaid('whopgift_someone_else').data),
+    )
+    const result = await t.withIdentity(giver).action(api.payments.confirm, {
+      reference: opened.reference,
+      paymentId: 'pay_modern_gift',
+    })
+    expect(result).toMatchObject({ status: 'started' })
+    expect((await payments(t))[0]?.status).toBe('started')
+  })
+
+  test('check again marks a void Whop payment failed', async () => {
+    const t = convexTest(schema, modules)
+    const creatorId = await creatorPage(t)
+    const opened = await t.mutation(internal.payments.openWhopGift, {
+      userId: 'giver',
+      creatorId,
+      kind: 'tip',
+      amount: '5',
+    })
+    vi.stubGlobal('fetch', async () =>
+      Response.json(
+        modernGiftPaid(opened.reference, {
+          status: 'void',
+          substatus: 'failed',
+        }).data,
+      ),
+    )
+    const result = await t.withIdentity(giver).action(api.payments.confirm, {
+      reference: opened.reference,
+      paymentId: 'pay_modern_gift',
+    })
+    expect(result).toMatchObject({ status: 'failed' })
+    expect((await payments(t))[0]?.status).toBe('failed')
   })
 
   test('gift options show Whop readiness without values', async () => {

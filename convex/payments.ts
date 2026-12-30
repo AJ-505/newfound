@@ -40,8 +40,14 @@ import {
   requirePaymentMode,
   textField,
 } from './paystack'
-import { checkoutUrl, createWhopGiftCheckout, giftLedgerMode } from './provider'
-import { whopGiftConfig, whopGiftSetup } from './whop'
+import {
+  checkoutUrl,
+  createWhopGiftCheckout,
+  getWhopPayment,
+  giftLedgerMode,
+  listRecentWhopGiftPayments,
+} from './provider'
+import { normalizeWhopPayment, whopGiftConfig, whopGiftSetup } from './whop'
 import { extendCircleMembership } from './circle'
 import { giftKind, paymentMode as modeField, premiumTerm } from './schema'
 import type { paymentStatus } from './schema'
@@ -606,15 +612,68 @@ type OwnPayment = {
   giftCode: string | null
 }
 
+export const paymentForCheck = internalQuery({
+  args: { reference: v.string(), userId: v.string() },
+  handler: async (ctx, { reference, userId }) => {
+    const payment = await paymentOf(ctx, reference)
+    if (!payment || payment.userId !== userId) return null
+    return { createdAt: payment.createdAt }
+  },
+})
+
+async function checkWhopGift(
+  ctx: ActionCtx,
+  reference: string,
+  paymentId: string | undefined,
+  createdAt: number,
+) {
+  const config = whopGiftConfig()
+  if (!config) return
+  let found: unknown = null
+  if (paymentId) {
+    found = await getWhopPayment(paymentId)
+  } else {
+    const rows = await listRecentWhopGiftPayments(createdAt - 5 * 60 * 1000)
+    found =
+      rows.find(
+        (row) =>
+          textField(row, 'metadata', 'kind') === 'gift' &&
+          textField(row, 'metadata', 'reference') === reference,
+      ) ?? null
+  }
+  if (!found) return
+  if (textField(found, 'metadata', 'kind') !== 'gift') return
+  if (textField(found, 'metadata', 'reference') !== reference) return
+  const account = textField(found, 'account_id')
+  if (account && account !== config.accountId) return
+  const product = textField(found, 'product_id')
+  if (product && product !== config.productId) return
+  const event = normalizeWhopPayment(found)
+  if (!event) return
+  if (event.event !== 'payment.succeeded' && event.event !== 'payment.failed') {
+    return
+  }
+  await ctx.runMutation(internal.whop.applyGiftEvent, event)
+}
+
 export const confirm = action({
-  args: { reference: v.string() },
-  handler: async (ctx, { reference }): Promise<OwnPayment | null> => {
+  args: { reference: v.string(), paymentId: v.optional(v.string()) },
+  handler: async (
+    ctx,
+    { reference, paymentId },
+  ): Promise<OwnPayment | null> => {
     const identity = await ctx.auth.getUserIdentity()
     if (!identity) throw new ConvexError('Sign in required')
     const mine = { reference, userId: identity.subject }
     const known = await ctx.runQuery(internal.payments.ownPayment, mine)
     if (known?.status !== 'started') return known
-    if (known.provider === 'whop') return known
+    if (known.provider === 'whop') {
+      const target = await ctx.runQuery(internal.payments.paymentForCheck, mine)
+      if (target) {
+        await checkWhopGift(ctx, reference, paymentId, target.createdAt)
+      }
+      return ctx.runQuery(internal.payments.ownPayment, mine)
+    }
     const data = await callPaystack(
       `/transaction/verify/${encodeURIComponent(reference)}`,
     )
